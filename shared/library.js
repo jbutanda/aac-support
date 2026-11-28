@@ -15,7 +15,7 @@ const sym=n=>'../shared/symbols/'+n+'.svg';
 /* topics for the tools in catalog.js (id: topics, extra search words, featured) */
 window.AAC_TOOL_TOPICS={
  'start-here':[['start'],'quiz not sure begin',1],
- 'help-desk':[['device'],'broken fix stuck sound volume troubleshoot repair help',2],
+ 'quick-fixes':[['device'],'broken fix stuck sound volume troubleshoot repair help',2],
  'talk-at-home':[['home','model'],'routines dinner bath car'],
  'talker':[['start','model'],'demo practice device try',8],
  'myth-or-fact':[['start'],'myths speech stop talking'],
