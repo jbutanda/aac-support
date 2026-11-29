@@ -150,10 +150,14 @@ window.AAC_LIBRARY=[
  url:P+'BSA_AAC_Reference_Card.pdf',k:'bsa behavior support assistant behaviorist bcba'},
 
 /* per-app sets */
+{id:'a-video',type:'print',who:['family','teacher','para','slp'],t:['device','start'],lang:'en',feat:6,ic:'tv',
+ en:'Video Action Sheets: Learn Your Student\'s App',es:'Hojas de videos: conozca la aplicación',
+ den:'New to the app? See where each feature lives, then scan a code for a short how-to video.',des:'¿La aplicación es nueva para usted? Vea dónde está cada función y escanee un código para ver un video.',
+ links:[{l:'Proloquo2Go',u:'https://drive.google.com/file/d/1MDvwr9_wOJw8jxxWJAs0hV8_TxsmQ1z9/view'},{l:'TD Snap',u:'https://drive.google.com/file/d/1Z9TErAPIBLmKQz7OU75oB7gYRvVa-arL/view'},{l:'TouchChat',u:'https://drive.google.com/file/d/1FYy4XDaTVzZ-VvLKYv269vJmi4FF861x/view'},{l:'LAMP WFL',u:'https://drive.google.com/file/d/1Xgc39jKQcHb48qPs3Gdi7-iOwXAcxr80/view'}],k:'video action orientation new to app how to qr p2g td snap touchchat lamp words for life'},
 {id:'a-basics',type:'print',who:['family','teacher','para','slp'],t:['device','start'],lang:'en',feat:7,ic:'tv',
- en:'Basics: How-To Videos by QR',es:'Lo básico: videos con código QR',
- den:'Scan a code to watch a short how-to for your student\'s app.',des:'Escanee un código para ver un video corto sobre la aplicación.',
- links:[{l:'Proloquo2Go',u:QR+'Basics_for_Proloquo2Go.pdf'},{l:'TD Snap',u:QR+'Basics_for_TD_Snap.pdf'},{l:'TouchChat',u:QR+'Basics_for_TouchChat.pdf'},{l:'LAMP WFL',u:''}],k:'qr video how to p2g td snap touchchat lamp'},
+ en:'Basics Cheat Sheets by App',es:'Lo básico: hojas de referencia',
+ den:'A one-page cheat sheet to print and keep near the device, with QR codes to how-to videos.',des:'Una hoja para imprimir y tener cerca del dispositivo, con códigos QR a videos.',
+ links:[{l:'Proloquo2Go',u:'https://drive.google.com/file/d/1SCwDW5ywdeNyUZJwIxy9C4n_kAxzAlMf/view'},{l:'TD Snap',u:'https://drive.google.com/file/d/1qbw2n0tBItdxhbLjDipuCzXVMfp2o7NQ/view'},{l:'TouchChat',u:'https://drive.google.com/file/d/15LV6QWwescI3INx4anqIxKWQrvtzSPh8/view'},{l:'LAMP WFL',u:'https://drive.google.com/file/d/1a1D42JxQwlcsNqV2pKQcWbEB9lEVDvf7/view'}],k:'basics cheat sheet qr video how to word finder add button p2g td snap touchchat lamp'},
 {id:'a-family',type:'print',who:['family'],t:['home','device'],lang:'en',ic:'home',
  en:'Family Guide for Your App',es:'Guía para familias de su aplicación',
  den:'One page for home: modeling, first words, and do\'s and don\'ts.',des:'Una página para la casa: modelar y primeras palabras.',
