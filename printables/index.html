@@ -44,10 +44,10 @@
 const {esc}=AAC,$=id=>document.getElementById(id);
 const STAFF='https://jbutanda.github.io/rusd_aac_staff/';
 const APPS=[
- {name:'Proloquo2Go',pf:'Proloquo2Go',c:'#28803a',basics:STAFF+'Basics_for_Proloquo2Go.pdf'},
- {name:'TouchChat',pf:'TouchChat',c:'#ab5900',basics:STAFF+'Basics_for_TouchChat.pdf'},
- {name:'TD Snap',pf:'TDSnap',c:'#1972c2',basics:STAFF+'Basics_for_TD_Snap.pdf'},
- {name:'LAMP Words for Life',pf:'LAMP',c:'#7048e8',basics:''}  /* LAMP basics: add the URL here when Jerry's sheet is ready */
+ {name:'Proloquo2Go',pf:'Proloquo2Go',c:'#28803a',basics:'https://drive.google.com/file/d/1SCwDW5ywdeNyUZJwIxy9C4n_kAxzAlMf/view',video:'https://drive.google.com/file/d/1MDvwr9_wOJw8jxxWJAs0hV8_TxsmQ1z9/view'},
+ {name:'TouchChat',pf:'TouchChat',c:'#ab5900',basics:'https://drive.google.com/file/d/15LV6QWwescI3INx4anqIxKWQrvtzSPh8/view',video:'https://drive.google.com/file/d/1FYy4XDaTVzZ-VvLKYv269vJmi4FF861x/view'},
+ {name:'TD Snap',pf:'TDSnap',c:'#1972c2',basics:'https://drive.google.com/file/d/1qbw2n0tBItdxhbLjDipuCzXVMfp2o7NQ/view',video:'https://drive.google.com/file/d/1Z9TErAPIBLmKQz7OU75oB7gYRvVa-arL/view'},
+ {name:'LAMP Words for Life',pf:'LAMP',c:'#7048e8',basics:'https://drive.google.com/file/d/1a1D42JxQwlcsNqV2pKQcWbEB9lEVDvf7/view',video:'https://drive.google.com/file/d/1Xgc39jKQcHb48qPs3Gdi7-iOwXAcxr80/view'}
 ];
 const T={
  en:{h1:'Printables',sub:'Every Rialto AAC handout in one place, with the same set for every app.',
@@ -65,7 +65,7 @@ const T={
   sp:[['SLPA_Reference_Card.pdf','SLPA field reference','Two pages: the fidelity resets, where support stops, and what to flag to your SLP.'],
       ['SLPA_Session_Data_Sheet.pdf','Session data sheet','Independent and after-a-model in separate columns, two goals per page.']],
   apH:'For each app',apP:'Pick the app your student uses. Every app gets the same four handouts.',
-  basics:'Basics (how-to videos)',basicsD:'Scan a QR code to watch a short how-to video.',soonD:'Coming soon. The how-to video sheet for this app is on the way.',
+  video:'Video Action sheet',videoD:'Start here if the app is new to you: where each feature lives, with videos.',basics:'Basics cheat sheet',basicsD:'Print and keep near the device. Scan a code for a how-to video.',soonD:'Coming soon. The how-to video sheet for this app is on the way.',
   core:'Core for Academics',coreD:'Core words for any subject, and how to find them in this app.',
   fam:'Family Guide',famD:'One page for home: modeling, first words, and do\'s and don\'ts.',
   team:'Team Guide',teamD:'Two pages for every adult on the team.',
@@ -85,7 +85,7 @@ const T={
   sp:[['SLPA_Reference_Card.pdf','Tarjeta de referencia para SLPAs','Dos páginas: cómo volver a lo básico, dónde termina el apoyo y qué avisar a su SLP.'],
       ['SLPA_Session_Data_Sheet.pdf','Hoja de datos de la sesión','Independiente y después de un modelo en columnas separadas, dos metas por página.']],
   apH:'Para cada aplicación',apP:'Escoja la aplicación de su estudiante. Cada aplicación tiene los mismos cuatro materiales.',
-  basics:'Lo básico (videos)',basicsD:'Escanee un código QR para ver un video corto.',soonD:'Muy pronto. La hoja de videos para esta aplicación viene en camino.',
+  video:'Hoja de videos',videoD:'Empiece aquí si la aplicación es nueva: dónde está cada función, con videos.',basics:'Lo básico',basicsD:'Imprímala y téngala cerca del dispositivo. Escanee un código para ver un video.',soonD:'Muy pronto. La hoja de videos para esta aplicación viene en camino.',
   core:'Palabras clave para lo académico',coreD:'Palabras clave para cualquier materia y cómo encontrarlas en esta aplicación.',
   fam:'Guía para familias',famD:'Una página para la casa: modelar, primeras palabras, qué hacer y qué no.',
   team:'Guía para el equipo',teamD:'Dos páginas para todo el equipo.',
@@ -96,7 +96,7 @@ const render=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;
  ['h1','sub','clH','clP','bhH','bhP','spH','spP','apH','apP','foot'].forEach(k=>$(k).textContent=t[k]);
  ['cl','bh','sp'].forEach(k=>$(k).innerHTML=t[k].map(([f,n,d])=>lk(f,n,d)).join(''));
  $('apps').innerHTML=APPS.map(a=>`<div class="app" style="--c:${a.c}"><h3>${esc(a.name)}</h3><div class="links">
-  ${lk(a.basics,t.basics,a.basics?t.basicsD:t.soonD)}${lk(a.pf+'_Core_for_Academics.pdf',t.core,t.coreD)}${lk(a.pf+'_Family_Guide.pdf',t.fam,t.famD)}${lk(a.pf+'_Team_Guide.pdf',t.team,t.teamD)}</div></div>`).join('')};
+  ${lk(a.video,t.video,t.videoD)}${lk(a.basics,t.basics,a.basics?t.basicsD:t.soonD)}${lk(a.pf+'_Core_for_Academics.pdf',t.core,t.coreD)}${lk(a.pf+'_Family_Guide.pdf',t.fam,t.famD)}${lk(a.pf+'_Team_Guide.pdf',t.team,t.teamD)}</div></div>`).join('')};
 AAC.page(()=>S.lang,l=>{S.lang=l},render);
 AAC.deco($('deco'),[['printer',10,14,56,-8],['book',48,60,46,8],['clipboard',82,16,50,-6]]);
 }
