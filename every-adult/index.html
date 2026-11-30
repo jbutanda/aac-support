@@ -15,7 +15,47 @@
    COLOUR deep teal band; board keys use the same colour groups as Words to Stay Safe
    TYPE Atkinson Hyperlegible
    LAYOUT pick a role, read, print. Student details are optional, typed per visit, never saved */
-:root{--band:#0b5e6b;--maxw:1000px}
+:root{--band:#0C4B9D;--maxw:1000px;--rn:#0C4B9D;--rd:#082f63;--rg:#FFC72C}
+header.band{background:linear-gradient(135deg,#082f63 0%,#0C4B9D 70%,#1764c4 100%);box-shadow:inset 0 -7px 0 var(--rg)}
+.kick{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#ffe08a}
+.kick img{width:38px;height:38px}
+.roles{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))!important}
+.role{min-height:78px!important;border-radius:18px!important;transition:transform .12s,box-shadow .12s;position:relative;overflow:hidden}
+.role:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(8,47,99,.14)}
+.role .ti{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
+.role .ti img{width:36px;height:36px}
+.role[aria-pressed=true]{border-color:var(--rn)!important;background:#eef4ff!important;color:var(--rd)!important;box-shadow:inset 6px 0 0 var(--rg)}
+:root[data-theme=dark] .role[aria-pressed=true]{background:#13294d!important;color:#e7efff!important}
+.rhero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#082f63,#0C4B9D);color:#fff;border-radius:18px;padding:16px 20px;margin:0 0 16px;box-shadow:inset 0 -5px 0 var(--rg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rhero .hic{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.rhero .hic img{width:50px;height:50px}
+.rhero .hk{color:#ffd65a;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin:0}
+.rhero h2{color:#fff!important;margin:2px 0 0!important;font-size:clamp(22px,3.4vw,30px)}
+.rhero .hw{margin:2px 0 0;color:#dbe6ff;font-size:16px}
+.rhero .hem{margin-left:auto;width:56px;height:56px;opacity:.9}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.job{display:flex;gap:12px;background:var(--tint);border-radius:14px;padding:12px 14px}
+.job .n{width:30px;height:30px;border-radius:50%;background:var(--rn);color:#fff;font-weight:700;display:grid;place-items:center;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.job p{margin:0!important}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rule{border:2px solid #dbe4f3;border-radius:14px;padding:10px;text-align:left}
+.rule img{width:34px;height:34px;display:block;margin-bottom:4px}
+.rule b{display:block;color:var(--rd);margin-bottom:3px}
+:root[data-theme=dark] .rule b{color:#a9c6ff}
+.rule span{font-size:14px;line-height:1.35}
+.callout{border-left-color:var(--rg)!important;background:#fff8e1!important;display:flex;gap:12px;align-items:flex-start;color:#2b2200;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.callout img{width:34px;height:34px;flex:none}
+:root[data-theme=dark] .callout{background:#3a3110!important;color:#fff3c4}
+.g60 h3{color:var(--rn)!important;border-bottom:3px solid var(--rg);display:inline-block;padding-bottom:2px}
+.pbar{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#082f63,#0C4B9D);color:#fff;border-radius:12px;padding:8px 14px;margin:0 0 10px;box-shadow:inset 0 -4px 0 var(--rg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pbar img{width:34px;height:34px}.pbar b{font-size:15px;letter-spacing:.04em}.pbar span{margin-left:auto;font-size:12px;color:#dbe6ff}
+.pfoot{display:none;align-items:center;gap:12px;border-top:2px solid #dbe4f3;margin-top:10px;padding-top:8px;font-size:11px;color:#495057}
+.pfoot img{width:70px;height:70px;flex:none}.pfoot b{color:#082f63;font-size:12.5px;display:block}
+.bhead{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.bhead img{width:44px;height:44px}
+.bhead h2{margin:0}
+@media(max-width:820px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jobs,.rules{grid-template-columns:1fr}.rhero{padding:12px 14px;gap:12px}.rhero .hic{width:56px;height:56px}.rhero .hic img{width:38px;height:38px}.rhero .hem{display:none}}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .role{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;text-align:left;cursor:pointer;line-height:1.2}
 .role img{width:40px;height:40px;flex:none}
@@ -62,7 +102,7 @@ details.edit{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px
 details.edit summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
 .pcred{display:none;font-size:10.5px;color:#495057;margin:10px 0 0}.bsheet .pcred{text-align:center}
 .empty{color:var(--muted);margin:0}
-@page{size:portrait;margin:11mm}
+@page{size:portrait;margin:10mm}
 @media print{
  .noprint,header.band,.foot,.said,.tabs{display:none!important}
  body{background:#fff!important}
@@ -70,18 +110,23 @@ details.edit summary{font-weight:700;cursor:pointer;min-height:40px;display:flex
  .g60{font-size:12.5px;line-height:1.38}.g60 h2{font-size:21px}.g60 h3{font-size:14px;margin:12px 0 5px}.g60 p{margin:0 0 6px}.lead{font-size:13.5px;margin-bottom:8px}
  .callout{padding:8px 12px;margin-top:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .about{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .pcred,.bt{display:block}
+ .pcred,.bt{display:block}.pbar,.pfoot{display:flex}.bsheet .pcred{display:none}.g60 .pcred{display:none}.bhead{display:none}
+ .rhero{padding:10px 14px;margin-bottom:10px}.rhero .hic{width:56px;height:56px}.rhero .hic img{width:38px;height:38px}.rhero h2{font-size:22px!important}.rhero .hem{display:none}
+ .jobs{gap:6px}.job{padding:7px 10px;background:#f1f5fb!important}.job .n{width:24px;height:24px;font-size:12px}
+ .rules{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rule{padding:6px}.rule img{width:24px;height:24px}.rule span{font-size:10.5px;line-height:1.3}.rule b{font-size:11.5px}
+ .callout img{width:26px;height:26px}
+ .bt{color:#082f63!important;border-bottom:4px solid #FFC72C;display:inline-block!important;padding-bottom:2px}.bsheet{text-align:center}.bsheet .pfoot{margin-top:8px;padding-top:6px}.bsheet .pfoot img{width:56px;height:56px}.bsheet .pfoot div{text-align:left}.bsheet .cb{text-align:left}
  .bsheet{break-before:page}
  body.pg-board .g60sec{display:none!important}body.pg-board .bsheet{break-before:auto}
  body.pg-guide .bsheet{display:none!important}
- .cb{gap:6px}.ck{min-height:0;aspect-ratio:1/.88;border-radius:12px}.ck img{width:50%;max-width:84px}.ck span{font-size:15px}.ck span.w2{font-size:11.5px}.ck.on{box-shadow:none}
+ .cb{gap:6px}.ck{min-height:0;aspect-ratio:1/.78;border-radius:12px}.ck img{width:50%;max-width:84px}.ck span{font-size:15px}.ck span.w2{font-size:11.5px}.ck.on{box-shadow:none}
 }
 @media(max-width:560px){.cb,.cb.c5{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ck{border-radius:14px;min-height:96px}.role{min-height:60px;font-size:15px}}
 </style>
 </head>
 <body>
 <header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
-  <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+  <div class="top"><div><p class="kick"><img src="../shared/art/rialto-emblem.png" alt="">Rialto AAC Services</p><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
   <div class="ctrls" id="langs"><button class="pill" data-l="en">English</button><button class="pill" data-l="es">Español</button><label class="vc"><span id="vlab">Voice</span><select id="voice"></select></label></div></div>
 </div></header>
 <main class="wrap">
@@ -147,6 +192,8 @@ const B={
  after:'yes no hi snack drink homework help play outside game draw tired break toilet more alldone stop family'};
 Object.keys(B).forEach(k=>B[k]=B[k].split(' '));
 /* role: icon, boards */
+const RC={bus:'#ffe8cc',cafe:'#d3f9d8',yard:'#d0ebff',nurse:'#ffdeeb',office:'#e5dbff',sub:'#fff3bf',pe:'#c3fae8',specials:'#ffe3e3',after:'#eebefa'};
+const RI=['speaking','wave','hourglass','heart','hand'];
 const R={bus:['bus',['bus']],cafe:['plate',['cafe']],yard:['slide',['yard']],nurse:['nurse',['nurse']],office:['phone',['office']],sub:['teacher',['sub']],pe:['ball',['pe']],specials:['palette',['music','art','library']],after:['dice',['after']]};
 const T={
 en:{h1:'Every Adult at School',sub:'Students who use AAC talk with everyone: the bus driver, the lunch line, yard duty, the nurse, the office, a sub. Pick your job for a one-page guide and a board for your part of the day.',
@@ -166,6 +213,7 @@ en:{h1:'Every Adult at School',sub:'Students who use AAC talk with everyone: the
  snd:['Sound on','Sound off'],ph:'Tap a word. It shows here even with the sound off.',
  edit:'Change the words on this board',pk:'Tap a word to leave it off. Tap again to bring it back.',ex:'Extra words (comma separated)',exph:'e.g., bus 14, Grandma, my name',lab:'Labels',lb:{en:'English',es:'Spanish',both:'Both'},reset:'Put the words back',
  forS:'for',
+ scan:'Scan to open this guide and the talking board on a phone.',dist:'Rialto Unified School District',
  pcred:'From Rialto AAC Services. Words and symbols are a starting point; the student’s team knows their words best. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.',
  foot:'Every adult who works with a student helps them communicate. Words and symbols are a starting point; the student’s team and family know their words best. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.',
  G:{
@@ -240,6 +288,7 @@ es:{h1:'Todos los adultos de la escuela',sub:'Los estudiantes que usan CAA habla
  snd:['Con sonido','Sin sonido'],ph:'Toque una palabra. Aparece aquí aunque el sonido esté apagado.',
  edit:'Cambiar las palabras de este tablero',pk:'Toque una palabra para quitarla. Tóquela otra vez para regresarla.',ex:'Palabras extra (separadas por comas)',exph:'ej., autobús 14, abuela, mi nombre',lab:'Etiquetas',lb:{en:'Inglés',es:'Español',both:'Ambos'},reset:'Regresar las palabras',
  forS:'de',
+ scan:'Escanee para abrir esta guía y el tablero que habla en un teléfono.',dist:'Distrito Escolar Unificado de Rialto',
  pcred:'De Rialto AAC Services. Las palabras y los símbolos son un punto de partida; el equipo del estudiante conoce mejor sus palabras. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.',
  foot:'Cada adulto que trabaja con un estudiante le ayuda a comunicarse. Las palabras y los símbolos son un punto de partida; el equipo y la familia del estudiante conocen mejor sus palabras. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.',
  G:{
@@ -311,16 +360,20 @@ const P=([a,b])=>`<p><b>${esc(a)}</b>${esc(b)}</p>`;
 const btitle=()=>{const t=T[S.lang],n=t.boards[bid()],ini=S.st.i.trim();return ini?`${n} ${t.forS} ${ini}`:n};
 const aboutHtml=()=>{const t=T[S.lang],s=S.st,rows=[[t.fI,s.i],[t.fD,s.d],[t.fY,s.y],[t.fA,s.a]].filter(r=>r[1].trim());
  return rows.length?`<div class="about">${rows.map(([k,v])=>`<div><span>${esc(k)}:</span> <b>${esc(v)}</b></div>`).join('')}</div>`:''};
+const pbar=(sub)=>`<div class="pbar"><img src="../shared/art/rialto-emblem.png" alt=""><b>Rialto AAC Services</b><span>${esc(sub)}</span></div>`;
+const pfoot=()=>{const t=T[S.lang];return `<div class="pfoot"><img src="qr/${S.role}-${S.lang}.svg" alt=""><div><b>${esc(t.scan)}</b>jbutanda.github.io/aac-support/every-adult · ${esc(t.dist)}<br>${esc(t.pcred)}</div></div>`};
 const guideHtml=()=>{const t=T[S.lang],g=t.G[S.role];
- return `<h2>${t.h60}</h2><p class="who">${esc(g.t)}</p><p class="lead">${esc(g.i)}</p><div id="aboutbox">${aboutHtml()}</div>
-  <h3>${t.yours}</h3>${g.d.map(P).join('')}<div class="callout">${P(g.f)}</div>
-  <h3>${t.every}</h3>${t.S5.map(P).join('')}<p class="pcred">${esc(t.pcred)}</p>`};
-const renderBoard=()=>{const ks=keys();$('bt').textContent=btitle();$('cb').innerHTML=ks.map(keyHtml).join('');$('cb').classList.toggle('c5',ks.length>20);
+ return `${pbar(t.dist)}<div class="rhero"><span class="hic"><img src="${im(R[S.role][0])}" alt=""></span><div><p class="hk">${t.h60}</p><h2>${esc(t.roles[S.role])}</h2></div><img class="hem" src="../shared/art/rialto-emblem.png" alt=""></div>
+  <p class="lead">${esc(g.i)}</p><div id="aboutbox">${aboutHtml()}</div>
+  <h3>${t.yours}</h3><div class="jobs">${g.d.map((x,i)=>`<div class="job"><span class="n">${i+1}</span>${P(x)}</div>`).join('')}</div>
+  <div class="callout"><img src="${im('bulb')}" alt="">${P(g.f)}</div>
+  <h3>${t.every}</h3><div class="rules">${t.S5.map(([a,b],i)=>`<div class="rule"><img src="${im(RI[i])}" alt=""><b>${esc(a)}</b><span>${esc(b.trim())}</span></div>`).join('')}</div>${pfoot()}`};
+const renderBoard=()=>{const ks=keys();$('bt').textContent=btitle();$('bth')&&($('bth').textContent=btitle());$('cb').innerHTML=ks.map(keyHtml).join('');$('cb').classList.toggle('c5',ks.length>20);
  const x=S.last!=null?ks[S.last]:null,t=T[S.lang];
  $('said').innerHTML=x?`${x.s?`<img src="${im(x.s)}" alt="">`:''}<b>${esc(x[S.lang])}</b>`:`<span class="ph">${t.ph}</span>`};
 const render=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;
  $('h1').textContent=t.h1;$('sub').textContent=t.sub;$('foot').textContent=t.foot;$('vlab').textContent=S.lang==='es'?'Voz':'Voice';$('pickh').textContent=t.pickh;
- $('roles').innerHTML=Object.keys(R).map(r=>`<button class="role" type="button" data-r="${r}" aria-pressed="${S.role===r}"><img src="${im(R[r][0])}" alt="">${esc(t.roles[r])}</button>`).join('');
+ $('roles').innerHTML=Object.keys(R).map(r=>`<button class="role" type="button" data-r="${r}" aria-pressed="${S.role===r}"><span class="ti" style="background:${RC[r]}"><img src="${im(R[r][0])}" alt=""></span>${esc(t.roles[r])}</button>`).join('');
  if(!S.role){$('work').innerHTML='';return}
  const bs=R[S.role][1],b=bid(),openEd=S.edOpen?' open':'';
  $('work').innerHTML=`<section class="card g60sec"><div class="g60" id="g60">${guideHtml()}</div></section>
@@ -332,7 +385,7 @@ const render=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;
   <p class="muted small priv">${t.priv}</p>
   <div class="prow"><button class="btn go" type="button" data-pr="both">${t.prBoth}</button><button class="btn ghost" type="button" data-pr="guide">${t.prG}</button><button class="btn ghost" type="button" data-pr="board">${t.prB}</button><span class="muted small">${t.tip}</span></div></section>
  <section class="card bsheet"><div class="tabs">${bs.length>1?bs.map(x=>`<button class="pill" type="button" data-bd="${x}" aria-pressed="${x===b}">${esc(t.boards[x])}</button>`).join(''):''}<span class="sp"></span><button class="pill" type="button" id="snd" aria-pressed="${!S.snd}">${t.snd[S.snd?0:1]}</button></div>
-  <div class="said" id="said" aria-live="polite"></div><h2 class="bt" id="bt"></h2><div class="cb" id="cb"></div><p class="pcred">${esc(t.pcred)}</p>
+  <div class="bhead"><img src="${im(R[S.role][0])}" alt=""><h2 id="bth"></h2></div><div class="said" id="said" aria-live="polite"></div>${pbar(t.roles[S.role])}<h2 class="bt" id="bt"></h2><div class="cb" id="cb"></div>${pfoot()}
   <details class="edit noprint"${openEd}><summary>${t.edit}</summary>
    <div class="opts" style="margin-top:8px"><label>${t.ex}<input class="in" id="ext" value="${esc(S.extra[b]||'')}" placeholder="${esc(t.exph)}" autocomplete="off"></label>
    <div><b style="font-size:15px">${t.lab}</b><div class="seg" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${['en','es','both'].map(l=>`<button class="pill" type="button" data-lab="${l}" aria-pressed="${lab()===l}">${t.lb[l]}</button>`).join('')}</div></div></div>
@@ -352,7 +405,7 @@ W.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#rs')){const b=bid();S.off[b]=[];S.extra[b]='';S.last=null;S.edOpen=true;render();return}
  const pr=t.closest('[data-pr]');if(pr){S.last=null;renderBoard();document.body.classList.remove('pg-guide','pg-board');if(pr.dataset.pr!=='both')document.body.classList.add('pg-'+pr.dataset.pr);
   try{window.print()}catch(err){}return}});
-W.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.st;if(f){S.st[f]=e.target.value;$('aboutbox').innerHTML=aboutHtml();$('bt').textContent=btitle();return}
+W.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.st;if(f){S.st[f]=e.target.value;$('aboutbox').innerHTML=aboutHtml();$('bt').textContent=btitle();$('bth').textContent=btitle();return}
  if(e.target.id==='ext'){S.extra[bid()]=e.target.value;S.last=null;renderBoard()}});
 W.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('edit'))S.edOpen=e.target.open},true);
 addEventListener('afterprint',()=>document.body.classList.remove('pg-guide','pg-board'));
