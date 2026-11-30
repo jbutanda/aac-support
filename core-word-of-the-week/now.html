@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This Week's Core Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* A small card for the Google Sites Home pages: this week's word, both languages,
+   one idea for home and one for school. Same schedule as the full page. */
+body{background:transparent;margin:0}
+.cw{background:#fff;color:#16181d;border-radius:22px;padding:clamp(14px,3vw,22px);box-shadow:0 0 0 2px #f3d9e3;display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,24px);align-items:center;max-width:860px;margin:0 auto}
+.lab{font-weight:700;color:#a61e4d;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.key{width:clamp(96px,18vw,132px);aspect-ratio:1/1;border-radius:22px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 7px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit;transition:transform .2s}
+.key img{width:56%}
+.key span{font-weight:700;font-size:clamp(16px,2.4vw,20px)}
+.key.lit{transform:scale(1.06) rotate(-2deg)}
+.word{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:700;margin:2px 0 0;text-transform:uppercase;letter-spacing:-.01em}
+.word small{font-size:.42em;color:#5b6170;text-transform:none;letter-spacing:0;font-weight:700;margin-left:10px}
+.ex{margin:6px 0 10px;font-size:18px}
+.ideas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.ideas p{margin:0;background:#fff0f6;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}
+.ideas b{display:block;color:#a61e4d}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:15px}
+.links a{color:#a61e4d;font-weight:700}
+.hear{min-height:40px;padding:6px 16px;font-size:15px}
+@media(max-width:560px){.cw{grid-template-columns:1fr;justify-items:center;text-align:center}.ideas{grid-template-columns:1fr;text-align:left}.links{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}}
+</style>
+</head>
+<body>
+<section class="cw" aria-labelledby="lab">
+  <button class="key" id="key" type="button"></button>
+  <div>
+    <p class="lab" id="lab"></p>
+    <p class="word" id="word"></p>
+    <p class="ex" id="ex"></p>
+    <div class="ideas" id="ideas"></div>
+    <div class="links"><button class="btn go hear" id="hear" type="button"></button><a id="full" target="_blank" rel="noopener"></a></div>
+  </div>
+</section>
+<script src="../shared/core.js"></script>
+<script src="../shared/word-week.js"></script>
+<script>
+{
+const {byId,speak,esc}=AAC;
+const q=new URLSearchParams(location.search),es=q.get('lang')==='es';
+const {entry:e,monday}=AAC_WEEK.week(),w=byId[e[0]];
+const L=es?{lab:'Palabra de la semana',of:'Semana del',home:'En casa',school:'En la escuela',hear:'Escuchar',full:'Más ideas y una nota para casa ↗'}
+          :{lab:"This week's core word",of:'Week of',home:'At home',school:'At school',hear:'Hear it',full:'More ideas and a home note ↗'};
+document.documentElement.lang=es?'es':'en';
+const date=monday.toLocaleDateString(es?'es-US':'en-US',{month:'long',day:'numeric'});
+document.getElementById('lab').textContent=`${L.lab} · ${L.of} ${date}`;
+document.getElementById('word').innerHTML=`${esc(w[es?'es':'en'])}<small>${esc(w[es?'en':'es'])}</small>`;
+document.getElementById('ex').textContent=`“${es?e[2]:e[1]}”`;
+const key=document.getElementById('key');key.className='key '+w.c;key.innerHTML=`<img src="${w.img}" alt=""><span>${esc(w[es?'es':'en'])}</span>`;
+key.setAttribute('aria-label',(es?'Escuchar ':'Hear ')+w[es?'es':'en']);
+document.getElementById('ideas').innerHTML=`<p><b>${L.home}</b>${esc(es?e[4]:e[3])}</p><p><b>${L.school}</b>${esc(es?e[6]:e[5])}</p>`;
+const hear=document.getElementById('hear');hear.textContent=L.hear;
+const say=()=>{key.classList.add('lit');speak(w[es?'es':'en'],es?'es':'en',()=>setTimeout(()=>speak(es?e[2]:e[1],es?'es':'en',()=>key.classList.remove('lit')),250))};
+hear.addEventListener('click',say);key.addEventListener('click',say);
+const full=document.getElementById('full');full.textContent=L.full;full.href='./'+(es?'?lang=es':'');
+}
+</script>
+</body>
+</html>

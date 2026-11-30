@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Students: My Voice, My Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE talks straight to the student who uses AAC, first person, short and respectful
+   IDEA a page that belongs to the student: cards that speak for them, and their own tools
+   PICTURE big symbol cards, each one says its message out loud when tapped
+   COLOUR deep teal band; each card keeps its own soft colour so cards are easy to tell apart
+   TYPE Atkinson Hyperlegible, large
+   LAYOUT controls, six speaking cards, then tools; switch scanning walks through every button */
+:root{--band:#0b6e69;--maxw:1000px;--decol:70%}
+.ctrlrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.scanbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scanbox select{font:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.say{font:inherit;color:#16181d;border:0;border-radius:22px;padding:18px 16px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.14);transition:transform .15s}
+.say img{width:64px;height:64px}
+.say b{font-size:clamp(18px,2.2vw,22px);line-height:1.2}
+.say:active,.say.lit{transform:scale(.97)}
+.c1{background:#ffe8a3}.c2{background:#c3f0ca}.c3{background:#cfe6ff}.c4{background:#ffd6e7}.c5{background:#e3d7ff}.c6{background:#ffe1c4}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.tool{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--tint);color:var(--ink);text-decoration:none;min-height:84px;border:2px solid transparent}
+.tool img{width:52px;height:52px;flex:none;background:#fff;border-radius:14px;padding:6px}
+.tool b{display:block;font-size:18px}
+.tool span{color:var(--soft);font-size:15px}
+.tool:hover{border-color:var(--band)}
+.scan-on{outline:6px solid #f59f00!important;outline-offset:4px;box-shadow:0 0 0 12px rgba(245,159,0,.25)!important}
+.hint{margin:6px 0 0}
+#printarea{display:none}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.say{transition:none}}
+@media print{
+  body *{visibility:hidden}
+  #printarea,#printarea *{visibility:visible}
+  #printarea{display:grid!important;position:absolute;left:0;top:0;grid-template-columns:3.5in 3.5in;gap:.25in;padding:.25in}
+  .pc{width:3.5in;height:2in;border:1.5px dashed #888;border-radius:12px;display:flex;align-items:center;gap:12px;padding:12px;font:700 15px/1.25 "Atkinson Hyperlegible",sans-serif;color:#000;break-inside:avoid}
+  .pc img{width:52px;height:52px;flex:none}
+  .pc small{display:block;font-weight:400;font-size:12px;margin-top:4px;color:#333}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+  <div class="ctrls" id="langs"><button class="pill" data-l="en" data-scan>English</button><button class="pill" data-l="es" data-scan>Español</button><label class="vc"><span id="vlab">Voice</span><select id="voice"></select></label></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="ctrlrow">
+      <h2 id="h2a" style="margin:0"></h2>
+      <div class="scanbox noprint">
+        <button class="btn ghost" id="scan" type="button" data-scan aria-pressed="false"></button>
+        <label class="small muted" for="speed" id="speedlab"></label>
+        <select id="speed"></select>
+        <button class="btn ghost" id="print" type="button" data-scan></button>
+      </div>
+    </div>
+    <p class="muted hint" id="hint"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section class="card">
+    <h2 id="h2b"></h2>
+    <div class="tools" id="tools"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+<div id="printarea" aria-hidden="true"></div>
+<script src="../shared/core.js"></script>
+<script>
+{
+const {sym,speak,hush,esc,page,pageLang,deco,reduced}=AAC;
+const $=id=>document.getElementById(id);
+/* [symbol, English, Spanish] in the student's own voice */
+const CARDS=[
+['hourglass','I use AAC to talk. Please wait for me to finish.','Uso CAA para hablar. Por favor, espera a que termine.'],
+['talk','Talk to me, not about me.','Háblame a mí, no hables de mí.'],
+['speaker','My device is my voice. Please keep it with me.','Mi dispositivo es mi voz. Por favor, déjalo conmigo.'],
+['notouch','Please don’t move my hands. Show me on your own device.','Por favor, no me muevas las manos. Muéstrame en tu dispositivo.'],
+['question','Ask me a real question. I have things to say.','Hazme una pregunta de verdad. Tengo cosas que decir.'],
+['bulb','If you don’t understand, ask me to show you another way.','Si no entiendes, pídeme que te lo muestre de otra manera.']];
+/* [path, symbol, English title, English line, Spanish title, Spanish line, English-only?] */
+const TOOLS=[
+['../all-about-me/','smile','All About Me','Make a page about how I talk.','Todo sobre mí','Haz una página sobre cómo hablo.'],
+['../calm-boards/','calm','How I Feel','Boards for hard moments and what helps me.','Cómo me siento','Tableros para momentos difíciles y lo que me ayuda.'],
+['../safety-words/','sos','Words to Stay Safe','Stop, help, hurt and body words.','Palabras para estar seguro','Para, ayuda, me duele y partes del cuerpo.'],
+['../write-with-me/','memo','Write With Me','A big talking alphabet for writing and spelling.','Escribe conmigo','Un alfabeto grande que habla, para escribir.'],
+['../core-games/','play','Word Games','Games that only move when I tell them to.','Juegos de palabras','Juegos que solo se mueven cuando yo les digo.'],
+['../aac-buddy/','buddy','Teach My Class','Show classmates how to be a great AAC buddy.','Enseña a mi clase','Muestra a tus compañeros cómo ser un buen amigo CAA.'],
+['../transition/','growth','For Teens','Grown-up words and getting a device of my own.','Para adolescentes','Palabras para mi edad y tener mi propio dispositivo.',true]];
+const T={
+ en:{h1:'My Voice, My Way',sub:'This page is for students who use AAC. Tap a card and it talks for you, or print the cards to keep with your device.',h2a:'Cards that talk for me',h2b:'Things I can do',hint:'Tap a card to hear it.',scanOff:'Switch scanning: off',scanOn:'Switch scanning: on',speed:'Speed',sp:['Slow','Medium','Fast'],print:'Print my cards',scanHint:'Scanning: press any switch, Space or Enter, or tap anywhere to pick the highlighted button. Esc stops scanning.',eo:' (in English)',foot:'Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Rialto Unified School District.'},
+ es:{h1:'Mi voz, a mi manera',sub:'Esta página es para estudiantes que usan CAA. Toca una tarjeta y habla por ti, o imprime las tarjetas para llevarlas con tu dispositivo.',h2a:'Tarjetas que hablan por mí',h2b:'Cosas que puedo hacer',hint:'Toca una tarjeta para escucharla.',scanOff:'Escaneo con interruptor: apagado',scanOn:'Escaneo con interruptor: encendido',speed:'Velocidad',sp:['Lento','Medio','Rápido'],print:'Imprimir mis tarjetas',scanHint:'Escaneo: presiona un interruptor, Espacio o Enter, o toca la pantalla para escoger el botón marcado. Esc para.',eo:' (en inglés)',foot:'Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0. Distrito Escolar Unificado de Rialto.'}};
+const S={lang:pageLang(),scan:false,speed:1,i:-1,timer:null};
+const SPEEDS=[2600,1700,1100];
+const render=()=>{const t=T[S.lang],es=S.lang==='es';
+ $('h1').textContent=t.h1;$('sub').textContent=t.sub;$('h2a').textContent=t.h2a;$('h2b').textContent=t.h2b;$('foot').textContent=t.foot;$('vlab').textContent=es?'Voz':'Voice';
+ $('hint').textContent=S.scan?t.scanHint:t.hint;$('print').textContent=t.print;$('speedlab').textContent=t.speed;
+ $('scan').textContent=S.scan?t.scanOn:t.scanOff;$('scan').setAttribute('aria-pressed',S.scan);
+ $('speed').innerHTML=t.sp.map((n,i)=>`<option value="${i}"${i===S.speed?' selected':''}>${n}</option>`).join('');
+ $('cards').innerHTML=CARDS.map((c,i)=>`<button class="say c${i+1}" type="button" data-scan data-i="${i}"><img src="${sym(c[0])}" alt=""><b>${esc(es?c[2]:c[1])}</b></button>`).join('');
+ $('tools').innerHTML=TOOLS.map(x=>`<a class="tool" data-scan href="${x[0]}${es?'?lang=es':''}"><img src="${sym(x[1])}" alt=""><div><b>${esc(es?x[4]:x[2])}</b><span>${esc(es?x[5]:x[3])}${x[6]&&es?esc(t.eo):''}</span></div></a>`).join('');
+ $('printarea').innerHTML=CARDS.map(c=>`<div class="pc"><img src="${sym(c[0])}" alt=""><div>${esc(es?c[2]:c[1])}<small>${esc(es?c[1]:c[2])}</small></div></div>`).join('');
+ if(S.scan)mark()};
+const sayCard=b=>{const c=CARDS[+b.dataset.i];b.classList.add('lit');speak(S.lang==='es'?c[2]:c[1],S.lang,()=>b.classList.remove('lit'))};
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.say');if(b)sayCard(b)});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+$('speed').addEventListener('change',e=>{S.speed=+e.target.value;if(S.scan)restart()});
+/* Switch scanning: one switch (or Space, Enter, a click anywhere) picks the highlighted button. */
+const items=()=>[...document.querySelectorAll('[data-scan]')].filter(el=>el.offsetParent!==null);
+const mark=()=>{document.querySelectorAll('.scan-on').forEach(el=>el.classList.remove('scan-on'));const l=items();if(!l.length)return;S.i=(S.i+l.length)%l.length;const el=l[S.i];el.classList.add('scan-on');el.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'})};
+const step=()=>{S.i++;mark()};
+const restart=()=>{clearInterval(S.timer);S.timer=setInterval(step,SPEEDS[S.speed])};
+const pick=()=>{const el=items()[S.i];if(!el)return;if(el.id==='scan'){stop();return}el.click();restart()};
+const start=()=>{S.scan=true;render();S.i=Math.max(0,items().findIndex(el=>el.classList.contains('say')));mark();restart()};
+const stop=()=>{S.scan=false;clearInterval(S.timer);document.querySelectorAll('.scan-on').forEach(el=>el.classList.remove('scan-on'));render()};
+$('scan').addEventListener('click',e=>{if(S.scan&&e.isTrusted===false)return;if(!S.scan){e.stopPropagation();start()}});
+document.addEventListener('keydown',e=>{if(!S.scan)return;if(e.key==='Escape'){stop();return}if(e.key===' '||e.key==='Enter'){e.preventDefault();pick()}});
+document.addEventListener('pointerdown',e=>{if(!S.scan||e.target.closest('#speed'))return;e.preventDefault();pick()},true);
+document.addEventListener('click',e=>{if(S.scan&&e.isTrusted&&!e.target.closest('#speed')){e.preventDefault();e.stopPropagation()}},true);
+page(()=>S.lang,l=>{S.lang=l},()=>{hush();render()});
+deco($('deco'),[['speaking',10,14,58,-8],['heart',46,60,42,8],['star',80,16,50,-6],['speaker',28,62,46,10]]);
+render();
+}
+</script>
+<script src="../shared/catalog.js"></script><script src="../shared/bookmark.js"></script>
+<script src="../shared/keep-lang.js"></script>
+</body>
+</html>
