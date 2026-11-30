@@ -11,6 +11,11 @@ const R=[
 ['they','they','ellos','👫','pro'],['who','who','quién','👤','q'],['know','know','sé','💡','verb'],['get','get','agarra','✊','verb'],['drink','drink','tomar','🥤','verb'],['say','say','decir','💬','verb'],['different','different','diferente','🔀','desc'],['same','same','igual','⚖️','desc'],['up','up','arriba','⬆️','det'],['hi','hi','hola','👋','soc']];
 const W=R.map(([id,en,es,e,c])=>({id,en,es,c,img:'../talker/symbols/'+id+'.svg'}));
 const byId=Object.fromEntries(W.map(w=>[w.id,w]));
+/* Row 7 of the demo device home page: high-frequency core words added Nov 2026. Kept separate from W so the
+   60-word lists used by other tools (core board, GoTalk) don't change size. */
+const R7=[['it','it','lo','','pro'],['my','my','mi','','pro'],['is','is','es','','verb'],['do','do','hago','','verb'],['can','can','puedo','','verb'],['out','out','fuera','','det'],['some','some','algunos','','desc'],['off','off','apagado','','det'],['down','down','abajo','','det'],['not','not','no','','neg']];
+const W7=R7.map(([id,en,es,e,c])=>({id,en,es,c,img:'../talker/symbols/'+id+'.svg'}));
+W7.forEach(w=>{byId[w.id]=w});
 const sym=n=>'../shared/symbols/'+n+'.svg';
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let voices=[];
@@ -34,5 +39,5 @@ const keyHtml=(w,lang,extra='')=>`<button class="k ${w.c}${w.img?'':' txt'}" dat
 const pageLang=()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en')return q}catch(e){}return store.get('aac-lang','en')};
 const deco=(el,list)=>{if(!el)return;el.innerHTML=list.map(([n,x,y,z,r],i)=>`<img src="${n.includes('/')?n:sym(n)}" alt="" style="left:${x}%;top:${y}%;width:${z}px;transform:rotate(${r}deg);animation-delay:${-i*1.7}s">`).join('')};
 const page=(get,set,onChange)=>{const box=document.getElementById('langs');const sel=document.getElementById('voice');let fill=()=>{};if(sel)fill=voiceSelect(sel,get);if(box)langToggle(box,get,l=>{set(l);store.set('aac-lang',l);document.documentElement.lang=l;fill();onChange()});document.documentElement.lang=get();onChange()};
-window.AAC={W,byId,sym,esc,speak,hush,voiceSelect,confetti,langToggle,store,keyHtml,reduced,pageLang,deco,page};
+window.AAC={W,W7,byId,sym,esc,speak,hush,voiceSelect,confetti,langToggle,store,keyHtml,reduced,pageLang,deco,page};
 })();

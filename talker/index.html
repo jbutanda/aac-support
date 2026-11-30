@@ -43,6 +43,18 @@
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 @media(max-width:1099px){.panel{order:-1}}
+.ctl.frm{font:inherit;font-weight:700;font-size:14px;line-height:1.05}
+.ctl.frm[aria-pressed=true]{background:#ffd43b;color:#2b2200}
+.set{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px}
+.set summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.set .sf{margin:10px 0}
+.set .sl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.set .seg{display:flex;flex-wrap:wrap;gap:6px}
+.set .seg .pill{min-height:38px;padding:4px 12px;font-size:14px}
+.set .chk{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:10px 0;cursor:pointer}
+.set .chk input{width:20px;height:20px;margin-top:2px;flex:none}
+@media(max-width:640px){.ctl{width:46px}.msg{gap:6px}.say{min-height:52px;font-size:15px}.chip{font-size:15px}}
+.tryit{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -53,40 +65,45 @@
 </div></header>
 <main class="wrap">
   <div class="main">
-    <section class="card" aria-label="AAC device"><div class="device"><div class="msg"><button class="say" id="say"></button><button class="ctl" id="del" aria-label="Delete last word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button><button class="ctl" id="clr" aria-label="Clear message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="gw"><div id="dv"></div></div><p class="swipe" id="swipe"></p></div></section>
+    <section class="card" aria-label="AAC device"><div class="device"><div class="msg"><button class="say" id="say"></button><button class="ctl frm" id="frm" type="button" aria-pressed="false">+s<br>ed</button><button class="ctl" id="del" aria-label="Delete last word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button><button class="ctl" id="clr" aria-label="Clear message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="gw" id="gw"><div id="dv"></div></div><p class="swipe" id="swipe"></p></div></section>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
   <p class="foot" id="foot"></p>
 </main>
 <script src="../shared/core.js"></script>
 <script src="../shared/vocab.js"></script>
+<script src="../shared/forms.js"></script>
 <script src="../shared/device.js"></script>
 <script>
 {
 const {byId,sym,speak,hush,voiceSelect,langToggle,confetti,esc}=AAC;
 const T={
  en:{h1:'Try an AAC Device',sub:'Tap a word and the AAC device says it. Open a folder for more words, or spell anything with ABC. This is how many of our students talk every day.',ph:'Tap words to build a message',tabs:['1. Free talk','2. Challenge','3. Watch me model'],
-  free:['Free talk','Tap any word. Your words line up in the bar on top; tap the bar to hear the whole message.','The orange keys across the top are folders. Core words stay put on the home page, so students can find them by motor memory. Short messages are normal. Every message counts.'],
+  free:['Free talk','Tap any word. Your words line up in the bar on top; tap the bar to hear the whole message.','The orange keys across the top are folders. Core words stay put on the home page, so students can find them by motor memory. Short messages are normal. Every message counts.','Hold a word to change it: want → wanted, big → bigger, cookie → cookies. Words with a folded corner have more forms. Can’t hold? Tap the +s ed key first.','Try this: in Device settings, show only 12 words. Then show more. Nothing moves, which is why we hide words instead of removing them.'],
+  set:'Device settings',show:'Words shown',all:'All',showNote:'Hidden words keep their spots. Show more as the student is ready. Nothing moves, so motor plans stay the same.',autoHome:'Go back to Core after a folder word',speakEach:'Say each word as it’s tapped',fit:'Fit the whole board on a phone screen',speed:'Modeling speed',spd:['Slow','Normal','Fast'],frm:'Word forms: turn on, then tap a word',
   ch:['Challenge','Build the message, then tap the bar to say it.','Skip','Nice! Next one...','Not quite. Try again or tap Skip.','You finished every challenge. That took real motor planning, which is what our students do all day.','Start over'],
   mo:['Watch me model','Pick a phrase. Watch the keys light up, including folder trips, while the AAC device speaks, the way an adult models on a student’s device.','Modeling means we touch the words while we talk. No quiz, no "now you say it." Students learn to talk on a device by seeing it used, the same way babies learn speech by hearing it.'],
   key:[['pro','people'],['verb','actions'],['desc','describing'],['q','questions'],['soc','social'],['neg','no'],['noun','things and places'],['det','little words']],
-  foot:'Sample page. This board and its folders are our own demo arrangement, not any app’s layout. Speech uses this device’s built-in voices; pick the most natural one in the Voice menu. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.'},
+  foot:'Sample page. This 70-word board and its folders are our own demo arrangement, not any app’s layout. Speech uses this device’s built-in voices; pick the most natural one in the Voice menu. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.'},
  es:{h1:'Prueba un dispositivo de CAA',sub:'Toca una palabra y el dispositivo de CAA la dice. Abre una carpeta para más palabras o escribe lo que quieras con ABC. Así es como muchos de nuestros estudiantes hablan todos los días.',ph:'Toca palabras para hacer un mensaje',tabs:['1. Habla libre','2. Reto','3. Mira cómo modelo'],
-  free:['Habla libre','Toca cualquier palabra. Tus palabras aparecen en la barra de arriba; toca la barra para escuchar el mensaje completo.','Las teclas anaranjadas de arriba son carpetas. Las palabras clave siempre están en el mismo lugar de la página de inicio, para encontrarlas con la memoria motora. Los mensajes cortos son normales. Cada mensaje cuenta.'],
+  free:['Habla libre','Toca cualquier palabra. Tus palabras aparecen en la barra de arriba; toca la barra para escuchar el mensaje completo.','Las teclas anaranjadas de arriba son carpetas. Las palabras clave siempre están en el mismo lugar de la página de inicio, para encontrarlas con la memoria motora. Los mensajes cortos son normales. Cada mensaje cuenta.','Mantén presionada una palabra para cambiarla: quiero → quiere, grande → grandes. Las palabras con la esquina doblada tienen más formas. ¿No puedes mantenerla? Toca primero la tecla +s ed.','Prueba esto: en Ajustes del dispositivo, muestra solo 12 palabras. Luego muestra más. Nada se mueve; por eso escondemos palabras en vez de quitarlas.'],
+  set:'Ajustes del dispositivo',show:'Palabras visibles',all:'Todas',showNote:'Las palabras escondidas guardan su lugar. Muestra más cuando el estudiante esté listo. Nada se mueve, así la memoria motora no cambia.',autoHome:'Volver a Inicio después de una palabra de carpeta',speakEach:'Decir cada palabra al tocarla',fit:'Ver todo el tablero en la pantalla del teléfono',speed:'Velocidad al modelar',spd:['Lenta','Normal','Rápida'],frm:'Formas de palabras: actívalo y toca una palabra',
   ch:['Reto','Haz el mensaje y luego toca la barra para decirlo.','Saltar','¡Muy bien! Sigue...','Casi. Intenta otra vez o toca Saltar.','Terminaste todos los retos. Eso requiere planificación motora, igual que lo que hacen nuestros estudiantes todo el día.','Empezar de nuevo'],
   mo:['Mira cómo modelo','Escoge una frase. Mira cómo se iluminan las teclas, incluso al abrir carpetas, mientras habla el dispositivo de CAA, como cuando un adulto modela en el dispositivo del estudiante.','Modelar significa tocar las palabras mientras hablamos. No es un examen ni pedimos "ahora dilo tú." Los estudiantes aprenden a hablar con un dispositivo al verlo usar, igual que los bebés aprenden a hablar al escuchar.'],
   key:[['pro','personas'],['verb','acciones'],['desc','descripciones'],['q','preguntas'],['soc','social'],['neg','no'],['noun','cosas y lugares'],['det','palabritas']],
-  foot:'Página de muestra. Este tablero y sus carpetas son nuestra propia demostración, no el diseño de ninguna aplicación. La voz usa las voces del dispositivo; escoge la más natural en el menú Voz. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.'}};
+  foot:'Página de muestra. Este tablero de 70 palabras y sus carpetas son nuestra propia demostración, no el diseño de ninguna aplicación. La voz usa las voces del dispositivo; escoge la más natural en el menú Voz. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.'}};
 const has=(a,p)=>a.some(id=>id===p||id.startsWith(p));
 const CH=[
  {en:'Ask for more.',es:'Pide más.',t:a=>a.includes('more')},
  {en:'Tell someone to stop.',es:'Dile a alguien que pare.',t:a=>a.includes('stop')},
  {en:'Ask a question.',es:'Haz una pregunta.',t:a=>a.includes('what')||a.includes('where')||a.includes('who')||has(a,'f:questions:')},
+ {en:'Say something is NOT okay. (Try the red NOT key.)',es:'Di que algo NO está bien. (Prueba la tecla roja NO.)',t:a=>a.includes('not')||a.some(x=>x.startsWith('x:not:'))},
  {en:'Tell us your favorite food. (Try the Food folder.)',es:'Dinos tu comida favorita. (Prueba la carpeta Comida.)',t:a=>has(a,'f:food:')},
  {en:'Say how you feel.',es:'Di cómo te sientes.',t:a=>a.includes('feel')||a.includes('happy')||a.includes('sad')||has(a,'f:feelings:')},
  {en:'Build a message with 4 words or more.',es:'Haz un mensaje con 4 palabras o más.',t:a=>a.length>=4},
  {en:'Tell us where you went. (Actions and Places folders.)',es:'Dinos a dónde fuiste. (Carpetas Acciones y Lugares.)',t:a=>has(a,'f:places:')},
  {en:'Agree or disagree with a friend. (Chat folder.)',es:'Dale la razón o no a un amigo. (Carpeta Charla.)',t:a=>has(a,'f:chat:')||a.includes('yes')||a.includes('no')},
+ {en:'Say what someone did yesterday. Hold a word to change it, like want → wanted.',es:'Di lo que alguien hizo ayer. Mantén presionada una palabra para cambiarla, como quiero → quiso.',t:a=>a.some(x=>x.startsWith('x:'))},
  {en:'Spell your name with ABC.',es:'Escribe tu nombre con ABC.',t:a=>has(a,'t:')},
  {en:'Be polite: say please or thanks.',es:'Sé amable: di por favor o gracias.',t:a=>a.includes('please')||a.includes('thanks')}];
 const PH=[
@@ -99,29 +116,52 @@ const PH=[
  {ids:['look','big'],en:'Look, big!',es:'¡Mira, grande!'},
  {ids:['your','turn'],en:'Your turn.',es:'Tu turno.'},
  {ids:['stop','alldone'],en:'Stop. All done.',es:'Para. Terminé.'},
- {ids:['help','please'],en:'Help, please.',es:'Ayuda, por favor.'}];
+ {ids:['help','please'],en:'Help, please.',es:'Ayuda, por favor.'},
+ {ids:{en:['that','is','not','mine'],es:['that','not','is','mine']},en:'That is not mine.',es:'Eso no es mío.'},
+ {ids:{en:['he','want>wanted','more'],es:['he','want>quiso','more']},en:'He wanted more.',es:'Él quiso más.'},
+ {ids:['put','it','in'],en:'Put it in.',es:'Ponlo adentro.'},
+ {ids:['out','please'],en:'Out, please.',es:'Afuera, por favor.'}];
+const LV={12:['i','you','want','go','more','stop','help','like','no','yes','alldone','look']};
+LV[24]=[...LV[12],'it','that','here','what','where','eat','drink','play','get','open','up','different'];
+LV[36]=[...LV[24],'me','my','he','she','is','can','do','need','feel','turn','make','not'];
+const P=Object.assign({show:'all',autoHome:true,speakEach:true,fit:true,speed:'normal'},AAC.store.get('aac-talker',{}));
+const saveP=()=>AAC.store.set('aac-talker',P);
+const SPD={slow:1.7,normal:1,fast:.55};
 const QL=()=>{try{const q=new URLSearchParams(location.search).get('lang');return q==='es'||q==='en'?q:''}catch(e){return ''}};const S={mode:'free',lang:QL()||'en',msg:[],ch:0,stars:0,fb:'',phr:-1,busy:false};
 const $=id=>document.getElementById(id);
 const lbl=w=>w[S.lang];
-const dev=AAC.Device($('dv'),{lang:()=>S.lang,onPick:w=>{if(S.busy)return;S.msg.push(w.id);S.fb='';renderMsg();speak(lbl(w),S.lang)}});
+const dev=AAC.Device($('dv'),{lang:()=>S.lang,onPick:w=>{if(S.busy)return;S.msg.push(w.id);S.fb='';renderMsg();if(P.speakEach)speak(lbl(w),S.lang)},
+ autoHome:()=>P.autoHome&&!S.busy,visible:()=>P.show==='all'?null:new Set(LV[P.show]),formsMode:()=>S.formsArm,onFormsUsed:()=>{S.formsArm=false;frmBtn()}});
+const frmBtn=()=>{const b=$('frm');b.setAttribute('aria-pressed',!!S.formsArm);b.setAttribute('aria-label',T[S.lang].frm);b.title=T[S.lang].frm};
+const applyFit=()=>$('gw').classList.toggle('fit',!!P.fit);
 const renderMsg=()=>{const t=T[S.lang];$('say').innerHTML=S.msg.length?S.msg.map(id=>{const w=byId[id];return `<span class="chip ${w.c}">${esc(lbl(w))}</span>`}).join(''):`<span class="ph">${t.ph}</span>`};
 const legend=()=>`<div class="legend">${T[S.lang].key.map(([c,n])=>`<span><i class="${c}"></i>${n}</span>`).join('')}</div>`;
 const renderPanel=()=>{const t=T[S.lang];let h='';
- if(S.mode==='free')h=`<h2>${t.free[0]}</h2><p>${t.free[1]}</p><p class="note">${t.free[2]}</p>`;
+ if(S.mode==='free')h=`<h2>${t.free[0]}</h2><p>${t.free[1]}</p><p class="tryit">${t.free[3]}</p><p class="note">${t.free[2]}</p><p class="note">${t.free[4]}</p>`;
  else if(S.mode==='challenge'){const done=S.ch>=CH.length;h=`<h2>${t.ch[0]}</h2><div class="ccard">${done?`<div class="big">${t.ch[5]}</div>`:`<div class="big">${CH[S.ch][S.lang]}</div><p class="note" style="margin:6px 0 0">${t.ch[1]}</p>`}<div class="stars">${CH.map((_,i)=>`<img class="${i<S.stars?'on':''}" src="${sym('star')}" alt="">`).join('')}</div><div class="ok">${S.fb}</div></div>${done?`<button class="btn" id="restart">${t.ch[6]}</button>`:`<button class="btn ghost" id="skip">${t.ch[2]}</button>`}`}
  else h=`<h2>${t.mo[0]}</h2><p>${t.mo[1]}</p><div class="phr">${PH.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===S.phr}">${p[S.lang]}</button>`).join('')}</div><p class="note" style="margin-top:12px">${t.mo[2]}</p>`;
- $('panel').innerHTML=h+legend()};
+ $('panel').innerHTML=h+legend()+setHtml()};
+const setHtml=()=>{const t=T[S.lang];return `<details class="set"${S.setOpen?' open':''}><summary>${t.set}</summary>
+ <div class="sf"><span class="sl">${t.show}</span><div class="seg">${['12','24','36','all'].map(v=>`<button class="pill" type="button" data-show="${v}" aria-pressed="${P.show===v}">${v==='all'?t.all+' (70)':v}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${t.showNote}</p></div>
+ ${[['autoHome',t.autoHome],['speakEach',t.speakEach],['fit',t.fit]].map(([k,n])=>`<label class="chk"><input type="checkbox" data-set="${k}"${P[k]?' checked':''}> ${n}</label>`).join('')}
+ <div class="sf"><span class="sl">${t.speed}</span><div class="seg">${['slow','normal','fast'].map((v,i)=>`<button class="pill" type="button" data-spd="${v}" aria-pressed="${P.speed===v}">${t.spd[i]}</button>`).join('')}</div></div></details>`};
 const chrome=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;$('swipe').textContent=S.lang==='es'?'Desliza para ver todo el tablero, o gira el teléfono.':'Swipe to see the whole board, or turn your phone sideways.';$('h1').textContent=t.h1;$('sub').textContent=t.sub;$('foot').textContent=t.foot;$('vlab').textContent=S.lang==='es'?'Voz':'Voice';
  ['free','challenge','model'].forEach((m,i)=>{const b=$('t-'+m);b.textContent=t.tabs[i];b.setAttribute('aria-pressed',S.mode===m)})};
-const all=()=>{chrome();dev.render();renderMsg();renderPanel()};
-const setMode=m=>{S.mode=m;S.msg=[];S.fb='';S.phr=-1;hush();S.busy=false;dev.home();if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);all()};
+const all=()=>{chrome();frmBtn();applyFit();dev.render();renderMsg();renderPanel()};
+const setMode=m=>{S.mode=m;S.msg=[];S.fb='';S.phr=-1;S.formsArm=false;hush();S.busy=false;dev.home();if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);all()};
 const flash=(el,ms)=>new Promise(r=>{if(!el){r();return}el.classList.add('lit');setTimeout(()=>{el.classList.remove('lit');r()},ms)});
 const say=t=>new Promise(r=>speak(t,S.lang,r));
-const model=async i=>{if(S.busy)return;S.busy=true;S.phr=i;S.msg=[];renderMsg();renderPanel();const p=PH[i];dev.home();
- for(const id of p.ids){if(S.mode!=='model')break;const f=dev.folderOf(id);
-  if(f!=='core'&&dev.page!==f){await flash(document.querySelector(`#dv .fk[data-f="${f}"]`),500);dev.go(f)}
-  else if(f==='core'&&dev.page!=='core'){await flash(document.querySelector('#dv .fk[data-f="core"]'),400);dev.home()}
-  const el=dev.keyEl(id);if(el)el.classList.add('lit');S.msg.push(id);renderMsg();await say(lbl(byId[id]));await new Promise(r=>setTimeout(r,250));if(el)el.classList.remove('lit')}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const model=async i=>{if(S.busy)return;S.busy=true;S.phr=i;S.msg=[];renderMsg();renderPanel();const p=PH[i];dev.home();const F=SPD[P.speed]||1;
+ const ids=Array.isArray(p.ids)?p.ids:p.ids[S.lang];
+ for(const spec of ids){if(S.mode!=='model')break;const [id,form]=spec.split('>');const f=dev.folderOf(id);
+  if(f!=='core'&&dev.page!==f){await flash(document.querySelector(`#dv .fk[data-f="${f}"]`),500*F);dev.go(f)}
+  else if(f==='core'&&dev.page!=='core'){await flash(document.querySelector('#dv .fk[data-f="core"]'),400*F);dev.home()}
+  const el=dev.keyEl(id);const wasHid=el&&el.classList.contains('hid');if(wasHid)el.classList.remove('hid');if(el)el.classList.add('lit');
+  let item=byId[id];
+  if(form){await pause(550*F);if(el)el.classList.remove('lit');const base=byId[id];const words=[base[S.lang],...AAC.formsOf(base,S.lang)];const k=words.indexOf(form);
+   dev.openForms(id,null);await pause(250*F);await flash(dev.formEl(k),700*F);dev.closeForms();item=k>0?AAC.formItem(base,form):base}
+  S.msg.push(item.id);renderMsg();await say(lbl(item));await pause(250*F);if(el){el.classList.remove('lit');if(wasHid)el.classList.add('hid')}}
  if(S.mode==='model'){dev.home();await say(p[S.lang])}S.busy=false};
 $('say').addEventListener('click',()=>{if(!S.msg.length||S.busy)return;const txt=S.msg.map(id=>lbl(byId[id])).join(' ');
  if(S.mode==='challenge'&&S.ch<CH.length){const t=T[S.lang];if(CH[S.ch].t(S.msg)){speak(txt,S.lang);S.stars++;S.ch++;S.fb=t.ch[3];S.msg=[];renderMsg();renderPanel();confetti($('panel'),50);return}S.fb=t.ch[4];speak(txt,S.lang);renderPanel();return}
@@ -129,8 +169,13 @@ $('say').addEventListener('click',()=>{if(!S.msg.length||S.busy)return;const txt
 $('del').addEventListener('click',()=>{if(S.busy)return;S.msg.pop();renderMsg()});
 $('clr').addEventListener('click',()=>{if(S.busy)return;S.msg=[];renderMsg()});
 $('panel').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){model(+p.dataset.p);return}
+ const sh=e.target.closest('[data-show]');if(sh){P.show=sh.dataset.show;saveP();dev.render();renderPanel();return}
+ const sp=e.target.closest('[data-spd]');if(sp){P.speed=sp.dataset.spd;saveP();renderPanel();return}
  if(e.target.id==='skip'){S.ch++;S.fb='';S.msg=[];renderMsg();renderPanel()}
  if(e.target.id==='restart'){S.ch=0;S.stars=0;S.fb='';S.msg=[];renderMsg();renderPanel()}});
+$('panel').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k)return;P[k]=e.target.checked;saveP();if(k==='fit')applyFit()});
+$('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('set'))S.setOpen=e.target.open},true);
+$('frm').addEventListener('click',()=>{if(S.busy)return;S.formsArm=!S.formsArm;frmBtn()});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
 langToggle($('langs'),()=>S.lang,l=>{S.lang=l;S.busy=false;fill();all()});
 const fill=voiceSelect($('voice'),()=>S.lang);

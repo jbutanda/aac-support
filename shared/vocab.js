@@ -44,12 +44,6 @@ window.AAC_FOLDERS=[
 ""
 ],
 [
-"is",
-"is",
-"es",
-""
-],
-[
 "am",
 "am",
 "estoy",
@@ -98,18 +92,6 @@ window.AAC_FOLDERS=[
 ""
 ],
 [
-"it",
-"it",
-"lo",
-""
-],
-[
-"can",
-"can",
-"puedo",
-""
-],
-[
 "will",
 "will",
 "voy a",
@@ -119,12 +101,6 @@ window.AAC_FOLDERS=[
 "did",
 "did",
 "hice",
-""
-],
-[
-"do",
-"do",
-"hago",
 ""
 ],
 [
@@ -143,12 +119,6 @@ window.AAC_FOLDERS=[
 "really",
 "really",
 "de verdad",
-""
-],
-[
-"not",
-"not",
-"no",
 ""
 ]
 ]
