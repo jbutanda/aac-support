@@ -32,8 +32,35 @@
 .sb.nosym .k img{display:none}
 .sb.nosym .k .w{font-size:clamp(14px,2vw,24px)}
 .sheet .cred{font-size:11px;color:#5f666e;text-align:right;margin:8px 0 0}
+.sb button.k{color:inherit}
+.sb .k.empty{background:#fff;box-shadow:inset 0 0 0 2px #ced4da}
+.sb.edit .k{cursor:pointer}
+.sb.edit .k.sel{outline:4px solid #f08c00;outline-offset:2px}
+.sb.edit .k.dropto{outline:3px dashed #1c7ed6;outline-offset:2px}
+.sb.edit .k.empty::after{content:'+';font-size:28px;color:#adb5bd;font-weight:400}
+.sb .k.noun{background:#ffd8a8;color:#4a2300}
+.mode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.mode strong{margin-right:4px}
+.ed{display:grid;gap:10px}
+.ed h3{margin:0;font-size:18px}
+.edhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.edrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.edrow{grid-template-columns:1fr}}
+.ed label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
+.colors{display:flex;flex-wrap:wrap;gap:6px}
+.colors button{width:36px;height:36px;border-radius:10px;border:1.5px solid rgba(0,0,0,.25);cursor:pointer}
+.colors button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:250px;overflow:auto;padding:2px}
+.results button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.results img{width:40px;height:40px}
+.results.ara img{width:56px;height:56px}
+.results.ara button{font-weight:600;font-size:12px}
+.results .muted{grid-column:1/-1}
+.morehd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.morehd .pill{min-height:36px;padding:2px 10px;font-size:13px}
+.ed .tg{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 @page{size:landscape;margin:10mm}
-@media print{.optscard{display:none!important}.sheet{padding:0}}
+@media print{.optscard,.edcard{display:none!important}.sheet{padding:0}.sb.edit .k.sel{outline:0}.sb.edit .k.empty::after{content:none}}
 </style>
 </head>
 <body>
@@ -42,11 +69,13 @@
   <div class="ctrls" id="langs"><button class="pill" data-l="en">English</button><button class="pill" data-l="es">Español</button></div></div>
 </div></header>
 <main class="wrap">
-  <section class="card optscard noprint"><div class="opts" id="opts"></div><div class="row" style="margin-top:16px"><button class="btn go" id="print"></button><span class="muted small" id="tip"></span></div></section>
+  <section class="card optscard noprint"><div class="opts" id="opts"></div><div class="mode" id="mode"></div><div class="row" style="margin-top:16px"><button class="btn go" id="print"></button><span class="muted small" id="tip"></span></div></section>
+  <section class="card edcard noprint" id="edcard" hidden><div class="ed" id="ed"></div></section>
   <section class="card"><div class="sheet" id="sheet"></div></section>
   <p class="foot" id="foot"></p>
 </main>
 <script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
 <script>
 {
 const {W,byId,sym,esc,langToggle,store}=AAC;
@@ -54,31 +83,127 @@ const PRI=['i','you','want','go','stop','help','more','look','like','no','yes','
 const COLS={12:6,24:8,36:9,60:10};
 const T={
  en:{h1:'Core Board Maker',sub:'Build a printable, color-coded core board in English, Spanish or both. Great as a backup when a device is charging.',size:'Board size',words:'words',lab:'Labels',en:'English',es:'Spanish',both:'Both',title:'Title on the board',titleph:'e.g., Mia’s core board',fr:'Extra words (comma separated)',frph:'e.g., swing, Grandma, pizza',sym:'Show symbols',col:'Color-coded',print:'Print board',tip:'Prints in landscape. Laminate it and keep one where the device can’t go.',
-  foot:'Words and colors match the RUSD demo board. Extra words print as text only. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.'},
+  foot:'Words and colors match the RUSD demo board. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Extra symbols from ARASAAC (arasaac.org): pictograms by Sergio Palao, property of the Government of Aragón, CC BY-NC-SA 4.0, free for non-commercial school use.',
+  build:'Build your own',editThese:'Edit these keys',blankB:'Start a blank board',backStd:'Back to the standard board',backQ:'Go back to the standard board? Your custom keys will be cleared from this computer. Save a file first if you want to keep them.',
+  cols:'Keys across',addKey:'+ Add a key',saveF:'Save file',openF:'Open file',badF:'That file is not a board from this tool.',
+  buildTip:'Click any key to change it. Drag a key to move it.',
+  pickKey:'Click a key on the board to change it, or add a new one.',keyN:(i,n)=>`Key ${i} of ${n}`,prev:'← Previous',next:'Next →',
+  enL:'English label',esL:'Spanish label',color:'Color',find:'Find a symbol',findPh:'Type a word, like snack, swing or bathroom',adv:'Go to the next key after I pick',
+  quick:'Core words',more:'More symbols',moreSub:'ARASAAC library',srEn:'Search in English',srEs:'Buscar en español',
+  typeMore:'Type a word above to search thousands more symbols.',searching:'Searching…',err:'Couldn’t reach the symbol library right now. Check the internet connection, or paste or upload a picture instead.',none:'No matches for that word. Try a simpler word, or switch the search language.',noQuick:'Not in the core words. Look in More symbols below.',
+  ssH:'Have SymbolStix?',ssB:'Open SymbolStix',ssTip:'Sign in with your own n2y account, copy a symbol, then come back, click a key and paste (Ctrl+V or Cmd+V). The symbol stays on your computer.',upload:'Upload a picture',noImg:'Remove picture',earlier:'Move earlier',later:'Move later',del:'Delete key',
+  pasteTip:'You can also paste a picture you copied (Ctrl+V or Cmd+V), or drag a picture file onto any key. Pictures you add are shrunk and kept on this computer only. Please don’t use photos of students.',
+  cn:{'':'none',pro:'people',verb:'actions',desc:'describing',q:'questions',soc:'social',neg:'stop / no',noun:'things'},empty:'empty'},
  es:{h1:'Creador de tableros',sub:'Cree un tablero de palabras clave, con colores, para imprimir en inglés, español o ambos. Ideal como respaldo mientras el aparato se carga.',size:'Tamaño',words:'palabras',lab:'Etiquetas',en:'Inglés',es:'Español',both:'Ambos',title:'Título del tablero',titleph:'ej., El tablero de Mia',fr:'Palabras extra (separadas por comas)',frph:'ej., columpio, abuela, pizza',sym:'Mostrar símbolos',col:'Con colores',print:'Imprimir tablero',tip:'Se imprime horizontal. Enmíquelo y tenga uno donde el aparato no puede ir.',
-  foot:'Las palabras y los colores coinciden con el tablero de demostración de RUSD. Las palabras extra se imprimen solo con texto. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.'}};
-const QL=()=>{try{const q=new URLSearchParams(location.search).get('lang');return q==='es'||q==='en'?q:''}catch(e){return ''}};const S=Object.assign({lang:'en',size:24,lab:'en',sym:true,col:true,title:'',fr:''},store.get('cbm',{}));if(QL())S.lang=QL();
+  foot:'Las palabras y los colores coinciden con el tablero de demostración de RUSD. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0. Símbolos adicionales de ARASAAC (arasaac.org): pictogramas de Sergio Palao, propiedad del Gobierno de Aragón, CC BY-NC-SA 4.0, gratis para uso escolar sin fines comerciales.',
+  build:'Haga su propio tablero',editThese:'Editar estas teclas',blankB:'Empezar un tablero en blanco',backStd:'Volver al tablero estándar',backQ:'¿Volver al tablero estándar? Sus teclas personalizadas se borrarán de esta computadora. Guarde un archivo primero si quiere conservarlas.',
+  cols:'Teclas por fila',addKey:'+ Agregar tecla',saveF:'Guardar archivo',openF:'Abrir archivo',badF:'Ese archivo no es un tablero de esta herramienta.',
+  buildTip:'Haga clic en una tecla para cambiarla. Arrastre una tecla para moverla.',
+  pickKey:'Haga clic en una tecla del tablero para cambiarla, o agregue una nueva.',keyN:(i,n)=>`Tecla ${i} de ${n}`,prev:'← Anterior',next:'Siguiente →',
+  enL:'Etiqueta en inglés',esL:'Etiqueta en español',color:'Color',find:'Buscar un símbolo',findPh:'Escriba una palabra, como merienda, columpio o baño',adv:'Ir a la siguiente tecla después de elegir',
+  quick:'Palabras clave',more:'Más símbolos',moreSub:'biblioteca ARASAAC',srEn:'Search in English',srEs:'Buscar en español',
+  typeMore:'Escriba una palabra arriba para buscar miles de símbolos más.',searching:'Buscando…',err:'No se pudo conectar con la biblioteca de símbolos. Revise la conexión a internet, o pegue o suba una imagen.',none:'No hay resultados para esa palabra. Pruebe una palabra más sencilla o cambie el idioma de búsqueda.',noQuick:'No está en las palabras clave. Busque en Más símbolos abajo.',
+  ssH:'¿Tiene SymbolStix?',ssB:'Abrir SymbolStix',ssTip:'Inicie sesión con su propia cuenta de n2y, copie un símbolo, vuelva aquí, haga clic en una tecla y péguelo (Ctrl+V o Cmd+V). El símbolo se queda en su computadora.',upload:'Subir una imagen',noImg:'Quitar imagen',earlier:'Mover antes',later:'Mover después',del:'Borrar tecla',
+  pasteTip:'También puede pegar una imagen que copió (Ctrl+V o Cmd+V), o arrastrar un archivo de imagen sobre una tecla. Las imágenes se reducen y se guardan solo en esta computadora. Por favor, no use fotos de estudiantes.',
+  cn:{'':'ninguno',pro:'personas',verb:'acciones',desc:'descripción',q:'preguntas',soc:'social',neg:'parar / no',noun:'cosas'},empty:'vacía'}};
+const QL=()=>{try{const q=new URLSearchParams(location.search).get('lang');return q==='es'||q==='en'?q:''}catch(e){return ''}};const S=Object.assign({lang:'en',size:24,lab:'en',sym:true,col:true,title:'',fr:''},store.get('cbm',{}));if(!('custom' in S))S.custom=null;if(!('adv' in S))S.adv=true;if(QL())S.lang=QL();
 const $=id=>document.getElementById(id);
 const save=()=>store.set('cbm',S);
 const words=()=>{const ids=S.size===60?W.map(w=>w.id):PRI.slice(0,S.size);const idx=Object.fromEntries(W.map((w,i)=>[w.id,i]));return ids.slice().sort((a,b)=>idx[a]-idx[b]).map(id=>byId[id])};
-const drawOpts=()=>{const t=T[S.lang];
- $('opts').innerHTML=`<fieldset><legend>${t.size}</legend><div class="seg">${[12,24,36,60].map(n=>`<button class="pill" data-s="${n}" aria-pressed="${S.size===n}">${n}</button>`).join('')}</div></fieldset>
+const drawOpts=()=>{const t=T[S.lang],C=S.custom;
+ $('opts').innerHTML=`${C?`<label>${t.cols}<select class="in" id="cols">${[4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}"${C.cols===n?' selected':''}>${n}</option>`).join('')}</select></label>`:`<fieldset><legend>${t.size}</legend><div class="seg">${[12,24,36,60].map(n=>`<button class="pill" data-s="${n}" aria-pressed="${S.size===n}">${n}</button>`).join('')}</div></fieldset>`}
  <fieldset><legend>${t.lab}</legend><div class="seg">${['en','es','both'].map(l=>`<button class="pill" data-lab="${l}" aria-pressed="${S.lab===l}">${t[l]}</button>`).join('')}</div></fieldset>
  <label>${t.title}<input class="in" id="ti" value="${esc(S.title)}" placeholder="${esc(t.titleph)}"></label>
- <label>${t.fr}<input class="in" id="fr" value="${esc(S.fr)}" placeholder="${esc(t.frph)}"></label>
+ ${C?'':`<label>${t.fr}<input class="in" id="fr" value="${esc(S.fr)}" placeholder="${esc(t.frph)}"></label>`}
  <label class="tg"><input type="checkbox" id="sy"${S.sym?' checked':''}>${t.sym}</label>
  <label class="tg"><input type="checkbox" id="co"${S.col?' checked':''}>${t.col}</label>`;
+ $('mode').innerHTML=C?`<strong>${t.build}</strong><button class="btn ghost" type="button" id="addKey">${t.addKey}</button><button class="btn ghost" type="button" id="saveF">${t.saveF}</button><label class="btn ghost" style="display:inline-flex;align-items:center">${t.openF}<input type="file" id="openF" accept=".json,application/json" class="sr"></label><button class="btn ghost" type="button" id="backStd">${t.backStd}</button><span class="muted small">${t.buildTip}</span>`
+  :`<strong>${t.build}</strong><button class="btn ghost" type="button" id="editThese">${t.editThese}</button><button class="btn ghost" type="button" id="blankB">${t.blankB}</button><label class="btn ghost" style="display:inline-flex;align-items:center">${t.openF}<input type="file" id="openF" accept=".json,application/json" class="sr"></label>`;
  $('print').textContent=t.print;$('tip').textContent=t.tip};
-const drawSheet=()=>{const ws=words(),cols=COLS[S.size],fr=S.fr.split(',').map(x=>x.trim()).filter(Boolean).slice(0,cols*2);
+const kInfo=x=>{const w=x.k&&byId[x.k];return {en:x.t??w?.en??'',es:x.tes??w?.es??'',img:x.img||w?.img||'',c:x.c??w?.c??''}};
+const credit=()=>{const C=S.custom;return (S.lang==='es'?'Símbolos':'Symbols')+': OpenMoji, CC BY-SA 4.0'+(C&&C.keys.some(x=>x.a)?' · '+AAC_SYM.credit[S.lang]:'')};
+const drawCustom=()=>{const C=S.custom,t=T[S.lang];
+ const lab=i=>{const en=esc(i.en),es=esc(i.es||i.en);if(!i.en&&!i.es)return '';return S.lab==='both'?`<span class="w">${en||es}</span>${i.es&&i.es!==i.en?`<span class="w2">${es}</span>`:''}`:`<span class="w">${S.lab==='es'?es:(en||es)}</span>`};
+ $('sheet').innerHTML=`${S.title.trim()?`<h2>${esc(S.title)}</h2>`:''}<div class="sb edit${S.col?'':' mono'}${S.sym?'':' nosym'}" id="sb" style="grid-template-columns:repeat(${C.cols},minmax(0,1fr))">${C.keys.map((x,n)=>{const i=kInfo(x),empty=!i.img&&!i.en&&!i.es;
+   return `<button type="button" class="k ${empty?'empty':(i.c||'det')}${!i.img?' txt':''}${sel===n?' sel':''}" data-i="${n}" draggable="true" aria-label="${n+1}: ${esc(i.en||i.es||t.empty)}">${i.img?`<img src="${esc(i.img)}" alt="">`:''}${lab(i)}</button>`}).join('')}</div><p class="cred">${esc(credit())}</p>`};
+const drawSheet=()=>{if(S.custom){drawCustom();return}const ws=words(),cols=COLS[S.size],fr=S.fr.split(',').map(x=>x.trim()).filter(Boolean).slice(0,cols*2);
  const lab=w=>S.lab==='both'?`<span class="w">${esc(w.en)}</span><span class="w2">${esc(w.es)}</span>`:`<span class="w">${esc(w[S.lab])}</span>`;
  $('sheet').innerHTML=`${S.title.trim()?`<h2>${esc(S.title)}</h2>`:''}<div class="sb${S.col?'':' mono'}${S.sym?'':' nosym'}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${ws.map(w=>`<div class="k ${w.c}"><img src="${w.img}" alt="">${lab(w)}</div>`).join('')}${fr.map(x=>`<div class="k fr"><span class="w">${esc(x)}</span></div>`).join('')}</div><p class="cred">Symbols: OpenMoji, CC BY-SA 4.0</p>`};
 const chrome=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;$('h1').textContent=t.h1;$('sub').textContent=t.sub;$('foot').textContent=t.foot};
+/* Build-your-own editor */
+let sel=null,q='',aRes=[],aState='',aTimer=0,aLang=null;
+const COL=['','pro','verb','desc','q','soc','neg','noun'];
+const BG={'':'#ffffff',pro:'#ffe066',verb:'#8ce99a',desc:'#8fc7ff',q:'#d0b3ff',soc:'#ffb3d1',neg:'#ff9b9b',noun:'#ffd8a8'};
+const quickHtml=()=>{const t=T[S.lang],ql=q.toLowerCase();const r=W.filter(w=>!ql||w.en.toLowerCase().includes(ql)||(w.es||'').toLowerCase().includes(ql)).slice(0,ql?40:24);
+ return r.map(w=>`<button type="button" data-w="${w.id}"><img src="${w.img}" alt="">${esc(S.lang==='es'?w.es:w.en)}</button>`).join('')||`<p class="muted small">${t.noQuick}</p>`};
+const aHtml=()=>{const t=T[S.lang];if(q.length<2)return `<p class="muted small">${t.typeMore}</p>`;if(aState==='loading')return `<p class="muted small">${t.searching}</p>`;
+ if(aState==='err')return `<p class="muted small">${t.err}</p>`;if(aState==='none'||!aRes.length)return `<p class="muted small">${t.none}</p>`;
+ return aRes.map(r=>`<button type="button" data-a="${r.id}" data-kw="${esc(r.kw)}"><img src="${AAC_SYM.url(r.id)}" alt="" loading="lazy">${esc(r.kw)}</button>`).join('')};
+const renderA=()=>{const el=$('ares');if(el)el.innerHTML=aHtml()};
+const aSearch=()=>{clearTimeout(aTimer);const term=q.toLowerCase(),L=aLang;if(term.length<2){aRes=[];aState='';renderA();return}aState='loading';renderA();
+ aTimer=setTimeout(()=>{AAC_SYM.search(L,term).then(list=>{if(term!==q.toLowerCase()||L!==aLang)return;aRes=list;aState=list.length?'':'none';renderA()}).catch(()=>{if(term!==q.toLowerCase())return;aState='err';renderA()})},350)};
+const reset=()=>{q='';aRes=[];aState=''};
+const selectKey=n=>{sel=n;reset();drawSheet();drawEd();const f=$('edQ');if(f)f.focus({preventScroll:true})};
+const afterPick=()=>{const C=S.custom;save();if(S.adv&&sel<C.keys.length-1)selectKey(sel+1);else{reset();drawSheet();drawEd()}};
+const drawEd=()=>{const card=$('edcard'),C=S.custom,t=T[S.lang];card.hidden=!C;if(!C)return;
+ if(sel==null||sel>=C.keys.length){$('ed').innerHTML=`<p class="muted" style="margin:0">${t.pickKey}</p>`;return}
+ if(!aLang)aLang=S.lang;const x=C.keys[sel],i=kInfo(x),n=C.keys.length;
+ $('ed').innerHTML=`<div class="edhd"><h3>${t.keyN(sel+1,n)}</h3><div class="row"><button class="btn ghost" type="button" id="edPrev"${sel<=0?' disabled':''}>${t.prev}</button><button class="btn ghost" type="button" id="edNext"${sel>=n-1?' disabled':''}>${t.next}</button></div></div>
+  <div class="edrow"><label class="f">${t.enL}<input class="in" id="edT" value="${esc(i.en)}"></label><label class="f">${t.esL}<input class="in" id="edTes" value="${esc(i.es)}"></label></div>
+  <div><div style="font-weight:700;font-size:15px;margin-bottom:4px">${t.color}</div><div class="colors" id="edC">${COL.map(k=>`<button type="button" data-c="${k}" title="${t.cn[k]}" aria-label="${t.cn[k]}" aria-pressed="${(i.c||'')===k}" style="background:${BG[k]}"></button>`).join('')}</div></div>
+  <label class="f">${t.find}<input class="in" type="search" id="edQ" value="${esc(q)}" placeholder="${esc(t.findPh)}" autocomplete="off"></label>
+  <label class="tg"><input type="checkbox" id="edAdv"${S.adv?' checked':''}> ${t.adv}</label>
+  <div><div class="muted small" style="font-weight:700;margin-bottom:4px">${t.quick}</div><div class="results" id="qres">${quickHtml()}</div></div>
+  <div><div class="morehd"><strong>${t.more}</strong><span class="muted small">${t.moreSub}</span><span class="seg" id="aLang"><button class="pill" type="button" data-v="en" aria-pressed="${aLang==='en'}">${t.srEn}</button><button class="pill" type="button" data-v="es" aria-pressed="${aLang==='es'}">${t.srEs}</button></span></div><div class="results ara" id="ares" aria-live="polite" style="margin-top:6px">${aHtml()}</div></div>
+  <div><div class="morehd"><strong>${t.ssH}</strong><a class="btn ghost" href="https://myaccount.n2y.com/" target="_blank" rel="noopener">${t.ssB} &#8599;</a></div><p class="muted small" style="margin:4px 0 0">${t.ssTip}</p></div>
+  <div class="row"><label class="btn ghost" style="display:inline-flex;align-items:center">${t.upload}<input type="file" id="edUp" accept="image/*" class="sr"></label><button class="btn ghost" type="button" id="edNoImg">${t.noImg}</button><button class="btn ghost" type="button" id="edL"${sel<=0?' disabled':''}>${t.earlier}</button><button class="btn ghost" type="button" id="edR"${sel>=n-1?' disabled':''}>${t.later}</button><button class="btn ghost" type="button" id="edDel">${t.del}</button></div>
+  <p class="muted small" style="margin:0">${t.pasteTip}</p>`;
+ const K=()=>S.custom.keys[sel];
+ $('edPrev').onclick=()=>selectKey(sel-1);$('edNext').onclick=()=>selectKey(sel+1);
+ $('edT').oninput=e=>{K().t=e.target.value;save();drawSheet()};
+ $('edTes').oninput=e=>{K().tes=e.target.value;save();drawSheet()};
+ $('edC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;K().c=b.dataset.c;save();drawSheet();drawEd()};
+ $('edQ').oninput=e=>{q=e.target.value.trim();$('qres').innerHTML=quickHtml();aSearch()};
+ $('edQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('qres').querySelector('[data-w]')||$('ares').querySelector('[data-a]');b&&b.click()}};
+ $('edAdv').onchange=e=>{S.adv=e.target.checked;save()};
+ $('qres').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=byId[b.dataset.w];S.custom.keys[sel]={k:w.id,c:w.c};afterPick()};
+ $('ares').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.dataset.a,kw=b.dataset.kw,L=aLang,n0=sel,old=K();
+  const nk={a:id,img:AAC_SYM.url(id),c:old.c??kInfo(old).c??''};if(L==='es'){nk.tes=kw;nk.t=''}else{nk.t=kw;nk.tes=''}S.custom.keys[n0]=nk;
+  const other=L==='es'?'en':'es';AAC_SYM.word(other,id).then(w2=>{const now=S.custom&&S.custom.keys[n0];if(!w2||!now||now.a!==id)return;const f=other==='es'?'tes':'t';if(now[f])return;now[f]=w2;save();drawSheet();
+   if(sel===n0){const inp=$(other==='es'?'edTes':'edT');if(inp&&!inp.value)inp.value=w2}});
+  afterPick()};
+ $('aLang').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;aLang=b.dataset.v;$('aLang').querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===aLang));aSearch()};
+ $('edUp').onchange=e=>{const f=e.target.files[0];if(!f)return;AAC_SYM.shrink(f,u=>{const x=K(),i=kInfo(x);x.t=x.t??i.en;x.tes=x.tes??i.es;x.c=x.c??i.c;delete x.k;delete x.a;x.img=u;save();drawSheet();drawEd()})};
+ $('edNoImg').onclick=()=>{const x=K(),i=kInfo(x);x.t=i.en;x.tes=i.es;x.c=i.c;delete x.k;delete x.a;delete x.img;save();drawSheet();drawEd()};
+ $('edL').onclick=()=>{move(sel,sel-1);selectKey(sel-1)};$('edR').onclick=()=>{move(sel,sel+1);selectKey(sel+1)};
+ $('edDel').onclick=()=>{S.custom.keys.splice(sel,1);if(sel>=S.custom.keys.length)sel=S.custom.keys.length?S.custom.keys.length-1:null;reset();save();drawSheet();drawEd()}};
+const move=(from,to)=>{const k=S.custom.keys;if(to<0||to>=k.length||from===to)return;const [x]=k.splice(from,1);k.splice(to,0,x);save()};
+const enterCustom=keys=>{S.custom={cols:COLS[S.size]||8,keys};sel=null;reset();save();drawOpts();drawSheet();drawEd()};
 $('opts').addEventListener('click',e=>{const s=e.target.closest('[data-s]'),l=e.target.closest('[data-lab]');if(s)S.size=+s.dataset.s;if(l)S.lab=l.dataset.lab;if(s||l){save();drawOpts();drawSheet()}});
 $('opts').addEventListener('input',e=>{if(e.target.id==='ti')S.title=e.target.value;if(e.target.id==='fr')S.fr=e.target.value;if(e.target.id==='sy')S.sym=e.target.checked;if(e.target.id==='co')S.col=e.target.checked;save();drawSheet()});
+$('opts').addEventListener('change',e=>{if(e.target.id==='cols'&&S.custom){S.custom.cols=+e.target.value;save();drawSheet()}});
+$('mode').addEventListener('click',e=>{const id=e.target.id,t=T[S.lang];
+ if(id==='editThese'){const fr=S.fr.split(',').map(x=>x.trim()).filter(Boolean).slice(0,(COLS[S.size]||8)*2);enterCustom([...words().map(w=>({k:w.id,c:w.c})),...fr.map(x=>({t:x,tes:'',c:''}))])}
+ if(id==='blankB'){enterCustom(Array.from({length:24},()=>({})));selectKey(0)}
+ if(id==='addKey'){S.custom.keys.push({});save();selectKey(S.custom.keys.length-1);$('edcard').scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'nearest'})}
+ if(id==='backStd'){if(!confirm(t.backQ))return;S.custom=null;sel=null;reset();save();drawOpts();drawSheet();drawEd()}
+ if(id==='saveF'){const blob=new Blob([JSON.stringify({coreboard:1,title:S.title,lab:S.lab,cols:S.custom.cols,keys:S.custom.keys},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=((S.title||'core board').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'core-board')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
+$('mode').addEventListener('change',e=>{if(e.target.id!=='openF')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.coreboard||!Array.isArray(o.keys))throw 0;
+  S.title=o.title||'';if(o.lab)S.lab=o.lab;S.custom={cols:Math.max(4,Math.min(12,+o.cols||8)),keys:o.keys};sel=null;reset();save();drawOpts();drawSheet();drawEd()}catch(_){alert(T[S.lang].badF)}};r.readAsText(f);e.target.value=''});
+const SH=$('sheet');let dragI=null;
+SH.addEventListener('click',e=>{if(!S.custom)return;const b=e.target.closest('.k[data-i]');if(!b)return;selectKey(+b.dataset.i);$('edcard').scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'nearest'})});
+SH.addEventListener('dragstart',e=>{const b=e.target.closest('.k[data-i]');if(!b)return;dragI=+b.dataset.i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
+SH.addEventListener('dragover',e=>{const b=e.target.closest('.k[data-i]');if(!b)return;e.preventDefault();SH.querySelectorAll('.dropto').forEach(x=>x!==b&&x.classList.remove('dropto'));b.classList.add('dropto')});
+SH.addEventListener('dragend',()=>{dragI=null;SH.querySelectorAll('.dropto').forEach(x=>x.classList.remove('dropto'))});
+SH.addEventListener('drop',e=>{const b=e.target.closest('.k[data-i]');if(!b||!S.custom)return;e.preventDefault();const to=+b.dataset.i;
+ const f=[...(e.dataTransfer.files||[])].find(x=>x.type.startsWith('image/'));
+ if(f){AAC_SYM.shrink(f,u=>{const x=S.custom.keys[to],i=kInfo(x);x.t=x.t??i.en;x.tes=x.tes??i.es;x.c=x.c??i.c;delete x.k;delete x.a;x.img=u;save();selectKey(to)});dragI=null;return}
+ if(dragI!=null&&dragI!==to){move(dragI,to);if(sel!=null)sel=to}dragI=null;drawSheet();drawEd()});
+document.addEventListener('paste',e=>{if(!S.custom||sel==null)return;const f=AAC_SYM.pasted(e);if(!f)return;e.preventDefault();AAC_SYM.shrink(f,u=>{const x=S.custom.keys[sel],i=kInfo(x);x.t=x.t??i.en;x.tes=x.tes??i.es;x.c=x.c??i.c;delete x.k;delete x.a;x.img=u;save();drawSheet();drawEd()})});
 $('print').addEventListener('click',()=>{try{window.print()}catch(e){}});
-langToggle($('langs'),()=>S.lang,l=>{S.lang=l;if(S.lab!=='both')S.lab=l;save();chrome();drawOpts();drawSheet()});
+langToggle($('langs'),()=>S.lang,l=>{S.lang=l;if(S.lab!=='both')S.lab=l;save();chrome();drawOpts();drawSheet();drawEd()});
 $('deco').innerHTML=[['printer',12,12,60,-8],['star',48,58,44,8],['clipboard',80,14,52,-6]].map(([n,x,y,z,r],i)=>`<img src="${sym(n)}" alt="" style="left:${x}%;top:${y}%;width:${z}px;transform:rotate(${r}deg);animation-delay:${-i}s">`).join('');
-chrome();drawOpts();drawSheet();
+chrome();drawOpts();drawSheet();drawEd();
 }
 </script>
 <script src="../shared/catalog.js"></script><script src="../shared/bookmark.js"></script>
