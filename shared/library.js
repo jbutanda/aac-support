@@ -33,6 +33,7 @@ window.AAC_TOOL_TOPICS={
  'core-word-of-the-week':[['core','home'],'weekly word'],
  'modeling-tracker':[['model','data'],'count tally'],
  'safety-words':[['behavior','device'],'emergency lockdown go-bag drills hurt'],
+ 'every-adult':[['start','school','training'],'bus driver transportation cafeteria lunch yard duty recess noon supervisor nurse health office front office attendance substitute sub PE adaptive APE music art library after school ESY ASES extended day classified staff',7],
  'reasons-to-talk':[['model'],'temptations setups'],
  'calm-boards':[['behavior'],'feelings regulation zones'],
  'for-students':[['start','behavior'],'student self-advocacy cards switch scanning my voice'],

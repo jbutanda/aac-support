@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Adult at School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE plain and respectful, written for adults who were never trained in AAC and have one minute
+   IDEA every adult a student meets in a day (bus, lunch line, yard, nurse, office, sub, PE, specials, after school)
+   gets a one-page guide written for their job and a board for their part of the day
+   PICTURE role cards first, then the guide, then the board; print gives one guide page and one board page
+   COLOUR deep teal band; board keys use the same colour groups as Words to Stay Safe
+   TYPE Atkinson Hyperlegible
+   LAYOUT pick a role, read, print. Student details are optional, typed per visit, never saved */
+:root{--band:#0b5e6b;--maxw:1000px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.role{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;text-align:left;cursor:pointer;line-height:1.2}
+.role img{width:40px;height:40px;flex:none}
+.role[aria-pressed=true]{border-color:#0b5e6b;background:#e3f4f6;color:#073a42}
+:root[data-theme=dark] .role[aria-pressed=true]{background:#0e3940;color:#e3f4f6}
+.lead{font-size:18px;max-width:70ch;margin:0 0 14px}
+.g60 h2{margin:0 0 4px}
+.g60 .who{color:var(--muted);margin:0 0 14px}
+.g60 h3{font-size:17px;margin:18px 0 8px;color:#0b5e6b}
+:root[data-theme=dark] .g60 h3{color:#7fd3df}
+.g60 p{margin:0 0 9px;max-width:72ch}
+.g60 p b{color:var(--ink)}
+.callout{border-left:6px solid #0b5e6b;background:var(--tint);border-radius:12px;padding:12px 16px;margin:14px 0 0}
+.callout p{margin:0}
+.about{border:2px solid #0b5e6b;border-radius:12px;padding:10px 14px;margin:0 0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
+.about div{font-size:15px}.about span{color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.opts label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.priv{margin:12px 0 0}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tabs .sp{flex:1}
+.said{display:flex;align-items:center;gap:14px;min-height:80px;border-radius:18px;background:#e3f4f6;color:#073a42;padding:10px 16px;margin-bottom:12px}
+:root[data-theme=dark] .said{background:#0e3940;color:#e3f4f6}
+.said img{width:56px;height:56px}
+.said b{font-size:clamp(22px,4vw,34px);line-height:1.1}
+.said .ph{color:#4a7b82;font-size:17px}
+.bt{display:none;text-align:center;margin:0 0 10px;font-size:26px;color:#16181d}
+.cb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cb.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ck{border:0;border-radius:18px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;min-height:clamp(100px,15vw,140px);color:#16181d;transition:transform .1s;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ck img{width:clamp(40px,7vw,60px)}
+.ck span{font-size:clamp(13px,1.8vw,18px);line-height:1.15;text-align:center}
+.ck span.w2{font-size:clamp(11px,1.4vw,14px);font-weight:400;opacity:.85}
+.ck:active{transform:scale(.96)}
+.ck.on{box-shadow:0 0 0 4px #0b5e6b}
+.stopk{background:#ffc9c9}.ask{background:#fff3bf}.feel{background:#e5dbff}.need{background:#d3f9d8}.ok{background:#d0ebff}.body{background:#c5f6fa}.food{background:#ffe8cc}.desc{background:#f8f9fa;box-shadow:inset 0 0 0 2px #dee2e6}.extra{background:#f1f3f5;box-shadow:inset 0 0 0 2px #ced4da}
+.extra span{font-size:clamp(15px,2vw,22px)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick button{font:inherit;font-weight:700;font-size:14px;min-height:38px;padding:4px 12px 4px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pick button img{width:24px;height:24px}
+.pick button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+details.edit{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px}
+details.edit summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.pcred{display:none;font-size:10.5px;color:#495057;margin:10px 0 0}.bsheet .pcred{text-align:center}
+.empty{color:var(--muted);margin:0}
+@page{size:portrait;margin:11mm}
+@media print{
+ .noprint,header.band,.foot,.said,.tabs{display:none!important}
+ body{background:#fff!important}
+ .card{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;background:#fff!important}
+ .g60{font-size:12.5px;line-height:1.38}.g60 h2{font-size:21px}.g60 h3{font-size:14px;margin:12px 0 5px}.g60 p{margin:0 0 6px}.lead{font-size:13.5px;margin-bottom:8px}
+ .callout{padding:8px 12px;margin-top:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .about{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pcred,.bt{display:block}
+ .bsheet{break-before:page}
+ body.pg-board .g60sec{display:none!important}body.pg-board .bsheet{break-before:auto}
+ body.pg-guide .bsheet{display:none!important}
+ .cb{gap:6px}.ck{min-height:0;aspect-ratio:1/.88;border-radius:12px}.ck img{width:50%;max-width:84px}.ck span{font-size:15px}.ck span.w2{font-size:11.5px}.ck.on{box-shadow:none}
+}
+@media(max-width:560px){.cb,.cb.c5{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ck{border-radius:14px;min-height:96px}.role{min-height:60px;font-size:15px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+  <div class="ctrls" id="langs"><button class="pill" data-l="en">English</button><button class="pill" data-l="es">Español</button><label class="vc"><span id="vlab">Voice</span><select id="voice"></select></label></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card noprint"><h2 id="pickh" style="margin-top:0"></h2><div class="roles" id="roles"></div></section>
+  <div id="work"></div>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const {sym,speak,hush,esc}=AAC;
+const im=n=>n.startsWith('t:')?'../talker/symbols/'+n.slice(2)+'.svg':sym(n);
+/* id: [symbol, colour group, English, Spanish] */
+const K={
+ yes:['t:yes','ok','Yes','Sí'],no:['t:no','stopk','No','No'],stop:['t:stop','stopk','Stop','Para'],help:['t:help','ask','Help','Ayuda'],
+ more:['t:more','need','More','Más'],alldone:['t:alldone','ok','All done','Terminé'],wait:['t:wait','ok','Wait','Espera'],again:['t:again','need','Again','Otra vez'],
+ turn:['t:turn','need','My turn','Me toca'],hi:['wave','ok','Hi','Hola'],toilet:['toilet','need','Bathroom','Baño'],water:['water','need','Water','Agua'],
+ sick:['sick','feel','I feel sick','Me siento mal'],hurt:['hurt','ask','It hurts','Me duele'],gothurt:['hurt','ask','I got hurt','Me lastimé'],hurtme:['bandage','ask','Someone hurt me','Alguien me lastimó'],
+ scared:['scared','feel','I’m scared','Tengo miedo'],loud:['loud','stopk','Too loud','Mucho ruido'],tired:['tired','feel','I’m tired','Me cansé'],okay:['okay','ok','I’m okay','Estoy bien'],
+ this:['t:this','need','This one','Este'],different:['t:different','need','Something else','Otra cosa'],open:['t:open','need','Open it, please','Ábrelo, por favor'],like:['t:like','feel','I like it','Me gusta'],
+ look:['t:look','need','Look','Mira'],read:['t:read','need','Read it','Léelo'],break:['break','need','I need a break','Necesito un descanso'],play:['t:play','need','Play with me','Juega conmigo'],
+ go:['t:go','need','Go!','¡Ya!'],good:['t:good','ok','Good job','¡Bien hecho!'],hot:['t:hot','feel','Too hot','Mucho calor'],cold:['t:cold','feel','Too cold','Mucho frío'],
+ thanks:['t:thanks','ok','Thank you','Gracias'],notouch:['notouch','stopk','Leave me alone','Déjame en paz'],quiet:['shush','ok','Shh','Shh'],
+ seat:['seat','need','Move seats','Cambiar de asiento'],window:['window','need','Open the window','Abre la ventana'],music:['music','need','Music, please','Música, por favor'],
+ where:['compass','ask','Where are we going?','¿A dónde vamos?'],mystop:['busstop','ask','Is this my stop?','¿Es mi parada?'],home:['home','need','Home','Casa'],school:['school','need','School','Escuela'],
+ pizza:['pizza','food','Pizza','Pizza'],burger:['burger','food','Burger','Hamburguesa'],sandwich:['sandwich','food','Sandwich','Sándwich'],salad:['salad','food','Salad','Ensalada'],
+ apple:['apple','food','Fruit','Fruta'],milk:['milk','food','Milk','Leche'],juice:['juice','food','Juice','Jugo'],napkin:['napkin','need','Napkin','Servilleta'],
+ spill:['spill','ask','I spilled','Se me derramó'],allergy:['allergy','stopk','I can’t eat that','No puedo comer eso'],
+ slide:['slide','need','Slide','Resbaladilla'],ball:['ball','need','Ball','Pelota'],run:['run','need','Run','Correr'],friends:['friends','need','Friends','Amigos'],
+ sunhot:['sun','feel','Too hot','Mucho calor'],bell:['bell','ask','Time to go in?','¿Ya es hora de entrar?'],
+ pain0:['pain0','ok','No hurt','No me duele'],pain1:['pain1','feel','Hurts a little','Me duele un poco'],pain2:['pain2','ask','Hurts a lot','Me duele mucho'],pain3:['pain3','stopk','Worst hurt','Me duele muchísimo'],
+ head:['head','body','Head','Cabeza'],eye:['eye','body','Eye','Ojo'],ear:['ear','body','Ear','Oído'],mouth:['mouth','body','Mouth','Boca'],tooth:['tooth','body','Tooth','Diente'],
+ tummy:['tummy','body','Tummy','Panza'],arm:['arm','body','Arm','Brazo'],hand:['hand','body','Hand','Mano'],leg:['leg','body','Leg','Pierna'],foot:['foot','body','Foot','Pie'],
+ vomit:['vomit','feel','I’m going to throw up','Voy a vomitar'],dizzy:['dizzy','feel','Dizzy','Mareo'],thermo:['thermo','feel','I feel hot','Siento calor'],
+ phone:['phone','need','Call my family','Llama a mi familia'],backclass:['school','need','Back to class','Regresar al salón'],
+ late:['clock','ask','I’m late','Llegué tarde'],nurse:['nurse','need','Nurse, please','La enfermera, por favor'],forgot:['forgot','ask','I forgot something','Se me olvidó algo'],
+ backpack:['backpack','need','My backpack','Mi mochila'],lunch:['plate','need','My lunch','Mi almuerzo'],lost:['map','ask','I’m lost','No sé dónde estoy'],
+ ride:['car','ask','Who’s picking me up?','¿Quién viene por mí?'],gohome:['home','need','Going home','Me voy a casa'],toclass:['school','need','Take me to class','Llévame al salón'],
+ sayagain:['t:again','need','Say it again','Dilo otra vez'],question:['question','ask','I have a question','Tengo una pregunta'],idk:['shrug','ask','I don’t know','No sé'],
+ teacher:['teacher','ask','Where’s my teacher?','¿Dónde está mi maestro?'],
+ faster:['faster','need','Faster','Más rápido'],slower:['turtle','need','Slower','Más despacio'],throw:['throw','need','Throw','Lanzar'],catch:['catch','need','Catch','Atrapar'],
+ kick:['ball','need','Kick','Patear'],won:['trophy','feel','I won!','¡Gané!'],
+ sing:['mic','need','Sing','Cantar'],drum:['drum','need','Drum','Tambor'],guitar:['guitar','need','Guitar','Guitarra'],bells:['bell','need','Bells','Campanas'],dance:['dance','need','Dance','Bailar'],
+ louder:['loud','need','Louder','Más fuerte'],softer:['shush','need','Softer','Más suave'],likesong:['t:like','feel','I like this song','Me gusta esta canción'],othersong:['t:different','need','A different song','Otra canción'],
+ paint:['palette','need','Paint','Pintar'],crayon:['crayon','need','Color','Colorear'],scissors:['scissors','need','Cut','Cortar'],paper:['paper','need','Paper','Papel'],
+ red:['red','desc','Red','Rojo'],blue:['blue','desc','Blue','Azul'],yellow:['yellow','desc','Yellow','Amarillo'],green:['green','desc','Green','Verde'],
+ othercolor:['t:different','need','Different color','Otro color'],lookmine:['t:look','need','Look at mine','Mira el mío'],wash:['soap','need','Wash my hands','Lavarme las manos'],
+ book:['book','need','A book','Un libro'],readagain:['t:again','need','Read it again','Léelo otra vez'],another:['t:different','need','A different one','Otro'],page:['t:turn','need','Turn the page','Pasa la página'],
+ animals:['dog','desc','Animals','Animales'],funny:['funny','desc','Funny','Chistoso'],spooky:['ghost','desc','Spooky','De miedo'],sports:['ball','desc','Sports','Deportes'],facts:['globe','desc','Real facts','Datos reales'],computer:['computer','need','Computer','Computadora'],
+ snack:['cookie','food','Snack','Merienda'],drink:['t:drink','need','Drink','Tomar'],homework:['memo','need','Homework','Tarea'],outside:['outside','need','Outside','Afuera'],
+ game:['dice','need','Game','Juego'],draw:['crayon','need','Draw','Dibujar'],family:['family','ask','When is my family coming?','¿Cuándo viene mi familia?']};
+const B={
+ bus:'yes no hi okay stop help sick toilet hurt scared loud hot cold seat window music where mystop home school',
+ cafe:'yes no this different more alldone open help pizza burger sandwich salad apple milk juice water napkin spill allergy toilet',
+ yard:'yes no play turn wait again slide ball run friends stop notouch help gothurt hurtme water toilet sunhot tired bell',
+ nurse:'pain0 pain1 pain2 pain3 yes head eye ear mouth no tooth tummy arm hand stop leg foot sick vomit dizzy thermo tired toilet phone backclass',
+ office:'hi yes no help late sick nurse phone forgot backpack lunch lost ride gohome toclass toilet wait thanks',
+ sub:'yes no help more alldone wait sayagain turn question idk break toilet water loud sick look like different teacher okay',
+ pe:'yes no go stop turn again wait faster slower run throw catch kick won good tired water gothurt help toilet',
+ music:'yes no more again stop alldone turn sing drum guitar bells dance louder softer faster slower likesong othersong',
+ art:'yes no help more alldone paint crayon scissors paper red blue yellow green othercolor like lookmine open wash',
+ library:'yes no book read readagain this another page animals funny spooky sports facts computer quiet alldone',
+ after:'yes no hi snack drink homework help play outside game draw tired break toilet more alldone stop family'};
+Object.keys(B).forEach(k=>B[k]=B[k].split(' '));
+/* role: icon, boards */
+const R={bus:['bus',['bus']],cafe:['plate',['cafe']],yard:['slide',['yard']],nurse:['nurse',['nurse']],office:['phone',['office']],sub:['teacher',['sub']],pe:['ball',['pe']],specials:['palette',['music','art','library']],after:['dice',['after']]};
+const T={
+en:{h1:'Every Adult at School',sub:'Students who use AAC talk with everyone: the bus driver, the lunch line, yard duty, the nurse, the office, a sub. Pick your job for a one-page guide and a board for your part of the day.',
+ pickh:'What’s your job at school?',
+ roles:{bus:'Bus drivers and bus aides',cafe:'Cafeteria staff',yard:'Yard duty and recess',nurse:'Health office',office:'Front office',sub:'Substitute teachers',pe:'PE and adaptive PE',specials:'Music, art and library',after:'After school and ESY'},
+ boards:{bus:'Bus words',cafe:'Lunch words',yard:'Recess words',nurse:'Health office words',office:'Office words',sub:'Classroom words',pe:'PE words',music:'Music words',art:'Art words',library:'Library words',after:'After-school words'},
+ h60:'AAC in 60 seconds',every:'For every adult at school',yours:'For your job',
+ S5:[['It’s their voice.',' The device or board is how this student talks. Keep it with them and in reach. Never take it away, put it away, or use it as a consequence.'],
+  ['Talk to the student.',' Speak to them directly in your normal voice, even when an aide is with them. Assume they understand you.'],
+  ['Ask, then wait.',' Count to ten in your head before you ask again. Finding a word takes time. Don’t finish their sentence unless they want you to.'],
+  ['Everything counts.',' Words on the device, pointing, sounds, gestures and behavior are all communication. If you aren’t sure what they mean, check with a yes or no question: “Do you mean the bathroom?”'],
+  ['Point, don’t pull.',' To show a word, point to it on their device or the board while you say it. Never move the student’s hand.']],
+ about:'About this student',fI:'Student initials',fD:'Their device or app',fY:'How they say yes and no',fA:'Questions? Ask',
+ phI:'e.g., J.M.',phD:'e.g., iPad with Proloquo2Go',phY:'e.g., nods; taps yes or no',phA:'e.g., Ms. R, Room 12',
+ mk:'Make it about one student (optional)',priv:'Use initials only. Nothing you type here is saved or sent anywhere. It goes away when you close the page.',
+ prBoth:'Print guide and board',prG:'Print guide only',prB:'Print board only',tip:'Two pages: the guide, then the board. Laminate the board.',
+ snd:['Sound on','Sound off'],ph:'Tap a word. It shows here even with the sound off.',
+ edit:'Change the words on this board',pk:'Tap a word to leave it off. Tap again to bring it back.',ex:'Extra words (comma separated)',exph:'e.g., bus 14, Grandma, my name',lab:'Labels',lb:{en:'English',es:'Spanish',both:'Both'},reset:'Put the words back',
+ forS:'for',
+ pcred:'From Rialto AAC Services. Words and symbols are a starting point; the student’s team knows their words best. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.',
+ foot:'Every adult who works with a student helps them communicate. Words and symbols are a starting point; the student’s team and family know their words best. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.',
+ G:{
+ bus:{t:'for bus drivers and bus aides',i:'The bus is often the one place a student rides without the adults who know their device. A few habits make the ride safer.',
+  d:[['Keep it in reach.',' The device rides with the student, in its case, where they can touch it. Not under the seat, in the backpack or up front. Clip this board to the seat back or the backpack strap as a backup.'],
+   ['Listen for the big words.',' Stop, sick, bathroom, help and hurt. If you hear one, check in at the next safe moment, and tell the school or dispatch what the student said.'],
+   ['The bus is loud.',' The device may be hard to hear over the engine. When the student taps, look at the screen or the board. One-word messages count.'],
+   ['Check in with yes or no.',' At stops, try a quick question: “Are you okay?” “Is this your stop?” Wait for the answer, even if it takes a few seconds.']],
+  f:['If the device is left on the bus or breaks,',' call dispatch so it gets back to the student the same day. A night without the device is a night without a voice.']},
+ cafe:{t:'for cafeteria and nutrition staff',i:'Lunch is one of the best times of day to talk. The line moves fast, so here is how to give a few seconds without slowing it down.',
+  d:[['Show the choices.',' Point to or hold up the options: “Pizza or sandwich?” The student can tap the device, point to the food, or point to this board.'],
+   ['Let them choose.',' Even when the line is long, wait a few seconds before choosing for them. Those seconds are practice the student can’t get anywhere else.'],
+   ['Wait to be asked.',' Before you open a carton or a wrapper, give the student a moment to ask for help. “Open, please” is a real reason to talk.'],
+   ['Know about allergies.',' The board has “I can’t eat that.” Check with the school nurse about any student with a food allergy, and follow their health plan.']],
+  f:['If the student can’t answer in time,',' step them to the side, serve the next student, then come back. Don’t guess for them.']},
+ yard:{t:'for yard duty and noon supervisors',i:'Recess is where friendships happen, and where most conflicts start. A student who can’t say “stop” or “my turn” out loud needs a way to say it out here too.',
+  d:[['The device goes outside.',' Ask the class to send the device or this board out with the student. Keep the device in the shade; iPads shut down in direct sun and heat.'],
+   ['Help play happen.',' Offer real choices: “Slide or ball?” Show other kids how to wait for an answer and how to ask yes or no questions.'],
+   ['Take reports seriously.',' If a student comes to you upset, ask one question at a time: “Did someone hurt you?” “Show me where.” Believe them and tell the teacher.'],
+   ['Give a heads-up before the bell.',' Model “all done” and “time to go in” a minute early. Many students handle line-up better when they know it’s coming.']],
+  f:['If a student who uses AAC hits or grabs,',' keep everyone safe first. Then think about what they may have been trying to say, like “stop,” “mine” or “my turn.” Tell the teacher so the team can make sure those words are easy to reach.']},
+ nurse:{t:'for the health office',i:'Students who use AAC can tell you where it hurts and how much. It takes the right questions and a little time.',
+  d:[['One question at a time.',' “Does it hurt?” Wait. “Show me where.” Wait. “A little or a lot?” Use the board or their device, and point to the choices as you say them.'],
+   ['Don’t read quiet as fine.',' A student who can’t say it hurts may show it: holding a body part, crying, pulling away, or a change in behavior. Ask.'],
+   ['Say what you’ll do first.',' Before you touch, take a temperature or give medicine, tell the student what is next and wait for a yes or a nod. If they say stop, stop and talk about it.'],
+   ['Let them talk to family.',' The student can say a message on the device when you call home. Hold the phone close to the speaker and let them finish.']],
+  f:['If you can’t tell what the student means,',' check with the teacher or SLP before you send them back or home. Write down what you asked and what the student said.']},
+ office:{t:'for front office and attendance staff',i:'The office is where students come when something is off: late, sick, forgot lunch, waiting for a ride. Give them the chance to say it themselves.',
+  d:[['Greet the student first.',' Even when a parent or aide is with them, say hello to the student and ask what they need. Then wait.'],
+   ['Keep this board at the counter.',' Late, sick, lost, forgot something, going home: these are the messages that come through your door.'],
+   ['Calls home.',' The student can say a message on the device. Hold the phone close to the speaker and let them finish.'],
+   ['Know the device when you see it.',' Ask the case managers which students use a device or board, so you recognize it when a student walks in holding one.']],
+  f:['During a lockdown or drill,',' a student’s device may need to be muted, with a paper board in its place. The Words to Stay Safe page has the emergency board and the steps.']},
+ sub:{t:'for substitute teachers',i:'A student in this class talks with AAC. Here is what to know for today.',
+  d:[['Keep it on the desk.',' The device stays out, charged and in reach all day, including quiet work, tests and carpet time. It is never put away as a consequence.'],
+   ['Call on them too.',' Ask questions the student can answer: a choice, yes or no, or one word. Wait for the answer, then respond to what they said.'],
+   ['Ask the aide, talk to the student.',' The classroom aide knows this student well. Ask them for tips, but speak to the student directly.'],
+   ['Don’t change the device.',' Leave the words and settings as they are. If something isn’t working, use this board and leave a note for the teacher.']],
+  f:['If the student taps the same word again and again,',' it may mean something. Try “Tell me more?” or a yes or no question. Sometimes it is play, and that’s okay too.']},
+ pe:{t:'for PE and adaptive PE',i:'Games are full of reasons to talk: go, stop, my turn, again, faster. Students learn these words fastest when they’re moving.',
+  d:[['Keep it close and safe.',' The device can sit in its case at the edge of the play area where the student can reach it. For running games, use this board on a clipboard or lanyard.'],
+   ['Build in turns.',' Before each turn, wait for the student to say “go” or “my turn.” Let them be the one who calls “stop” or “again” for the group.'],
+   ['Pool and water days.',' The device stays dry. Laminate this board or put it in a sheet protector so the student still has words.'],
+   ['Watch for tired and hurt.',' Many students can’t tell you mid-game that they’re overheated or hurt. Check in with yes or no at every water break.']],
+  f:['If the student won’t join in,',' offer a choice of two activities, or a job. Calling “go” for the whole class is a great way in.']},
+ specials:{t:'for music, art and library',i:'Specials are short and busy, and you may see a student once a week. Choices are the easiest way to include a student who uses AAC.',
+  d:[['Offer real choices.',' Which instrument, which color, which book. Hold up two and wait. There is a board for each room below.'],
+   ['Give them a job.',' Calling “stop” for freeze dance, “again” for a song, or picking the next color for the class gives the student a reason to talk.'],
+   ['Talk about their work.',' “Tell me about it.” “Do you like it?” Comments and opinions count as much as asking for things.'],
+   ['Use the board when the device can’t come.',' Paint, glue and water don’t mix with an iPad. Keep the device nearby in its case and use the printed board at the table.']],
+  f:['If you don’t know the student’s words yet,',' ask the teacher for a picture of their device’s home page. Five minutes looking at it helps all year.']},
+ after:{t:'for after-school, ESY and extended day staff',i:'The school day ends, but the student’s need to talk doesn’t. The device should look and work the same after the bell.',
+  d:[['Same voice, same rules.',' The device stays with the student and in reach. Ask the teacher what the student usually says and how they say yes and no.'],
+   ['Snack, homework, play.',' Give a choice at each one and wait. Model the words as you use them: “more snack,” “help,” “all done.”'],
+   ['Watch the battery.',' By afternoon the device may be low. Find out where the charger is and plug it in during homework so it lasts the ride home.'],
+   ['Pickup.',' If the device goes home, make sure the case and charger go with it.']],
+  f:['If the student keeps asking about their family,',' show them what comes next: “Snack, then play, then your family comes.” Waiting is easier with a plan.']}}},
+es:{h1:'Todos los adultos de la escuela',sub:'Los estudiantes que usan CAA hablan con todos: el chofer del autobús, la fila del almuerzo, la supervisión del recreo, la enfermera, la oficina, un suplente. Elija su trabajo para ver una guía de una página y un tablero para su parte del día.',
+ pickh:'¿Cuál es su trabajo en la escuela?',
+ roles:{bus:'Choferes y asistentes de autobús',cafe:'Personal de la cafetería',yard:'Supervisión del recreo',nurse:'Oficina de salud',office:'Oficina principal',sub:'Maestros suplentes',pe:'Educación física y educación física adaptada',specials:'Música, arte y biblioteca',after:'Después de clases y año escolar extendido (ESY)'},
+ boards:{bus:'Palabras para el autobús',cafe:'Palabras para el almuerzo',yard:'Palabras para el recreo',nurse:'Palabras para la enfermería',office:'Palabras para la oficina',sub:'Palabras del salón',pe:'Palabras para educación física',music:'Palabras para música',art:'Palabras para arte',library:'Palabras para la biblioteca',after:'Palabras para después de clases'},
+ h60:'La CAA en 60 segundos',every:'Para todos los adultos de la escuela',yours:'Para su trabajo',
+ S5:[['Es su voz.',' El aparato o el tablero es la forma en que este estudiante habla. Manténgalo con el estudiante y a su alcance. Nunca se lo quite, no lo guarde y no lo use como castigo.'],
+  ['Háblele al estudiante.',' Háblele directamente, con su voz normal, aunque esté con un asistente. Dé por hecho que le entiende.'],
+  ['Pregunte y espere.',' Cuente hasta diez en su mente antes de volver a preguntar. Encontrar una palabra toma tiempo. No termine sus frases a menos que el estudiante quiera.'],
+  ['Todo cuenta.',' Las palabras del aparato, señalar, los sonidos, los gestos y la conducta son comunicación. Si no está seguro de lo que quiere decir, pregunte con sí o no: “¿Quieres decir el baño?”'],
+  ['Señale, no jale.',' Para mostrar una palabra, señálela en el aparato o en el tablero mientras la dice. Nunca le mueva la mano al estudiante.']],
+ about:'Sobre este estudiante',fI:'Iniciales del estudiante',fD:'Su aparato o aplicación',fY:'Cómo dice sí y no',fA:'¿Preguntas? Pregunte a',
+ phI:'ej., J.M.',phD:'ej., iPad con Proloquo2Go',phY:'ej., asiente; toca sí o no',phA:'ej., Sra. R, salón 12',
+ mk:'Hágalo para un estudiante (opcional)',priv:'Use solo iniciales. Nada de lo que escriba aquí se guarda ni se envía. Se borra al cerrar la página.',
+ prBoth:'Imprimir guía y tablero',prG:'Imprimir solo la guía',prB:'Imprimir solo el tablero',tip:'Dos páginas: la guía y luego el tablero. Enmique el tablero.',
+ snd:['Con sonido','Sin sonido'],ph:'Toque una palabra. Aparece aquí aunque el sonido esté apagado.',
+ edit:'Cambiar las palabras de este tablero',pk:'Toque una palabra para quitarla. Tóquela otra vez para regresarla.',ex:'Palabras extra (separadas por comas)',exph:'ej., autobús 14, abuela, mi nombre',lab:'Etiquetas',lb:{en:'Inglés',es:'Español',both:'Ambos'},reset:'Regresar las palabras',
+ forS:'de',
+ pcred:'De Rialto AAC Services. Las palabras y los símbolos son un punto de partida; el equipo del estudiante conoce mejor sus palabras. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.',
+ foot:'Cada adulto que trabaja con un estudiante le ayuda a comunicarse. Las palabras y los símbolos son un punto de partida; el equipo y la familia del estudiante conocen mejor sus palabras. Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.',
+ G:{
+ bus:{t:'para choferes y asistentes de autobús',i:'Muchas veces el autobús es el único lugar donde el estudiante viaja sin los adultos que conocen su aparato. Unos cuantos hábitos hacen el viaje más seguro.',
+  d:[['Manténgalo a su alcance.',' El aparato viaja con el estudiante, en su estuche, donde lo pueda tocar. No debajo del asiento, en la mochila ni adelante. Sujete este tablero al respaldo del asiento o a la correa de la mochila como respaldo.'],
+   ['Ponga atención a las palabras importantes.',' Para, me siento mal, baño, ayuda y me duele. Si oye una, pregunte en el siguiente momento seguro y avise a la escuela o a la central lo que dijo el estudiante.'],
+   ['El autobús hace ruido.',' Puede ser difícil oír el aparato con el motor. Cuando el estudiante toque, mire la pantalla o el tablero. Los mensajes de una palabra cuentan.'],
+   ['Pregunte con sí o no.',' En las paradas, haga una pregunta rápida: “¿Estás bien?” “¿Es tu parada?” Espere la respuesta, aunque tarde unos segundos.']],
+  f:['Si el aparato se queda en el autobús o se rompe,',' llame a la central para que regrese al estudiante ese mismo día. Una noche sin el aparato es una noche sin voz.']},
+ cafe:{t:'para el personal de la cafetería y nutrición',i:'El almuerzo es uno de los mejores momentos del día para hablar. La fila avanza rápido, así que aquí le decimos cómo dar unos segundos sin detenerla.',
+  d:[['Muestre las opciones.',' Señale o levante las opciones: “¿Pizza o sándwich?” El estudiante puede tocar el aparato, señalar la comida o señalar este tablero.'],
+   ['Deje que elija.',' Aunque la fila sea larga, espere unos segundos antes de elegir por el estudiante. Esos segundos son práctica que no consigue en ningún otro lugar.'],
+   ['Espere a que le pida.',' Antes de abrir un cartón o una envoltura, dele un momento al estudiante para pedir ayuda. “Ábrelo, por favor” es una razón real para hablar.'],
+   ['Infórmese sobre las alergias.',' El tablero tiene “No puedo comer eso”. Consulte con la enfermera de la escuela sobre cualquier estudiante con alergia a alimentos y siga su plan de salud.']],
+  f:['Si el estudiante no alcanza a contestar,',' pídale que se haga a un lado, atienda al siguiente estudiante y luego regrese con él. No adivine por el estudiante.']},
+ yard:{t:'para la supervisión del recreo y del almuerzo',i:'En el recreo nacen las amistades y empiezan la mayoría de los conflictos. Un estudiante que no puede decir “para” o “me toca” en voz alta necesita una forma de decirlo aquí también.',
+  d:[['El aparato sale al patio.',' Pida que el salón mande el aparato o este tablero con el estudiante. Mantenga el aparato en la sombra; los iPads se apagan con el sol directo y el calor.'],
+   ['Ayude a que haya juego.',' Ofrezca opciones reales: “¿Resbaladilla o pelota?” Enséñeles a los demás niños a esperar una respuesta y a hacer preguntas de sí o no.'],
+   ['Tome en serio lo que le cuentan.',' Si un estudiante llega molesto, haga una pregunta a la vez: “¿Alguien te lastimó?” “Enséñame dónde.” Créale y avise al maestro.'],
+   ['Avise antes de la campana.',' Modele “terminé” y “hora de entrar” un minuto antes. Muchos estudiantes se forman mejor cuando saben lo que viene.']],
+  f:['Si un estudiante que usa CAA pega o arrebata,',' primero mantenga a todos seguros. Luego piense en lo que quizás quería decir, como “para”, “es mío” o “me toca”. Avise al maestro para que el equipo se asegure de que esas palabras sean fáciles de encontrar.']},
+ nurse:{t:'para la oficina de salud',i:'Los estudiantes que usan CAA pueden decirle dónde les duele y cuánto. Se necesitan las preguntas correctas y un poco de tiempo.',
+  d:[['Una pregunta a la vez.',' “¿Te duele?” Espere. “Enséñame dónde.” Espere. “¿Poco o mucho?” Use el tablero o el aparato y señale las opciones mientras las dice.'],
+   ['El silencio no quiere decir que está bien.',' Un estudiante que no puede decir que le duele puede mostrarlo: agarrándose una parte del cuerpo, llorando, alejándose o con un cambio de conducta. Pregunte.'],
+   ['Diga primero lo que va a hacer.',' Antes de tocarlo, tomarle la temperatura o darle medicina, dígale al estudiante lo que sigue y espere un sí o que asienta. Si dice para, deténgase y hablen de eso.'],
+   ['Déjelo hablar con su familia.',' El estudiante puede decir un mensaje en el aparato cuando usted llame a casa. Acerque el teléfono a la bocina y deje que termine.']],
+  f:['Si no entiende lo que el estudiante quiere decir,',' consulte con el maestro o el terapeuta del habla antes de mandarlo al salón o a casa. Anote lo que preguntó y lo que dijo el estudiante.']},
+ office:{t:'para el personal de la oficina y asistencia',i:'A la oficina llegan los estudiantes cuando algo pasa: llegaron tarde, se sienten mal, olvidaron el almuerzo, esperan a que los recojan. Deles la oportunidad de decirlo ellos mismos.',
+  d:[['Salude primero al estudiante.',' Aunque venga con un padre o un asistente, salude al estudiante y pregúntele qué necesita. Luego espere.'],
+   ['Tenga este tablero en el mostrador.',' Llegué tarde, me siento mal, no sé dónde estoy, se me olvidó algo, me voy a casa: estos son los mensajes que llegan a su puerta.'],
+   ['Llamadas a casa.',' El estudiante puede decir un mensaje en el aparato. Acerque el teléfono a la bocina y deje que termine.'],
+   ['Reconozca el aparato.',' Pregunte a los encargados de caso qué estudiantes usan un aparato o un tablero, para reconocerlo cuando un estudiante llegue con uno.']],
+  f:['Durante un encierro o un simulacro,',' puede que haya que silenciar el aparato del estudiante y darle un tablero de papel. La página Palabras para estar seguro tiene el tablero de emergencia y los pasos.']},
+ sub:{t:'para maestros suplentes',i:'Un estudiante de este salón habla con CAA. Esto es lo que debe saber hoy.',
+  d:[['Déjelo en el escritorio.',' El aparato se queda afuera, cargado y al alcance todo el día, también durante el trabajo en silencio, los exámenes y el tiempo en la alfombra. Nunca se guarda como castigo.'],
+   ['Llámelo a participar también.',' Haga preguntas que el estudiante pueda contestar: una opción, sí o no, o una palabra. Espere la respuesta y responda a lo que dijo.'],
+   ['Pregunte al asistente, háblele al estudiante.',' El asistente del salón conoce bien a este estudiante. Pídale consejos, pero háblele directamente al estudiante.'],
+   ['No cambie el aparato.',' Deje las palabras y los ajustes como están. Si algo no funciona, use este tablero y deje una nota para el maestro.']],
+  f:['Si el estudiante toca la misma palabra una y otra vez,',' puede querer decir algo. Pruebe “¿Me dices más?” o una pregunta de sí o no. A veces es juego, y eso también está bien.']},
+ pe:{t:'para educación física y educación física adaptada',i:'Los juegos están llenos de razones para hablar: ya, para, me toca, otra vez, más rápido. Los estudiantes aprenden estas palabras más rápido cuando se están moviendo.',
+  d:[['Cerca y seguro.',' El aparato puede quedarse en su estuche al borde del área de juego, donde el estudiante lo alcance. Para juegos de correr, use este tablero en una tabla con clip o en un cordón.'],
+   ['Incluya turnos.',' Antes de cada turno, espere a que el estudiante diga “ya” o “me toca”. Deje que sea quien diga “para” u “otra vez” al grupo.'],
+   ['Días de alberca y de agua.',' El aparato se queda seco. Enmique este tablero o póngalo en un protector de hojas para que el estudiante siga teniendo palabras.'],
+   ['Fíjese si está cansado o lastimado.',' Muchos estudiantes no pueden decirle a medio juego que tienen demasiado calor o que se lastimaron. Pregunte con sí o no en cada descanso para tomar agua.']],
+  f:['Si el estudiante no quiere participar,',' ofrezca dos actividades para elegir, o un trabajo. Decir “¡ya!” a toda la clase es una gran forma de empezar.']},
+ specials:{t:'para música, arte y biblioteca',i:'Estas clases son cortas y movidas, y quizás vea al estudiante una vez por semana. Las opciones son la forma más fácil de incluir a un estudiante que usa CAA.',
+  d:[['Ofrezca opciones reales.',' Qué instrumento, qué color, qué libro. Levante dos y espere. Abajo hay un tablero para cada salón.'],
+   ['Dele un trabajo.',' Decir “para” en el baile congelado, “otra vez” para una canción o elegir el siguiente color para la clase le da al estudiante una razón para hablar.'],
+   ['Hablen de su trabajo.',' “Cuéntame de esto.” “¿Te gusta?” Los comentarios y las opiniones cuentan tanto como pedir cosas.'],
+   ['Use el tablero cuando el aparato no pueda estar.',' La pintura, el pegamento y el agua no se llevan con un iPad. Deje el aparato cerca en su estuche y use el tablero impreso en la mesa.']],
+  f:['Si todavía no conoce las palabras del estudiante,',' pida al maestro una foto de la página de inicio de su aparato. Cinco minutos viéndola le ayudan todo el año.']},
+ after:{t:'para el personal de después de clases, ESY y horario extendido',i:'El día escolar termina, pero la necesidad del estudiante de hablar no. El aparato debe verse y funcionar igual después de la campana.',
+  d:[['La misma voz, las mismas reglas.',' El aparato se queda con el estudiante y a su alcance. Pregunte al maestro lo que el estudiante suele decir y cómo dice sí y no.'],
+   ['Merienda, tarea, juego.',' Dé una opción en cada momento y espere. Modele las palabras mientras las usa: “más merienda”, “ayuda”, “terminé”.'],
+   ['Cuide la batería.',' Para la tarde, el aparato puede tener poca carga. Averigüe dónde está el cargador y conéctelo durante la tarea para que dure hasta llegar a casa.'],
+   ['La salida.',' Si el aparato va a casa, asegúrese de que el estuche y el cargador vayan con él.']],
+  f:['Si el estudiante pregunta una y otra vez por su familia,',' muéstrele lo que sigue: “Merienda, luego juego, luego viene tu familia.” Esperar es más fácil con un plan.']}}}};
+const QP=k=>{try{return new URLSearchParams(location.search).get(k)||''}catch(e){return ''}};
+const S={lang:(QP('lang')==='es'||QP('lang')==='en')?QP('lang'):AAC.pageLang(),role:R[QP('role')]?QP('role'):'',bd:'',last:null,snd:true,
+ st:{i:'',d:'',y:'',a:''},off:{},extra:{},lab:''};
+const $=id=>document.getElementById(id);
+const lab=()=>S.lab||S.lang;
+const bid=()=>S.bd&&R[S.role][1].includes(S.bd)?S.bd:R[S.role][1][0];
+const keys=()=>{const b=bid(),off=S.off[b]||[];const ks=B[b].filter(id=>!off.includes(id)).map(id=>({id,s:K[id][0],c:K[id][1],en:K[id][2],es:K[id][3]}));
+ (S.extra[b]||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,6).forEach((x,i)=>ks.push({id:'x'+i,s:'',c:'extra',en:x,es:x}));return ks};
+const keyHtml=(k,i)=>{const L=lab(),top=L==='both'?k.en:k[L],sub=L==='both'&&k.es!==k.en?`<span class="w2">${esc(k.es)}</span>`:'';
+ return `<button class="ck ${k.c}${S.last===i?' on':''}" data-i="${i}">${k.s?`<img src="${im(k.s)}" alt="">`:''}<span>${esc(top)}</span>${sub}</button>`};
+const P=([a,b])=>`<p><b>${esc(a)}</b>${esc(b)}</p>`;
+const btitle=()=>{const t=T[S.lang],n=t.boards[bid()],ini=S.st.i.trim();return ini?`${n} ${t.forS} ${ini}`:n};
+const aboutHtml=()=>{const t=T[S.lang],s=S.st,rows=[[t.fI,s.i],[t.fD,s.d],[t.fY,s.y],[t.fA,s.a]].filter(r=>r[1].trim());
+ return rows.length?`<div class="about">${rows.map(([k,v])=>`<div><span>${esc(k)}:</span> <b>${esc(v)}</b></div>`).join('')}</div>`:''};
+const guideHtml=()=>{const t=T[S.lang],g=t.G[S.role];
+ return `<h2>${t.h60}</h2><p class="who">${esc(g.t)}</p><p class="lead">${esc(g.i)}</p><div id="aboutbox">${aboutHtml()}</div>
+  <h3>${t.yours}</h3>${g.d.map(P).join('')}<div class="callout">${P(g.f)}</div>
+  <h3>${t.every}</h3>${t.S5.map(P).join('')}<p class="pcred">${esc(t.pcred)}</p>`};
+const renderBoard=()=>{const ks=keys();$('bt').textContent=btitle();$('cb').innerHTML=ks.map(keyHtml).join('');$('cb').classList.toggle('c5',ks.length>20);
+ const x=S.last!=null?ks[S.last]:null,t=T[S.lang];
+ $('said').innerHTML=x?`${x.s?`<img src="${im(x.s)}" alt="">`:''}<b>${esc(x[S.lang])}</b>`:`<span class="ph">${t.ph}</span>`};
+const render=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;
+ $('h1').textContent=t.h1;$('sub').textContent=t.sub;$('foot').textContent=t.foot;$('vlab').textContent=S.lang==='es'?'Voz':'Voice';$('pickh').textContent=t.pickh;
+ $('roles').innerHTML=Object.keys(R).map(r=>`<button class="role" type="button" data-r="${r}" aria-pressed="${S.role===r}"><img src="${im(R[r][0])}" alt="">${esc(t.roles[r])}</button>`).join('');
+ if(!S.role){$('work').innerHTML='';return}
+ const bs=R[S.role][1],b=bid(),openEd=S.edOpen?' open':'';
+ $('work').innerHTML=`<section class="card g60sec"><div class="g60" id="g60">${guideHtml()}</div></section>
+ <section class="card noprint"><h2 style="margin-top:0">${t.mk}</h2><div class="opts">
+  <label>${t.fI}<input class="in" data-st="i" maxlength="8" value="${esc(S.st.i)}" placeholder="${esc(t.phI)}" autocomplete="off"></label>
+  <label>${t.fD}<input class="in" data-st="d" value="${esc(S.st.d)}" placeholder="${esc(t.phD)}" autocomplete="off"></label>
+  <label>${t.fY}<input class="in" data-st="y" value="${esc(S.st.y)}" placeholder="${esc(t.phY)}" autocomplete="off"></label>
+  <label>${t.fA}<input class="in" data-st="a" value="${esc(S.st.a)}" placeholder="${esc(t.phA)}" autocomplete="off"></label></div>
+  <p class="muted small priv">${t.priv}</p>
+  <div class="prow"><button class="btn go" type="button" data-pr="both">${t.prBoth}</button><button class="btn ghost" type="button" data-pr="guide">${t.prG}</button><button class="btn ghost" type="button" data-pr="board">${t.prB}</button><span class="muted small">${t.tip}</span></div></section>
+ <section class="card bsheet"><div class="tabs">${bs.length>1?bs.map(x=>`<button class="pill" type="button" data-bd="${x}" aria-pressed="${x===b}">${esc(t.boards[x])}</button>`).join(''):''}<span class="sp"></span><button class="pill" type="button" id="snd" aria-pressed="${!S.snd}">${t.snd[S.snd?0:1]}</button></div>
+  <div class="said" id="said" aria-live="polite"></div><h2 class="bt" id="bt"></h2><div class="cb" id="cb"></div><p class="pcred">${esc(t.pcred)}</p>
+  <details class="edit noprint"${openEd}><summary>${t.edit}</summary>
+   <div class="opts" style="margin-top:8px"><label>${t.ex}<input class="in" id="ext" value="${esc(S.extra[b]||'')}" placeholder="${esc(t.exph)}" autocomplete="off"></label>
+   <div><b style="font-size:15px">${t.lab}</b><div class="seg" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${['en','es','both'].map(l=>`<button class="pill" type="button" data-lab="${l}" aria-pressed="${lab()===l}">${t.lb[l]}</button>`).join('')}</div></div></div>
+   <p class="muted small" style="margin:12px 0 0">${t.pk}</p><div class="pick">${B[b].map(id=>`<button type="button" data-pk="${id}" aria-pressed="${!(S.off[b]||[]).includes(id)}"><img src="${im(K[id][0])}" alt="">${esc(K[id][S.lang==='es'?3:2])}</button>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" id="rs">${t.reset}</button></div></details></section>`;
+ renderBoard()};
+const setURL=()=>{try{const u=new URL(location.href);if(S.role)u.searchParams.set('role',S.role);else u.searchParams.delete('role');history.replaceState(null,'',u)}catch(e){}};
+$('roles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.role=b.dataset.r;S.bd='';S.last=null;hush();setURL();render();
+ const g=document.querySelector('.g60sec');g&&g.scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'start'})});
+const W=$('work');
+W.addEventListener('click',e=>{const t=e.target;
+ const bd=t.closest('[data-bd]');if(bd){S.bd=bd.dataset.bd;S.last=null;hush();render();return}
+ if(t.closest('#snd')){S.snd=!S.snd;if(!S.snd)hush();render();return}
+ const k=t.closest('[data-i]');if(k){S.last=+k.dataset.i;const x=keys()[S.last];renderBoard();if(S.snd)speak(x[S.lang],S.lang);return}
+ const pk=t.closest('[data-pk]');if(pk){const b=bid(),o=S.off[b]=S.off[b]||[],i=o.indexOf(pk.dataset.pk);if(i>-1)o.splice(i,1);else o.push(pk.dataset.pk);S.last=null;S.edOpen=true;render();return}
+ const lb=t.closest('[data-lab]');if(lb){S.lab=lb.dataset.lab;S.edOpen=true;render();return}
+ if(t.closest('#rs')){const b=bid();S.off[b]=[];S.extra[b]='';S.last=null;S.edOpen=true;render();return}
+ const pr=t.closest('[data-pr]');if(pr){S.last=null;renderBoard();document.body.classList.remove('pg-guide','pg-board');if(pr.dataset.pr!=='both')document.body.classList.add('pg-'+pr.dataset.pr);
+  try{window.print()}catch(err){}return}});
+W.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.st;if(f){S.st[f]=e.target.value;$('aboutbox').innerHTML=aboutHtml();$('bt').textContent=btitle();return}
+ if(e.target.id==='ext'){S.extra[bid()]=e.target.value;S.last=null;renderBoard()}});
+W.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('edit'))S.edOpen=e.target.open},true);
+addEventListener('afterprint',()=>document.body.classList.remove('pg-guide','pg-board'));
+AAC.page(()=>S.lang,l=>{S.lang=l},render);
+AAC.deco($('deco'),[['bus',10,14,56,-6],['plate',46,60,46,8],['nurse',80,16,54,-4]]);
+}
+</script>
+<script src="../shared/catalog.js"></script><script src="../shared/bookmark.js"></script>
+<script src="../shared/keep-lang.js"></script>
+</body>
+</html>
