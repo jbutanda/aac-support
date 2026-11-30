@@ -17,7 +17,7 @@ window.AAC_TOOL_TOPICS={
  'start-here':[['start'],'quiz not sure begin',1],
  'quick-fixes':[['device'],'broken fix stuck sound volume troubleshoot repair help',2],
  'talk-at-home':[['home','model'],'routines dinner bath car'],
- 'talker':[['start','model'],'demo practice device try',8],
+ 'talker':[['start','model'],'demo practice device try word forms grammar settings hide words',8],
  'myth-or-fact':[['start'],'myths speech stop talking'],
  'model-it':[['model','training'],'aided language modeling practice'],
  'wait-for-it':[['model'],'wait time pause'],
