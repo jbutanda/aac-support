@@ -130,6 +130,7 @@
   <div class="modes" role="tablist">
     <button class="mode active" id="modeBrowse" role="tab" onclick="showMode('browse')">Browse passages</button>
     <button class="mode" id="modeAnnual" role="tab" onclick="showMode('annual')">Write an annual update</button>
+    <button class="mode" id="modeProgress" role="tab" onclick="showMode('progress')">Write a progress note</button>
   </div>
 
   <div id="annualView" class="hidden">
@@ -188,6 +189,43 @@
       <div class="au-actions"><button class="au-go" type="button" onclick="auBuild()">Build IEP language</button><button class="au-clear" type="button" onclick="auClear()">Clear</button></div>
       <div id="auStatus" class="au-status"></div>
       <div id="auOut"></div>
+    </div>
+  </div>
+
+  <div id="progressView" class="hidden">
+    <div class="intro"><strong>Progress note:</strong> for a quarterly or trimester progress report on an existing AAC goal. Enter this period's data and press <strong>Build progress note</strong>. You get a SEIS-ready statement and a family version to send home with the report.</div>
+    <div class="au">
+      <fieldset><legend>Student and goal</legend>
+        <div class="au-row"><div><label>Student initials</label><input data-pn="student" placeholder="e.g., M.A."></div>
+          <div><label>Pronouns</label><select data-pn="pron"><option value="he">he / him / his</option><option value="she">she / her / her</option><option value="they">they / them / their</option></select></div></div>
+        <div class="au-row"><div><label>Goal area</label><select data-pn="goal" id="pnGoal" onchange="pnGoalToggle()"></select></div>
+          <div><label>Reporting period</label><select data-pn="period"><option>Progress Report 1</option><option>Progress Report 2</option><option>Progress Report 3</option><option>Annual progress</option></select></div></div>
+        <div id="pnCustomWrap" class="hidden"><label>What the student does (past tense)</label><input data-pn="custom" placeholder="e.g., used the device to label pictures in a shared book"></div>
+        <div class="au-row"><div><label>Report date</label><input type="date" data-pn="date"></div>
+          <div><label>Goal criterion</label><input data-pn="criterion" placeholder="4 out of 5 opportunities"></div></div>
+      </fieldset>
+
+      <fieldset><legend>This period's data</legend>
+        <div class="au-row"><div><label>Opportunities with the target skill</label><input type="number" min="0" data-pn="hit" placeholder="3"></div>
+          <div><label>Out of how many observed opportunities</label><input type="number" min="1" data-pn="of" placeholder="5"></div></div>
+        <div class="au-row"><div><label>Level of support</label><select data-pn="support"><option value="independently">independently</option><option value="after expectant wait time">after expectant wait time</option><option value="after a partner model">after a partner model</option><option value="with a verbal or visual cue">with a verbal or visual cue</option></select></div>
+          <div><label>Baseline (optional)</label><input data-pn="baseline" placeholder="e.g., 1 out of 5 opportunities"></div></div>
+        <label>Where it was observed</label>
+        <div class="au-checks" data-pn="settings"><label><input type="checkbox" value="the classroom" checked>classroom</label><label><input type="checkbox" value="mealtimes">snack / lunch</label><label><input type="checkbox" value="speech sessions">speech sessions</label><label><input type="checkbox" value="recess">recess</label><label><input type="checkbox" value="specials">specials</label><label><input type="checkbox" value="home (family report)">home (family report)</label></div>
+        <label>Where the data came from</label><input data-pn="source" placeholder="e.g., SLP session data and classroom data sheets">
+      </fieldset>
+
+      <fieldset><legend>Progress</legend>
+        <div class="au-row"><div><label>Status</label><select data-pn="status"><option value="met">Goal met</option><option value="progress" selected>Making progress</option><option value="emerging">Emerging</option><option value="none">Not making progress yet</option><option value="regress">Regression this period</option><option value="na">Not addressed this period</option></select></div>
+          <div><label>Next step</label><select data-pn="next"><option value="continue">Continue current supports</option><option value="settings">Extend modeling to more settings and partners</option><option value="vocab">Add or reorganize vocabulary</option><option value="access">Review access or device setup with the team</option><option value="revise">Consider revising the goal at the next IEP</option><option value="newgoal">Goal met; consider the next goal</option></select></div></div>
+        <label>What helped</label>
+        <div class="au-checks" data-pn="helped"><label><input type="checkbox" value="aided language modeling on the device" checked>aided language modeling</label><label><input type="checkbox" value="expectant wait time">wait time</label><label><input type="checkbox" value="the device being available all day">device available all day</label><label><input type="checkbox" value="core vocabulary boards in the classroom">classroom core boards</label><label><input type="checkbox" value="peer models">peer models</label><label><input type="checkbox" value="motivating activities">motivating activities</label></div>
+        <label>Barrier this period (optional)</label><textarea data-pn="barrier" placeholder="e.g., The device was not charged on several mornings."></textarea>
+      </fieldset>
+
+      <div class="au-actions"><button class="au-go" type="button" onclick="pnBuild()">Build progress note</button><button class="au-clear" type="button" onclick="pnClear()">Clear</button></div>
+      <div id="pnStatus" class="au-status"></div>
+      <div id="pnOut"></div>
     </div>
   </div>
 
@@ -340,6 +378,80 @@ function copySnippet(id, btn, rawText) {
 
 // Initial render happens after language-bank.json loads
 
+// ── PROGRESS NOTE ───────────────────────────────────────────────────────────
+// Turns one period's data on an existing goal into a SEIS progress statement and a family version.
+const PN_GOALS=[
+ ['Requesting (Any Modality)','communicated a request','asking for things they want or need'],
+ ['Protesting and Refusing (Any Modality)','protested or refused','letting people know "no" or "stop"'],
+ ['Commenting and Sharing Information (Any Modality)','commented or shared information','telling people about things'],
+ ['Asking Questions (Any Modality)','asked a question','asking questions'],
+ ['Social Communication and Greetings (Any Modality)','greeted a partner or joined a social exchange','saying hi and joining in with others'],
+ ['Directing Others (Any Modality)','directed another person','telling someone what to do'],
+ ['Expanding Utterance Length / Language Complexity','combined two or more words or symbols','putting two or more words together'],
+ ['Core Vocabulary Use for Multiple Functions','used core vocabulary for more than one communicative function','using everyday words in different ways'],
+ ['Communicating Across Partners and Settings','communicated with a less familiar partner or in a new setting','talking with new people and in new places'],
+ ['Communication Repair and Persistence','repaired a communication breakdown','trying again when someone doesn’t understand'],
+ ['Operational Competence and Device Management','located the device and navigated to needed vocabulary','finding the talker and the words they need'],
+ ['Participation in Academic Instruction (Answering and Contributing)','answered or contributed during instruction','answering and sharing during lessons'],
+ ['Literacy Access Through the Device (Older Students)','used the device to complete a literacy task','using the talker for reading and writing'],
+ ['Expanding Sign Vocabulary','used a sign from the target vocabulary','using signs'],
+ ['Self-Advocacy: Requesting Device Access and Communication Supports','requested device access or a communication support','asking for the talker or the help they need to communicate'],
+ ['Staff Responsiveness to All Communication Forms','__staff','__staff'],
+ ['__other','','']];
+(function(){const s=document.getElementById('pnGoal');s.innerHTML=PN_GOALS.map(([l])=>`<option value="${l}">${l==='__other'?'Other (describe)':l}</option>`).join('');})();
+function pnGoalToggle(){document.getElementById('pnCustomWrap').classList.toggle('hidden',document.getElementById('pnGoal').value!=='__other');}
+const pnV=k=>{const el=document.querySelector(`[data-pn="${k}"]`);if(el.classList.contains('au-checks'))return [...el.querySelectorAll('input:checked')].map(i=>i.value);return (el.value||'').trim();};
+const pnList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+(a.length>2?',':'')+' and '+a[a.length-1];
+const pnDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return `${+m}/${+dd}/${y}`;};
+function pnSay(m,ok){const s=document.getElementById('pnStatus');s.className='au-status'+(ok?' ok':'');s.textContent=m;}
+function pnBuild(){
+  const S=pnV('student'),pr=pnV('pron'),g=pnV('goal'),hit=pnV('hit'),of=pnV('of'),status=pnV('status');
+  if(!S){pnSay('Add the student’s initials first.');return;}
+  if(status!=='na'&&(hit===''||!of)){pnSay('Add this period’s data: how many opportunities, out of how many.');return;}
+  if(g==='__other'&&!pnV('custom')){pnSay('Describe what the student does for an "Other" goal.');return;}
+  if(+hit>+of){pnSay('The first number can’t be larger than the number of opportunities.');return;}
+  const P={he:['he','his','him','He'],she:['she','her','her','She'],they:['they','their','them','They']}[pr];
+  const row=PN_GOALS.find(r=>r[0]===g);const staff=row[1]==='__staff';
+  const act=g==='__other'?pnV('custom'):row[1];
+  const fam=g==='__other'?pnV('custom'):row[2].replace(/\b(want|need)\b/g,v=>pr==='they'?v:v+'s').replace(/\bthey\b/g,P[0]).replace(/\btheir\b/g,P[1]);
+  const pct=of?Math.round(100*(+hit)/(+of)):0;
+  const settings=pnV('settings'),helped=pnV('helped'),crit=pnV('criterion'),base=pnV('baseline'),src=pnV('source'),bar=pnV('barrier'),sup=pnV('support');
+  const head=`${pnV('period')}${pnV('date')?' ('+pnDate(pnV('date'))+')':''}`;
+  const goalName=g==='__other'?'this goal':`the ${g.replace(/ \(.*\)$/,'').replace(/:.*/,'').toLowerCase()} goal`;
+  const ST={met:`${S} has met ${goalName}.`,progress:`${S} is making progress toward ${goalName}.`,emerging:`${S}'s skills toward ${goalName} are emerging.`,none:`${S} is not yet making measurable progress toward ${goalName}.`,regress:`${S}'s performance on ${goalName} decreased this period.`,na:`${goalName.charAt(0).toUpperCase()+goalName.slice(1)} was not addressed during this reporting period.`};
+  const NX={continue:`The team will continue the current supports.`,settings:`The team will extend modeling to additional settings and communication partners.`,vocab:`The team will add or reorganize vocabulary on the device to support this goal.`,access:`The team will review access and device setup to reduce barriers to device use.`,revise:`The team will review this goal at the next IEP meeting and consider revising it.`,newgoal:`The team will consider a new goal that builds on this skill at the next IEP meeting.`};
+  let c=[`${head}: ${ST[status]}`];
+  if(status!=='na'){
+    const where=settings.length?` across ${pnList(settings)}`:'';
+    c.push(staff?`During this reporting period, staff responded to ${S}'s communication attempts in ${hit} out of ${of} observed opportunities (${pct}%)${where}.`
+      :`During this reporting period, ${S} ${act} ${sup} in ${hit} out of ${of} observed opportunities (${pct}%)${where}.`);
+    if(crit)c.push(`The goal criterion is ${crit}.`);
+    if(base)c.push(`Baseline was ${base}.`);
+    if(src)c.push(`Data sources: ${src}.`);
+    if(helped.length)c.push(`Supports associated with progress included ${pnList(helped)}.`);
+  }
+  if(bar)c.push(`Barrier: ${bar.replace(/\.?$/,'.')}`);
+  c.push(NX[pnV('next')]);
+  const FS={met:`${P[3]} met this goal!`,progress:`${P[3]} is making progress.`,emerging:`${P[3]} is starting to show this skill.`,none:`${P[3]} is still working on this one, and we're adjusting how we support ${P[2]}.`,regress:`This was a harder period, and we're looking at what changed.`,na:`We didn't work on this goal this period.`};
+  const FN={continue:`We'll keep doing what's working.`,settings:`Next, we'll model it in more places and with more people.`,vocab:`Next, we'll add or move words on the talker so they're easier to find.`,access:`Next, we'll look at how ${S} reaches the talker and how it's set up.`,revise:`We'll talk about updating this goal at the next IEP meeting.`,newgoal:`At the next IEP meeting we'll talk about what comes next.`};
+  let f=[staff?`Here's how staff are doing at responding to every way ${S} communicates.`:`Here's how ${S} is doing on ${P[1]} communication goal: ${fam}.`];
+  if(status!=='na'){f.push(staff?`This period, staff responded in ${hit} out of ${of} chances we watched.`:`This period, ${P[0]} did it in ${hit} out of ${of} chances we watched${crit?` (the goal is ${crit.replace(/ opportunities?$/,'')})`:''}.`);}
+  f.push(FS[status]);
+  if(status!=='na'&&helped.length)f.push(`What's helping: ${pnList(helped.map(h=>h.replace('aided language modeling on the device','adults modeling words on the talker').replace('expectant wait time','giving extra time to answer')))}.`);
+  f.push(FN[pnV('next')]);
+  f.push(`At home, you can help by modeling the same words on the talker during everyday routines.`);
+  const blk=(i,t,where,txt)=>`<div class="au-block"><div class="au-block-h"><span>${t}</span><span class="where">${where}</span></div><textarea id="pnblk${i}">${txt.replace(/</g,'&lt;')}</textarea><div class="au-block-f"><button class="copy-btn" type="button" onclick="pnCopy(${i},this)">Copy</button><span class="tip">Edit anything before you copy.</span></div></div>`;
+  document.getElementById('pnOut').innerHTML=blk(1,'Progress statement','SEIS: Goals, Progress',c.join(' '))+blk(2,'Family version','Send home with the report card',f.join(' '));
+  document.querySelectorAll('#pnOut textarea').forEach(a=>{a.style.height='auto';a.style.height=(a.scrollHeight+4)+'px';});
+  pnSay('Done. Read both boxes before you copy.',true);
+}
+function pnCopy(i,btn){navigator.clipboard.writeText(document.getElementById('pnblk'+i).value).then(()=>{btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},1500);});}
+function pnClear(){
+  if(!confirm('Clear the progress note?'))return;
+  document.querySelectorAll('[data-pn]').forEach(el=>{if(el.classList.contains('au-checks'))return;if(el.tagName==='SELECT')el.selectedIndex=el.dataset.pn==='status'?1:0;else el.value='';});
+  pnGoalToggle();document.getElementById('pnOut').innerHTML='';pnSay('');
+}
+
 // ── ANNUAL UPDATE ───────────────────────────────────────────────────────────
 // Drafts IEP language for a student who already has a device, from the passages in language-bank.json.
 const AU_FN=[
@@ -357,92 +469,12 @@ const AU_GOAL={request:'Goal: Requesting (Any Modality)',protest:'Goal: Protesti
 (function(){const t=document.getElementById('auFn');AU_FN.forEach(([k,l])=>t.insertAdjacentHTML('beforeend',`<tr><td>${l}</td><td><input type="radio" name="au_${k}" value="observed"></td><td><input type="radio" name="au_${k}" value="emerging"></td><td><input type="radio" name="au_${k}" value="not" checked></td></tr>`));})();
 
 function showMode(m){
-  const annual=m==='annual';
-  document.getElementById('annualView').classList.toggle('hidden',!annual);
-  document.getElementById('browseView').classList.toggle('hidden',annual);
-  document.getElementById('modeAnnual').classList.toggle('active',annual);
-  document.getElementById('modeBrowse').classList.toggle('active',!annual);
-  try{history.replaceState(null,'',annual?'#annual':location.pathname+location.search);}catch(e){}
+  ['browse','annual','progress'].forEach(k=>{const on=k===m;document.getElementById(k+'View').classList.toggle('hidden',!on);const b=document.getElementById('mode'+k.charAt(0).toUpperCase()+k.slice(1));b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  try{history.replaceState(null,'',m==='browse'?location.pathname+location.search:'#'+m);}catch(e){}
 }
-if(location.hash==='#annual')showMode('annual');
-window.addEventListener('hashchange',()=>showMode(location.hash==='#annual'?'annual':'browse'));
-function auPostToggle(){document.getElementById('auPostFields').classList.toggle('hidden',!document.getElementById('auPost').checked);}
-function auSay(m,ok){const s=document.getElementById('auStatus');s.className='au-status'+(ok?' ok':'');s.textContent=m;}
-function auList(a){a=a.filter(Boolean);if(!a.length)return'';if(a.length===1)return a[0];if(a.length===2)return a.some(x=>/ and /.test(x))?a.join(', and '):a.join(' and ');return a.slice(0,-1).join(', ')+', and '+a[a.length-1];}
-function auSentence(v){v=(v||'').trim();return v?v.replace(/([^.!?])$/,'$1.'):'';}
-function auDate(v){const m=(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${+m[2]}/${+m[3]}/${m[1]}`:v;}
-function auRead(){
-  const d={};
-  document.querySelectorAll('[data-au]').forEach(el=>{const k=el.dataset.au;d[k]=el.classList.contains('au-checks')?[...el.querySelectorAll('input:checked')].map(i=>i.value):(el.value||'').trim();});
-  d.fn={};AU_FN.forEach(([k])=>{const r=document.querySelector(`input[name=au_${k}]:checked`);d.fn[k]=r?r.value:'not';});
-  d.post=document.getElementById('auPost').checked;
-  return d;
-}
-function auEntry(label){const e=DATA.find(x=>x.label===label);if(!e||!(e.template||e.short))throw new Error('Missing passage in language-bank.json: '+label);return e;}
-function auFill(tpl,t){let s=tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in t?t[k]:m);if(t.he==='they')s=s.replace(/\b(They|they) has\b/g,'$1 have').replace(/\b(They|they) uses\b/g,'$1 use');return s.split('\n').map(l=>l.replace(/\s{2,}/g,' ').replace(/\s+\./g,'.').trim()).join('\n').trim();}
-function auTokens(d){
-  const P={he:{he:'he',him:'him',his:'his',himself:'himself'},she:{he:'she',him:'her',his:'her',himself:'herself'},they:{he:'they',him:'them',his:'their',himself:'themselves'}}[d.pron];
-  const app=d.app||'[app]';
-  const obs=AU_FN.filter(([k])=>d.fn[k]==='observed'&&k!=='operational').map(x=>x[2]);
-  const gap=AU_FN.filter(([k])=>d.fn[k]!=='observed'&&k!=='operational').map(x=>x[2]);
-  const bl=[];
-  if(d.bl_spont!==''||d.bl_prompt!=='')bl.push(`${d.bl_spont||0} spontaneous messages and ${d.bl_prompt||0} messages after a model per session`);
-  if(d.mlu)bl.push(`a mean utterance length of ${d.mlu} element${d.mlu==1?'':'s'}`);
-  if(d.words)bl.push(`${d.words} different words or symbols in use`);
-  const hl=d.home_lang==='__other'?'':d.home_lang;
-  const t={
-    S:d.student||'[Student]',He:P.he.charAt(0).toUpperCase()+P.he.slice(1),he:P.he,him:P.him,his:P.his,himself:P.himself,
-    app,devicekind:d.devicekind,access:d.access,access_notes:d.access_notes?', '+d.access_notes:'',
-    modalities:auList(d.modalities.map(m=>m==='__device'?`${app} on a ${d.devicekind}`:m))||'[modalities]',
-    settings:auList(d.settings)||'[settings]',
-    settings_all:auList(['general education','specialized academic instruction','recess','lunch','assemblies','field trips','school transportation']),
-    partners:d.partners,functions_observed:auList(obs)||'[functions observed]',functions_gap:auList(gap)||'none identified',
-    baseline_sentence:auList(bl)||'[baseline data]',data_source:d.data_source,
-    strength_sentence:auSentence(d.strength),concern_sentence:auSentence(d.concern),
-    home_lang:hl||'[home language]',
-    home_lang_sentence:(hl&&hl!=='English')?`The family's home language is ${hl}; family communication and training are provided in ${hl}, and bilingual vocabulary has been considered for ${P.his} system.`:'',
-    home_determination:d.home==='yes'?'that access at home and in the community is necessary for FAPE; the device will go home daily under the district AT home-use agreement (EC 56040.3)':'that access outside of school is not necessary at this time; this will be revisited at the next review (EC 56040.3)',
-    family_home_clause:d.home==='yes'?' and within 30 days of the device going home':'',
-    eval_date:d.eval_date||'[date]',ap_date:d.ap_date||'[date]',evaluator:d.evaluator||'[evaluator, credentials, role]',
-    review_date:auDate(d.review_date)||'[annual review date]',
-    mlu:d.mlu||'1',mlu_target:Math.min(4,Math.max(2,Math.ceil((+d.mlu||1)+1))),words:d.words||'[number]',words_target:d.words?Math.max(10,Math.round((+d.words)*1.5)):'[target number]'
-  };
-  const BL={request:'bl_request',protest:'bl_protest',comment:'bl_comment',question:'bl_question',social:'bl_social',direct:'bl_direct',repair:'bl_repair',academic:'bl_academic',operational:'bl_operational'};
-  AU_FN.forEach(([k,,,def])=>{t[BL[k]]=d.fn[k]==='observed'?'[describe current level, this function is observed]':d.fn[k]==='emerging'?'[describe emerging use]':def;});
-  return t;
-}
-function auBuild(){
-  const d=auRead(),missing=[];
-  if(!d.student)missing.push('student');if(!d.app)missing.push('app');if(!d.data_source)missing.push('where the data came from');
-  if(!d.strength)missing.push('one strength');if(!d.concern)missing.push('one concern');
-  if(missing.length){auSay('Still needed: '+missing.join(', ')+'.');return;}
-  if(!DATA.length){auSay('The passages are still loading. Try again in a moment.');return;}
-  try{
-    const t=auTokens(d),B=[];
-    const SF=d.post?'AT Special Factors: Post Evaluation, Device Authorized':'AT Special Factors: AAC Considered and Required';
-    const PL=d.post?'Present Levels: Post Formal Evaluation':'Present Levels: Communication, Device in Place';
-    B.push({title:'AT Special Factors',where:'Special Factors page, Assistive Technology',text:auFill(auEntry(SF).template,t)});
-    B.push({title:'Present Levels: Communication',where:'Present Levels page, Communication Development',text:auFill(auEntry(PL).template,t)});
-    const ks=AU_FN.map(([k])=>k);
-    const pick=ks.filter(k=>d.fn[k]==='not').concat(ks.filter(k=>d.fn[k]==='emerging')).slice(0,3);
-    if(!pick.length)pick.push('comment','question');
-    pick.forEach((k,i)=>B.push({title:`Goal ${i+1}: ${AU_GOAL[k].replace('Goal: ','')}`,where:'Goals page',text:auFill(auEntry(AU_GOAL[k]).template,t),goal:true}));
-    const acc=['Accommodation: Device Access Across All Settings','Accommodation: Wait Time and Partner Responsiveness'];
-    if(['3','4','5','6','7','8','9','10','11','12'].includes(d.grade))acc.push('Accommodation: Testing and Assessment Access');
-    if(d.home==='yes'||d.shared==='yes')acc.push('Accommodation: Vocabulary Consistency Across Environments');
-    if(d.bip==='yes')acc.push('Accommodation: Communication Supports During Behavior Incidents and Discipline');
-    B.push({title:'Accommodations',where:'Supplementary Aids and Services',text:acc.map(l=>auFill(auEntry(l).short,t)).join('\n')});
-    B.push({title:'Other Supports',where:'FAPE page, Other Supports (not a service line)',text:auFill(auEntry('Other Supports: Assistive Technology Services (Training, Customization, Maintenance)').short,t)});
-    window._auT=t;
-    const goalOpts=DATA.filter(e=>e.cat==='goals'&&e.template).map(e=>`<option value="${escHtml(e.label)}">${escHtml(e.label.replace('Goal: ',''))}</option>`).join('');
-    const out=document.getElementById('auOut');
-    out.innerHTML=B.map((b,i)=>`<div class="au-block"><div class="au-block-h"><span>${b.title}</span><span class="where">${b.where}</span></div><textarea id="aublk${i}"></textarea><div class="au-block-f"><button type="button" class="copy-btn" onclick="auCopy(${i},this)">Copy</button>${b.goal?`<select onchange="auSwap(${i},this.value)"><option value="">Swap goal…</option>${goalOpts}</select>`:''}<span class="tip">Brackets [ ] still need your words.</span></div></div>`).join('');
-    B.forEach((b,i)=>{document.getElementById('aublk'+i).value=b.text;});
-    out.querySelectorAll('textarea').forEach(a=>{const g=()=>{a.style.height='auto';a.style.height=(a.scrollHeight+4)+'px';};a.addEventListener('input',g);g();});
-    auSay('Drafted. Every box can be edited. Copy each one into SEIS.',true);
-    out.scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(err){auSay(err.message);}
-}
+const modeFromHash=()=>({'#annual':'annual','#progress':'progress'})[location.hash]||'browse';
+if(location.hash)showMode(modeFromHash());
+window.addEventListener('hashchange',()=>showMode(modeFromHash()));
 function auSwap(i,label){if(!label)return;const a=document.getElementById('aublk'+i);a.value=auFill(auEntry(label).template,window._auT);a.style.height='auto';a.style.height=(a.scrollHeight+4)+'px';a.closest('.au-block').querySelector('.au-block-h span').textContent=`Goal ${i-1}: ${label.replace('Goal: ','')}`;}
 function auCopy(i,btn){navigator.clipboard.writeText(document.getElementById('aublk'+i).value).then(()=>{btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},1500);});}
 function auClear(){

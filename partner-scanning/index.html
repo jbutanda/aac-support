@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner-Assisted Scanning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE calm and practical, for the adults who talk with a student who can't point yet
+   IDEA learn it, feel it from the student's side, then print a board and go
+   PICTURE a board with numbered rows; the practice lights a row, then a word, while it reads them aloud
+   COLOUR deep indigo band; board keys keep their usual word colours
+   TYPE Atkinson Hyperlegible
+   LAYOUT steps, practice, printable board, common slips */
+:root{--band:#3b3f9a;--maxw:980px;--decol:82%}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;counter-reset:s;margin:12px 0 0;padding:0;list-style:none}
+.steps li{background:var(--tint);border-radius:18px;padding:16px 16px 16px 58px;position:relative;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;font-weight:700;display:grid;place-items:center}
+.steps b{display:block;margin-bottom:2px}
+.signals{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.signals span{display:inline-flex;align-items:center;gap:6px;background:var(--tint);border-radius:999px;padding:6px 14px 6px 8px;font-weight:700}
+.signals img{width:28px}
+.note{border-left:5px solid var(--band);background:var(--tint);border-radius:0 14px 14px 0;padding:12px 16px;margin:14px 0 0}
+.board{display:grid;gap:6px;background:#1d2026;border-radius:20px;padding:10px}
+.brow{display:grid;grid-template-columns:116px repeat(5,minmax(0,1fr));gap:6px;border-radius:12px;padding:4px;transition:box-shadow .15s,background .15s}
+.rlab{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:15px;line-height:1.15;padding:0 6px}
+.rlab i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d2026;display:grid;place-items:center;font-size:15px}
+.brow .k{min-height:74px;cursor:default}
+.brow.on{background:rgba(255,212,59,.28);box-shadow:0 0 0 4px #ffd43b}
+.brow .k.on{box-shadow:0 0 0 4px #ffd43b,0 0 18px 4px rgba(255,212,59,.7);transform:scale(1.05)}
+.quiet .brow.on,.quiet .brow .k.on{box-shadow:none;background:transparent;transform:none}
+.msg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:62px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 12px;margin:12px 0}
+.msg .chip{background:var(--tint);border-radius:10px;padding:6px 10px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.msg .chip img{width:26px}
+.msg .ph{color:var(--soft)}
+.yes{font-size:22px;min-height:64px;padding:12px 34px;background:#f08c00;color:#fff}
+.prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.prow label{display:flex;gap:6px;align-items:center;font-weight:700}
+.prow select{font:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.prow input[type=checkbox]{width:22px;height:22px}
+.live{font-weight:700;min-height:1.5em;margin:10px 0 0;color:var(--band)}
+.slips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.slip{background:var(--tint);border-radius:16px;padding:14px 16px}
+.slip b{display:block}
+.slip p{margin:4px 0 0}
+.printnote{display:none}
+@media(max-width:700px){.brow{grid-template-columns:repeat(5,minmax(0,1fr))}.rlab{grid-column:1/-1;padding:2px 4px}.slips{grid-template-columns:1fr}.brow .k{min-height:64px}}
+@media(prefers-reduced-motion:reduce){.brow,.brow .k{transition:none}}
+@media print{
+  body.print-board .band,body.print-board main>section:not(#boardsec),body.print-board .foot,body.print-board #boardsec .noprint{display:none!important}
+  body.print-board .wrap{margin:0;padding:0;max-width:none}
+  body.print-board .board{background:#fff;border:2px solid #333;padding:6px}
+  body.print-board .rlab{color:#000}
+  body.print-board .rlab i{border:2px solid #000}
+  body.print-board .brow .k{min-height:112px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-board .printnote{display:block;font-size:13px;margin-top:8px;color:#000}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+  <div class="ctrls" id="langs"><button class="pill" data-l="en">English</button><button class="pill" data-l="es">Español</button><label class="vc"><span id="vlab">Voice</span><select id="voice"></select></label></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <h2 id="whatH"></h2>
+    <p id="whatP"></p>
+    <h3 id="sigH"></h3>
+    <p id="sigP"></p>
+    <div class="signals" id="signals"></div>
+    <p class="note" id="sigNote"></p>
+  </section>
+
+  <section class="card">
+    <h2 id="howH"></h2>
+    <ol class="steps" id="steps"></ol>
+    <p class="note" id="modelNote"></p>
+  </section>
+
+  <section class="card" id="practice">
+    <h2 id="prH"></h2>
+    <p id="prP"></p>
+    <div class="prow noprint">
+      <button class="btn go" id="start" type="button"></button>
+      <label><span id="spdLab"></span><select id="spd"></select></label>
+      <label><input type="checkbox" id="quiet"> <span id="quietLab"></span></label>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="row noprint"><button class="btn ghost" id="sayMsg" type="button"></button><button class="btn ghost" id="clr" type="button"></button></div>
+    <p class="live" id="live" aria-live="polite"></p>
+    <div id="pboard"></div>
+    <div class="prow"><button class="btn yes" id="yes" type="button" disabled></button><span class="muted small" id="yesHint"></span></div>
+  </section>
+
+  <section class="card" id="boardsec">
+    <div class="row noprint" style="justify-content:space-between"><h2 id="bH" style="margin:0"></h2><button class="btn go" id="print" type="button"></button></div>
+    <p class="noprint" id="bP"></p>
+    <div id="pboard2"></div>
+    <p class="printnote" id="printNote"></p>
+  </section>
+
+  <section class="card">
+    <h2 id="slH"></h2>
+    <div class="slips" id="slips"></div>
+    <p class="note" id="slpNote"></p>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const {byId,sym,speak,hush,esc,page,pageLang,deco}=AAC;
+const $=id=>document.getElementById(id);
+/* Rows of the board. Board words come from the shared device; talk tools are partner-board extras. */
+const EXTRA={
+ else:{id:'else',en:'something else',es:'otra cosa',c:'soc',img:sym('sparkles')},
+ oops:{id:'oops',en:'oops, not that',es:'no, esa no',c:'neg',img:sym('stop')},
+ wait:{id:'wait',en:'wait, I’m thinking',es:'espera, estoy pensando',c:'soc',img:sym('hourglass')},
+ show:{id:'show',en:'let me show you',es:'déjame mostrarte',c:'soc',img:sym('hand')}};
+const ROWS=[
+ ['People','Personas',['i','you','we','he','she']],
+ ['Actions','Acciones',['want','go','stop','help','like']],
+ ['More actions','Más acciones',['look','make','play','eat','feel']],
+ ['Describing','Para describir',['more','again','different','good','bad']],
+ ['Questions and answers','Preguntas y respuestas',['what','where','who','yes','no']],
+ ['Talk tools','Para conversar',['else','oops','wait','alldone','show']]];
+const word=id=>EXTRA[id]||byId[id];
+const T={
+ en:{h1:'Partner-Assisted Scanning',sub:'For students who can’t point to a word yet. You read the choices, they tell you which one. Their message, their choice.',
+  whatH:'What it is',whatP:'In partner-assisted scanning, you go through the words on a board in the same order every time, saying each one out loud and pointing to it. The student gives a "yes" signal when you reach the word they want. It works for students whose hands, eyes or bodies make pointing hard, and it gives them a full vocabulary, not just a choice of two.',
+  sigH:'Start with a yes signal',sigP:'The student needs one clear, reliable way to say "that one." It can be anything they can do on purpose, every time.',
+  sigs:[['smile','a smile or vocalization'],['eye','a look up or a blink'],['head','a head nod or turn'],['hand','a hand lift or touch'],['speaker','a switch that speaks']],
+  sigNote:'Decide the signal as a team (SLP, OT or PT, teacher and family) and write it on the student’s All About Me page so every adult uses the same one. Never move the student’s hand or head for them. If the signal isn’t reliable yet, talk with your site SLP.',
+  howH:'How to scan',steps:[['Say what’s coming','"Here are the rows." Use the same board and the same order every time.'],['Read the rows','Say each row name and point to it, at the same pace. Pause after each one.'],['Watch for yes','When they signal, say it back: "Actions." Then read the words in that row.'],['Read the words','Say each word and point. When they signal, confirm: "WANT. You picked WANT."'],['Build the message','Keep going until they pick ALL DONE, then say the whole message and respond to it.']],
+  modelNote:'Model with it too. Scan to your own words and say them as you pick, without asking the student to copy you. Students learn how scanning works by watching you do it.',
+  prH:'Try it from the student’s side',prP:'Press Start. The page reads the rows out loud. Press YES (or the space bar) when you hear the row you want, then again for the word. Notice how it feels to wait for your word.',
+  start:'Start',stop:'Stop',spd:'Pace',sp:['Slow','Medium','Fast'],quiet:'Listen only (no highlight)',yes:'YES',yesHint:'Space bar, Enter, or tap YES',
+  sayMsg:'Say my message',clr:'Clear',ph:'Your message shows here.',row:'Row',pick:'You picked',done:'Message finished.',
+  bH:'Print the board',print:'Print board',bP:'Print it in color, tape it to a clipboard, and keep it where the student spends the day. Number each row so you can say "row 2" quickly.',
+  printNote:'Partner-Assisted Scanning board. Read each row, wait for yes, then read the words in that row. Say the message back. Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.',
+  slH:'Common slips',slips:[['Going too fast','Leave a full pause after every item. Many students need 5 seconds or more to signal.'],['Changing the order','Same board, same order, every time. That’s how the student learns where words live.'],['Asking yes or no questions instead','"Do you want juice?" only offers one word. Scanning offers all of them.'],['Guessing for the student','If you think you know the word, still scan and wait for the yes.'],['Leaving out the talk tools','Always include SOMETHING ELSE and OOPS so the student can say you’re on the wrong track.'],['Stopping at wants','Scan for comments, questions and feelings too. AAC is for every kind of talk.']],
+  slpNote:'Site SLPs: if a student is ready for more than a paper board, partner scanning can move onto the device with auditory scanning or switch access. Talk with the AAC Specialist about access and trial options.',
+  foot:'Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Rialto Unified School District.'},
+ es:{h1:'Escaneo asistido por el compañero',sub:'Para estudiantes que todavía no pueden señalar una palabra. Usted lee las opciones y el estudiante le dice cuál. Su mensaje, su decisión.',
+  whatH:'Qué es',whatP:'En el escaneo asistido, usted recorre las palabras del tablero siempre en el mismo orden, diciendo cada una en voz alta y señalándola. El estudiante da una señal de "sí" cuando usted llega a la palabra que quiere. Sirve para estudiantes cuyas manos, ojos o cuerpo hacen difícil señalar, y les da un vocabulario completo, no solo dos opciones.',
+  sigH:'Empiece con una señal de sí',sigP:'El estudiante necesita una forma clara y confiable de decir "esa". Puede ser cualquier cosa que haga a propósito, cada vez.',
+  sigs:[['smile','una sonrisa o un sonido'],['eye','mirar hacia arriba o parpadear'],['head','mover o voltear la cabeza'],['hand','levantar o tocar con la mano'],['speaker','un interruptor que habla']],
+  sigNote:'Decidan la señal en equipo (SLP, OT o PT, maestro y familia) y escríbanla en la página Todo sobre mí del estudiante para que todos usen la misma. Nunca le mueva la mano ni la cabeza al estudiante. Si la señal todavía no es confiable, hable con el SLP de la escuela.',
+  howH:'Cómo escanear',steps:[['Diga lo que viene','"Aquí están las filas." Use el mismo tablero y el mismo orden cada vez.'],['Lea las filas','Diga el nombre de cada fila y señálela, al mismo ritmo. Haga una pausa después de cada una.'],['Espere el sí','Cuando dé la señal, repítalo: "Acciones." Luego lea las palabras de esa fila.'],['Lea las palabras','Diga cada palabra y señálela. Cuando dé la señal, confirme: "QUIERO. Escogiste QUIERO."'],['Arme el mensaje','Siga hasta que escoja TERMINÉ, luego diga todo el mensaje y respóndale.']],
+  modelNote:'También modele con el tablero. Escanee sus propias palabras y dígalas al escogerlas, sin pedirle al estudiante que lo copie. Los estudiantes aprenden a escanear viéndolo a usted.',
+  prH:'Pruébelo desde el lado del estudiante',prP:'Presione Empezar. La página lee las filas en voz alta. Presione SÍ (o la barra espaciadora) cuando oiga la fila que quiere, y otra vez para la palabra. Fíjese cómo se siente esperar su palabra.',
+  start:'Empezar',stop:'Parar',spd:'Ritmo',sp:['Lento','Medio','Rápido'],quiet:'Solo escuchar (sin resaltar)',yes:'SÍ',yesHint:'Barra espaciadora, Enter o toque SÍ',
+  sayMsg:'Decir mi mensaje',clr:'Borrar',ph:'Su mensaje aparece aquí.',row:'Fila',pick:'Escogió',done:'Mensaje terminado.',
+  bH:'Imprima el tablero',print:'Imprimir tablero',bP:'Imprímalo a color, péguelo en una tabla con clip y téngalo donde el estudiante pasa el día. Numere las filas para poder decir "fila 2" rápido.',
+  printNote:'Tablero de escaneo asistido. Lea cada fila, espere el sí y luego lea las palabras de esa fila. Repita el mensaje. Símbolos: OpenMoji, CC BY-SA 4.0. Distrito Escolar Unificado de Rialto.',
+  slH:'Errores comunes',slips:[['Ir muy rápido','Deje una pausa completa después de cada opción. Muchos estudiantes necesitan 5 segundos o más para dar la señal.'],['Cambiar el orden','El mismo tablero y el mismo orden siempre. Así aprende dónde están las palabras.'],['Hacer preguntas de sí o no','"¿Quieres jugo?" solo ofrece una palabra. El escaneo las ofrece todas.'],['Adivinar por el estudiante','Aunque crea saber la palabra, escanee y espere el sí.'],['Olvidar las palabras para conversar','Incluya siempre OTRA COSA y NO, ESA NO para que el estudiante pueda decirle que va por mal camino.'],['Quedarse en pedir','Escanee también para comentar, preguntar y decir cómo se siente. La CAA es para todo tipo de conversación.']],
+  slpNote:'SLPs de la escuela: si un estudiante está listo para algo más que un tablero de papel, el escaneo puede pasar al dispositivo con escaneo auditivo o con interruptor. Hable con el especialista en CAA sobre el acceso y las pruebas.',
+  foot:'Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0. Distrito Escolar Unificado de Rialto.'}};
+const S={lang:pageLang(),run:false,phase:'rows',r:-1,i:-1,timer:null,msg:[],speed:1};
+const PACE=[3400,2400,1600];
+const L=()=>S.lang;
+const boardHtml=(idp)=>`<div class="board">${ROWS.map((row,ri)=>`<div class="brow" id="${idp}r${ri}"><div class="rlab"><i>${ri+1}</i>${esc(row[L()==='es'?1:0])}</div>${row[2].map((id,wi)=>{const w=word(id);return `<div class="k ${w.c}" id="${idp}k${ri}_${wi}"><img src="${w.img}" alt=""><span class="w">${esc(w[L()])}</span></div>`}).join('')}</div>`).join('')}</div>`;
+const drawMsg=()=>{const t=T[L()];$('msg').innerHTML=S.msg.length?S.msg.map(id=>{const w=word(id);return `<span class="chip"><img src="${w.img}" alt="">${esc(w[L()])}</span>`}).join(''):`<span class="ph">${esc(t.ph)}</span>`};
+const render=()=>{const t=T[L()],es=L()==='es';
+ for(const k of ['h1','sub','whatH','whatP','sigH','sigP','sigNote','howH','modelNote','prH','prP','yesHint','bH','bP','printNote','slH','slpNote','foot'])$(k).textContent=t[k];
+ $('vlab').textContent=es?'Voz':'Voice';$('spdLab').textContent=t.spd;$('quietLab').textContent=t.quiet;$('yes').textContent=t.yes;$('sayMsg').textContent=t.sayMsg;$('clr').textContent=t.clr;$('print').textContent=t.print;
+ $('start').textContent=S.run?t.stop:t.start;
+ $('spd').innerHTML=t.sp.map((n,i)=>`<option value="${i}"${i===S.speed?' selected':''}>${n}</option>`).join('');
+ $('signals').innerHTML=t.sigs.map(([s,l])=>`<span><img src="${sym(s)}" alt="">${esc(l)}</span>`).join('');
+ $('steps').innerHTML=t.steps.map(([b,p])=>`<li><b>${esc(b)}</b>${esc(p)}</li>`).join('');
+ $('slips').innerHTML=t.slips.map(([b,p])=>`<div class="slip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+ $('pboard').innerHTML=boardHtml('p');$('pboard2').innerHTML=boardHtml('q');drawMsg();mark()};
+const mark=()=>{document.querySelectorAll('#pboard .on').forEach(e=>e.classList.remove('on'));if(!S.run)return;
+ if(S.r>-1){const r=$('pr'+S.r);if(r&&S.phase==='rows')r.classList.add('on');if(S.phase==='words'){r&&r.classList.add('on');const k=$(`pk${S.r}_${S.i}`);k&&k.classList.add('on')}}};
+const tick=()=>{const t=T[L()];
+ if(S.phase==='rows'){S.r=(S.r+1)%ROWS.length;mark();speak(ROWS[S.r][L()==='es'?1:0],L())}
+ else{S.i++;if(S.i>=ROWS[S.r][2].length){S.phase='rows';S.i=-1;S.r=-1;tick();return}const w=word(ROWS[S.r][2][S.i]);mark();speak(w[L()],L())}};
+const loop=()=>{clearInterval(S.timer);S.timer=setInterval(tick,PACE[S.speed])};
+const start=()=>{S.run=true;S.phase='rows';S.r=-1;S.i=-1;$('yes').disabled=false;$('live').textContent='';render();tick();loop();$('yes').focus()};
+const stop=()=>{S.run=false;clearInterval(S.timer);hush();$('yes').disabled=true;render()};
+const yes=()=>{if(!S.run||S.r<0)return;const t=T[L()];
+ if(S.phase==='rows'){S.phase='words';S.i=-1;const n=ROWS[S.r][L()==='es'?1:0];$('live').textContent=n;speak(n,L());clearInterval(S.timer);setTimeout(()=>{if(!S.run)return;tick();loop()},1100);return}
+ const id=ROWS[S.r][2][S.i],w=word(id);clearInterval(S.timer);
+ if(id==='oops'){S.msg.pop()}else if(id!=='wait'){S.msg.push(id)}
+ drawMsg();$('live').textContent=`${t.pick}: ${w[L()]}`;
+ if(id==='alldone'){const said=S.msg.filter(x=>x!=='alldone').map(x=>word(x)[L()]).join(' ');speak(said||w[L()],L());$('live').textContent=t.done;stop();return}
+ speak(w[L()],L());S.phase='rows';S.r=-1;S.i=-1;mark();setTimeout(()=>{if(!S.run)return;tick();loop()},1400)};
+$('start').addEventListener('click',()=>S.run?stop():start());
+$('yes').addEventListener('click',yes);
+$('pboard').addEventListener('click',yes);
+document.addEventListener('keydown',e=>{if(!S.run)return;if(e.target.matches('select,input,textarea'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();yes()}if(e.key==='Escape')stop()});
+$('spd').addEventListener('change',e=>{S.speed=+e.target.value;if(S.run)loop()});
+$('quiet').addEventListener('change',e=>$('pboard').classList.toggle('quiet',e.target.checked));
+$('sayMsg').addEventListener('click',()=>{const s=S.msg.filter(x=>!['alldone'].includes(x)).map(x=>word(x)[L()]).join(' ');if(s)speak(s,L())});
+$('clr').addEventListener('click',()=>{S.msg=[];drawMsg();$('live').textContent=''});
+$('print').addEventListener('click',()=>{document.body.classList.add('print-board');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('print-board'),600)});
+page(()=>S.lang,l=>{S.lang=l;if(S.run)stop()},render);
+deco($('deco'),[['ear',10,14,58,-8],['eye',46,60,44,8],['hand',80,14,52,-6],['speaker',28,62,46,10]]);
+}
+</script>
+<script src="../shared/catalog.js"></script><script src="../shared/bookmark.js"></script>
+<script src="../shared/keep-lang.js"></script>
+</body>
+</html>
