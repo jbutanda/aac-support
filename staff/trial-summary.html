@@ -575,7 +575,7 @@ function iepFromTrial(d){
   const mods=iepSplit(d.modes);if(pathway==='tier2trial')mods.push('__device');
   const settings=iepSplit(g('settings').replace('Specials (PE, art, music)','specials (PE/art/music)')).map(x=>x.replace(' (parent report)','').replace(' / ',' and ').replace('specials (PE/art/music)','specials such as PE, art and music').replace(/^[A-Z][a-z]/,m=>m.toLowerCase()));
   const sessions=[1,2,3].map(i=>+d[`t${i}_sessions`]||0).reduce((a,b)=>a+b,0);
-  const sources=iepSplit(d.sources).map(x=>x.toLowerCase());
+  const sources=iepSplit(d.sources).map(x=>/^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x);
   const tier1=d.tier1||'';
   const lang={'Spanish':'Spanish','English and Spanish':'Spanish and English','Other':'__other'}[d.language]||'English';
   return {
@@ -587,7 +587,7 @@ function iepFromTrial(d){
     slp_date:d.iep_slp_date,psych_date:d.iep_psych_date,
     trial_apps:iepList([d.t1_app,d.t2_app,d.t3_app]),trial_dates:(d.trial_dates||'').replace(/\s+(to|-|–)\s+/,' and '),
     interim:/No AAC/.test(tier1)||!tier1?'core boards and adult modeling':'the classroom AAC system, core boards and adult modeling',
-    review_date:d.iep_date?fmtDate(d.iep_date):'',bip:d.iep_bip==='yes',shared:/Proloquo2Go|core board|Other classroom/.test(tier1)
+    review_date:d.iep_date?(()=>{const [y,m,dd]=d.iep_date.split('-').map(Number);const r=new Date(y+1,m-1,dd-1);return `${r.getMonth()+1}/${r.getDate()}/${r.getFullYear()}`;})():'',bip:d.iep_bip==='yes',shared:/Proloquo2Go|core board|Other classroom/.test(tier1)
   };
 }
 function iepTokens(d){
@@ -597,7 +597,7 @@ function iepTokens(d){
   const obs=IEP_FN.filter(([k])=>d.fn[k]==='observed'&&k!=='operational').map(([,l])=>l);
   const gap=IEP_FN.filter(([k])=>d.fn[k]!=='observed'&&k!=='operational').map(([,l])=>l);
   const bl=[];
-  if(d.bl_spont!==''||d.bl_prompt!=='')bl.push(`${d.bl_spont||0} spontaneous and ${d.bl_prompt||0} messages after a model per session`);
+  if(d.bl_spont!==''||d.bl_prompt!=='')bl.push(`${d.bl_spont||0} spontaneous messages and ${d.bl_prompt||0} messages after a model per session`);
   if(d.mlu)bl.push(`a mean utterance length of ${d.mlu} element${d.mlu==1?'':'s'}`);
   if(d.words)bl.push(`${d.words} different words or symbols in use`);
   const t={
