@@ -67,6 +67,20 @@
 .results img{width:40px;height:40px}
 .edbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.edhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.edhd h3{margin:0}
+.navk{display:flex;gap:6px}
+.navk button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.navk button:disabled{opacity:.4;cursor:default}
+.more{margin-top:12px;border-top:1.5px dashed var(--line);padding-top:10px}
+.morehd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.morehd .seg .pill{min-height:34px;padding:2px 10px;font-size:13px}
+.results.ara img{width:56px;height:56px}
+.results.ara button{font-weight:600;font-size:12px}
+.cell.dropto .win{outline:3px dashed #1c7ed6;outline-offset:2px;z-index:2}
+.cell[draggable=true]{cursor:grab}
+.small{font-size:12px}
+.results .hint{grid-column:1/-1}
 .warn{border-left:5px solid #f08c00;background:var(--tint);border-radius:0 14px 14px 0;padding:10px 14px;margin:0 0 14px;font-size:15px}
 .steps{margin:0;padding-left:20px}
 .steps li{margin:4px 0}
@@ -153,16 +167,18 @@
           <li>Record each message in the student's voice match (age and gender) and say exactly what is on the picture. The recording list page shows the order.</li>
           <li>Laminate after printing, then trim on the dashed line. A light laminate keeps the GoTalk easy to press.</li>
           <li>Keep the same word in the same spot across levels when you can. Students find words by location.</li>
-          <li>Use photos of real items when a symbol isn't clear yet. Photos stay on this computer. Please don't use photos of students.</li>
+          <li>To build a board one key at a time, start from <strong>Blank: build your own</strong>, click the first window, then type a word and pick a symbol. With <strong>Go to the next key after I pick</strong> on, the editor moves along for you. Drag one key onto another to swap them.</li>
+          <li>Have a symbol from Boardmaker or another program you already use? Copy it, click a window, and paste (Ctrl+V or Cmd+V), or drag the picture file onto a key. Use photos of real items when a symbol isn't clear yet. Photos stay on this computer. Please don't use photos of students.</li>
           <li>A GoTalk is a good bridge, not a ceiling. If a student is using most of the keys well, talk with your site SLP about a robust AAC system.</li>
         </ol>
       </section>
     </div>
   </div>
-  <p class="foot">Window positions are measured from published GoTalk 9+ and 20+ overlay templates. GoTalk is a trademark of Attainment Company; this tool is not made by or affiliated with Attainment. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Rialto Unified School District.</p>
+  <p class="foot">Window positions are measured from published GoTalk 9+ and 20+ overlay templates. GoTalk is a trademark of Attainment Company; this tool is not made by or affiliated with Attainment. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Extra symbols from ARASAAC (arasaac.org): pictograms by Sergio Palao, property of the Government of Arag&oacute;n, CC BY-NC-SA 4.0, free for non-commercial school use. Rialto Unified School District.</p>
 </main>
 <div id="printroot"></div>
 <script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
 <script>
 {
 const {W,byId,sym,esc,store}=AAC;
@@ -186,11 +202,11 @@ const w=(id,c)=>({k:'w:'+id,c:c||byId[id]?.c||''});
 const s=(id)=>({k:'s:'+id,c:'noun'});
 const blank=n=>Array.from({length:n},()=>({}));
 const PRESETS={
- gt9:[['Blank',{core:blank(3),levels:[blank(9)]}],
+ gt9:[['Blank: build your own',{core:blank(3),levels:[blank(9)]}],
   ['Core starter',{core:[w('more'),w('alldone'),w('help')],levels:[[w('i'),w('want'),w('go'),w('you'),w('like'),w('stop'),w('look'),w('play'),w('different')]]}],
   ['Snack',{core:[w('more'),w('alldone'),w('help')],levels:[[w('i'),w('want'),w('eat'),w('drink'),w('like'),w('no'),w('open'),s('water'),w('different')]]}],
   ['Feelings and breaks',{core:[w('help'),s('break'),w('stop')],levels:[[w('i'),w('feel'),w('happy'),w('sad'),s('mad'),s('tired'),s('hurt'),s('quiet'),s('toilet')]]}]],
- gt20:[['Blank',{core:blank(5),levels:[blank(20)]}],
+ gt20:[['Blank: build your own',{core:blank(5),levels:[blank(20)]}],
   ['Core starter',{core:[w('more'),w('alldone'),w('help'),w('stop'),w('different')],levels:[[w('i'),w('want'),w('go'),w('like'),w('yes'),w('you'),w('get'),w('look'),w('make'),w('no'),w('this'),w('put'),w('play'),w('turn'),w('what'),w('in'),w('on'),w('up'),w('open'),w('where')]]}],
   ['Snack and lunch',{core:[w('more'),w('alldone'),w('help'),w('stop'),w('different')],levels:[[w('i'),w('want'),w('eat'),w('drink'),w('yes'),w('you'),w('like'),w('open'),w('hot'),w('no'),w('this'),w('that'),w('good'),w('cold'),w('what'),s('water'),s('plate'),s('cake'),w('please'),w('thanks')]]}]]};
 const KEY='aac-gotalk';
@@ -206,7 +222,7 @@ const label=c=>{if(!c)return '';const L=st().lang;const lib=c.k&&libGet(c.k);con
 const imgOf=c=>c.img||(c.k&&libGet(c.k)?.img)||'';
 const cellHtml=(c,x,y,cw,h,ref,n,test)=>{const d=DEV[st().dev];const im=imgOf(c),lab=st().lpos==='none'?'':label(c);
   const bg=BG[c.c??'']||'#fff';const empty=!im&&!lab;
-  return `<button class="cell${im?'':' txtonly'}${sel&&sel.ref===ref?' sel':''}" type="button" data-ref="${ref}" aria-label="${n}: ${lab?lab.replace(/<[^>]+>/g,' '):'empty'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${cw}*var(--u));height:calc(${h}*var(--u))"><span class="fill" style="background:${empty?'#fff':bg}"></span><span class="in">${im?`<img src="${esc(im)}" alt="">`:''}${lab?`<span class="t">${lab}</span>`:''}</span><span class="win"></span><span class="num">${n}</span></button>`};
+  return `<button class="cell${im?'':' txtonly'}${sel&&sel.ref===ref?' sel':''}" type="button" data-ref="${ref}"${test===false?' draggable="true"':''} aria-label="${n}: ${lab?lab.replace(/<[^>]+>/g,' '):'empty'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${cw}*var(--u));height:calc(${h}*var(--u))"><span class="fill" style="background:${empty?'#fff':bg}"></span><span class="in">${im?`<img src="${esc(im)}" alt="">`:''}${lab?`<span class="t">${lab}</span>`:''}</span><span class="win"></span><span class="num">${n}</span></button>`};
 const sheetHtml=(lv,test)=>{const o=st(),d=DEV[o.dev],cal=ALL.cal[o.dev],dx=cal.dx/32,dy=cal.dy/32;const L=o.levels[lv];let h='',n=0;
   o.core.forEach((c,i)=>{h+=cellHtml(c,d.cols[i]+dx,d.core.y+dy,d.cw,d.core.h,'core:'+i,'Core '+(i+1),test)});
   d.rows.forEach((y,r)=>d.cols.forEach((x,ci)=>{const i=r*d.cols.length+ci;h+=cellHtml(L.cells[i]||{},x+dx,y+dy,d.cw,d.rh,'msg:'+i,String(i+1),test)}));
@@ -227,27 +243,63 @@ const render=()=>{const o=st(),d=DEV[o.dev];
   $('screenWrap').innerHTML=sheetHtml(o.lv,false);fit();renderEd();save()};
 const getCell=ref=>{const [r,i]=ref.split(':');const o=st();return r==='core'?o.core[+i]:(o.levels[o.lv].cells[+i]||(o.levels[o.lv].cells[+i]={}))};
 const setCell=(ref,c)=>{const [r,i]=ref.split(':');const o=st();if(r==='core')o.core[+i]=c;else o.levels[o.lv].cells[+i]=c};
-let q='';
-const renderEd=()=>{const ed=$('ed');if(!sel){ed.innerHTML='<h3>Pick a window on the overlay to fill it.</h3><p class="hint" style="margin:0">Choose a word from the device vocabulary, a picture symbol, or upload your own photo of the real item.</p>';return}
-  const c=getCell(sel.ref),lib=c.k&&libGet(c.k);const name=sel.ref.startsWith('core')?'Core key '+(+sel.ref.split(':')[1]+1)+' (same on every level)':'Key '+(+sel.ref.split(':')[1]+1);
-  const res=LIB.filter(x=>!q||x.en.toLowerCase().includes(q)||(x.es||'').toLowerCase().includes(q)).slice(0,q?60:36);
-  ed.innerHTML=`<h3>${name}</h3>
+let q='',aRes=[],aState='',aTimer=0,aLang=null;
+const AU=AAC_SYM.url;
+const order=()=>{const o=st(),d=DEV[o.dev];return [...o.core.map((_,i)=>'core:'+i),...Array.from({length:d.rows.length*d.cols.length},(_,i)=>'msg:'+i)]};
+const keyName=ref=>ref.startsWith('core')?'Core key '+(+ref.split(':')[1]+1):'Key '+(+ref.split(':')[1]+1);
+const resHtml=()=>{const res=LIB.filter(x=>!q||x.en.toLowerCase().includes(q)||(x.es||'').toLowerCase().includes(q)).slice(0,q?60:36);
+  return res.map(x=>`<button type="button" data-k="${x.k}"><img src="${x.img}" alt="">${esc(x.en)}</button>`).join('')||'<p class="hint">Nothing in the quick set. Look in More symbols below, or upload a photo.</p>'};
+const aHtml=()=>{if(q.length<2)return '<p class="hint">Type a word above to search thousands more symbols.</p>';
+  if(aState==='loading')return '<p class="hint">Searching&hellip;</p>';
+  if(aState==='err')return '<p class="hint">Couldn’t reach the symbol library right now. Check the internet connection, or paste or upload a picture instead.</p>';
+  if(aState==='none'||!aRes.length)return '<p class="hint">No matches for that word. Try a simpler word, or switch the search language.</p>';
+  return aRes.map(r=>`<button type="button" data-a="${r.id}" data-kw="${esc(r.kw)}"><img src="${AU(r.id)}" alt="" loading="lazy">${esc(r.kw)}</button>`).join('')};
+const renderA=()=>{const el=$('ares');if(el)el.innerHTML=aHtml()};
+const aSearch=()=>{clearTimeout(aTimer);const term=q,L=aLang;if(term.length<2){aRes=[];aState='';renderA();return}
+  aState='loading';renderA();
+  aTimer=setTimeout(()=>{AAC_SYM.search(L,term).then(list=>{if(term!==q||L!==aLang)return;
+      aRes=list;aState=aRes.length?'':'none';renderA()})
+    .catch(()=>{if(term!==q)return;aState='err';renderA()})},350)};
+const go=step=>{const O=order();const i=O.indexOf(sel.ref)+step;if(i<0||i>=O.length)return false;sel={ref:O[i]};q='';aRes=[];aState='';render();return true};
+const afterPick=()=>{if(st().adv!==false&&go(1)){const f=$('edQ');f&&f.focus()}else render()};
+const renderEd=()=>{const ed=$('ed');if(!sel){ed.innerHTML='<h3>Pick a window on the overlay to fill it.</h3><p class="hint" style="margin:0">Choose a word from the device vocabulary, search thousands more symbols, paste a picture you already have, or upload a photo of the real item.</p>';return}
+  if(!aLang)aLang=st().lang==='es'?'es':'en';
+  const c=getCell(sel.ref),lib=c.k&&libGet(c.k);const O=order(),pos=O.indexOf(sel.ref);
+  const name=keyName(sel.ref)+(sel.ref.startsWith('core')?' (same on every level)':'');
+  ed.innerHTML=`<div class="edhd"><h3>${name}</h3><div class="navk"><button type="button" id="edPrev" ${pos<=0?'disabled':''}>&larr; Previous key</button><button type="button" id="edNext" ${pos>=O.length-1?'disabled':''}>Next key &rarr;</button></div></div>
    <div class="edrow"><div><label class="f" for="edT">English label</label><input type="text" id="edT" value="${esc(c.t??lib?.en??'')}"></div><div><label class="f" for="edTes">Spanish label</label><input type="text" id="edTes" value="${esc(c.tes??lib?.es??'')}"></div></div>
    <label class="f" style="margin-top:8px">Color</label><div class="colors">${COLORS.map(([k,n])=>`<button type="button" data-c="${k}" title="${n}" aria-label="${n}" aria-pressed="${(c.c??'')===k}" style="background:${BG[k]}"></button>`).join('')}</div>
-   <label class="f" for="edQ" style="margin-top:10px">Find a symbol</label><input type="search" id="edQ" value="${esc(q)}" placeholder="Search in English or Spanish">
-   <div class="results" id="res">${res.map(x=>`<button type="button" data-k="${x.k}"><img src="${x.img}" alt="">${esc(x.en)}</button>`).join('')||'<p class="hint">No symbol by that name. Type the label above and upload a photo.</p>'}</div>
-   <div class="edbtns"><label class="btn ghost" style="display:inline-flex;align-items:center">Upload a photo<input type="file" id="edUp" accept="image/*" class="sr"></label><button class="btn ghost" type="button" id="edNoImg">Remove picture</button><button class="btn ghost" type="button" id="edClr">Clear key</button></div>
-   <p class="hint">Photos are shrunk and kept on this computer only.</p>`;
+   <label class="f" for="edQ" style="margin-top:10px">Find a symbol</label><input type="search" id="edQ" value="${esc(q)}" placeholder="Type a word, like snack, swing or bathroom" autocomplete="off">
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="edAdv" ${st().adv!==false?'checked':''}> Go to the next key after I pick</label>
+   <p class="hint small" style="margin-top:6px"><strong>Quick set</strong>: core words and common symbols</p>
+   <div class="results" id="res">${resHtml()}</div>
+   <div class="more"><div class="morehd"><strong>More symbols</strong><span class="hint" style="margin:0">ARASAAC library</span><span class="seg" id="aLang" role="group" aria-label="Search language"><button class="pill" type="button" data-v="en" aria-pressed="${aLang==='en'}">Search in English</button><button class="pill" type="button" data-v="es" aria-pressed="${aLang==='es'}">Buscar en español</button></span></div>
+   <div class="results ara" id="ares" aria-live="polite">${aHtml()}</div></div>
+   <div class="edbtns"><label class="btn ghost" style="display:inline-flex;align-items:center">Upload a picture<input type="file" id="edUp" accept="image/*" class="sr"></label><button class="btn ghost" type="button" id="edNoImg">Remove picture</button><button class="btn ghost" type="button" id="edClr">Clear key</button></div>
+   <div class="edrow" style="margin-top:10px"><div><label class="f" for="edSwap">Swap this key with</label><select id="edSwap" style="font:inherit;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px"><option value="">Choose a key&hellip;</option>${O.filter(r=>r!==sel.ref).map(r=>`<option value="${r}">${keyName(r)}${(()=>{const x=getCell(r);const l=x&&(x.t??(x.k&&libGet(x.k)?.en));return l?': '+esc(l):''})()}</option>`).join('')}</select></div><div></div></div>
+   <p class="hint">You can also paste a picture you copied (Ctrl+V or Cmd+V), or drag a picture file onto any key. Pictures you add are shrunk and kept on this computer only. Please don’t use photos of students.</p>`;
+  $('edPrev').onclick=()=>go(-1);$('edNext').onclick=()=>go(1);
   $('edT').oninput=e=>{const c=getCell(sel.ref);c.t=e.target.value;refresh()};
   $('edTes').oninput=e=>{const c=getCell(sel.ref);c.tes=e.target.value;refresh()};
-  $('edQ').oninput=e=>{q=e.target.value.trim().toLowerCase();renderEd();const f=$('edQ');f.focus();f.setSelectionRange(f.value.length,f.value.length)};
-  $('res').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=libGet(b.dataset.k);setCell(sel.ref,{k:x.k,c:x.c});q='';render()};
+  $('edQ').oninput=e=>{q=e.target.value.trim().toLowerCase();$('res').innerHTML=resHtml();aSearch()};
+  $('edQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('res').querySelector('[data-k]')||$('ares').querySelector('[data-a]');b&&b.click()}};
+  $('edAdv').onchange=e=>{st().adv=e.target.checked;save()};
+  $('res').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=libGet(b.dataset.k);setCell(sel.ref,{k:x.k,c:x.c});q='';aRes=[];aState='';afterPick()};
+  $('ares').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.dataset.a,kw=b.dataset.kw,L=aLang,ref=sel.ref,old=getCell(ref);
+    const c={a:id,img:AU(id),c:old.c||''};if(L==='es'){c.tes=kw;c.t=''}else{c.t=kw;c.tes=''}setCell(ref,c);
+    const other=L==='es'?'en':'es';AAC_SYM.word(other,id).then(kw2=>{if(!kw2)return;
+      const now=getCell(ref);if(now.a!==id)return;const f=other==='es'?'tes':'t';if(now[f])return;now[f]=kw2;refresh();
+      if(sel&&sel.ref===ref){const inp=$(other==='es'?'edTes':'edT');if(inp&&!inp.value)inp.value=kw2}});
+    q='';aRes=[];aState='';afterPick()};
+  $('aLang').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;aLang=b.dataset.v;$('aLang').querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===aLang));aSearch()};
   ed.querySelector('.colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;getCell(sel.ref).c=b.dataset.c;render()};
-  $('edUp').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,u=>{getCell(sel.ref).img=u;render()})};
-  $('edNoImg').onclick=()=>{const c=getCell(sel.ref);if(c.k){c.t=c.t??libGet(c.k)?.en;c.tes=c.tes??libGet(c.k)?.es;delete c.k}delete c.img;render()};
-  $('edClr').onclick=()=>{setCell(sel.ref,{});render()}};
+  $('edUp').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,u=>{const c=getCell(sel.ref);c.img=u;delete c.a;render()})};
+  $('edNoImg').onclick=()=>{const c=getCell(sel.ref);if(c.k){c.t=c.t??libGet(c.k)?.en;c.tes=c.tes??libGet(c.k)?.es;delete c.k}delete c.img;delete c.a;render()};
+  $('edClr').onclick=()=>{setCell(sel.ref,{});render()};
+  $('edSwap').onchange=e=>{const r=e.target.value;if(!r)return;swap(sel.ref,r);sel={ref:r};render()}};
+const swap=(a,b)=>{const A=clone(getCell(a)),B=clone(getCell(b));setCell(a,B);setCell(b,A)};
 const refresh=()=>{$('screenWrap').innerHTML=sheetHtml(st().lv,false);fit();save()};
-const shrink=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=420,k=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)};
+const shrink=AAC_SYM.shrink;
 /* Events */
 $('devs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ALL.cur=b.dataset.v;sel=null;render()};
 $('preset').onchange=e=>{const i=e.target.value;if(i==='')return;const o=st();const P=PRESETS[o.dev][+i][1];const busy=o.core.some(c=>c.k||c.img||c.t)||o.levels[o.lv].cells.some(c=>c&&(c.k||c.img||c.t));
@@ -262,6 +314,16 @@ $('levels').onclick=e=>{if(e.target.id==='addLv'){const o=st();o.levels.push({na
   const b=e.target.closest('[data-lv]');if(!b)return;st().lv=+b.dataset.lv;sel=null;render()};
 $('lvName').oninput=e=>{st().levels[st().lv].name=e.target.value;refresh()};
 $('screenWrap').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;sel={ref:b.dataset.ref};render();$('ed').scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'nearest'})};
+const SW=$('screenWrap');let dragRef=null;
+SW.addEventListener('dragstart',e=>{const b=e.target.closest('.cell');if(!b)return;dragRef=b.dataset.ref;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragRef)}catch(_){}});
+SW.addEventListener('dragover',e=>{const b=e.target.closest('.cell');if(!b)return;e.preventDefault();SW.querySelectorAll('.dropto').forEach(x=>x!==b&&x.classList.remove('dropto'));b.classList.add('dropto')});
+SW.addEventListener('dragleave',e=>{const b=e.target.closest('.cell');if(b&&!b.contains(e.relatedTarget))b.classList.remove('dropto')});
+SW.addEventListener('dragend',()=>{dragRef=null;SW.querySelectorAll('.dropto').forEach(x=>x.classList.remove('dropto'))});
+SW.addEventListener('drop',e=>{const b=e.target.closest('.cell');if(!b)return;e.preventDefault();const to=b.dataset.ref;
+  const f=[...(e.dataTransfer.files||[])].find(x=>x.type.startsWith('image/'));
+  if(f){shrink(f,u=>{const c=getCell(to);c.img=u;delete c.a;sel={ref:to};render()});dragRef=null;return}
+  if(dragRef&&dragRef!==to){swap(dragRef,to);if(sel&&sel.ref===dragRef)sel={ref:to};else if(sel&&sel.ref===to)sel={ref:dragRef}}dragRef=null;render()});
+document.addEventListener('paste',e=>{if(!sel)return;const f=AAC_SYM.pasted(e);if(!f)return;e.preventDefault();shrink(f,u=>{const c=getCell(sel.ref);c.img=u;delete c.a;render()})});
 $('nudge').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const c=ALL.cal[st().dev];c[b.dataset.n]=Math.max(-16,Math.min(16,c[b.dataset.n]+(+b.dataset.d)));render()};
 $('calReset').onclick=()=>{ALL.cal[st().dev]={dx:0,dy:0};render()};
 $('newSet').onclick=()=>{if(!confirm('Start over on the '+DEV[st().dev].name+'? This clears every level for this device.'))return;ALL[ALL.cur]=fresh(ALL.cur);sel=null;render()};
@@ -269,7 +331,8 @@ $('exp').onclick=()=>{const o=st();const blob=new Blob([JSON.stringify({gotalk:1
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.gotalk||!DEV[o.dev])throw 0;delete o.gotalk;o.lv=0;ALL[o.dev]=o;ALL.cur=o.dev;sel=null;render()}catch(_){alert('That file is not a GoTalk overlay file from this tool.')}};r.readAsText(f);e.target.value=''};
 const doPrint=test=>{const o=st(),d=DEV[o.dev];const px=((11-d.W)/2).toFixed(3),py=((8.5-d.H)/2).toFixed(3);const keep=o.lv;
   const ruler=`<div class="ruler">1 inch: measure this box</div>`;
-  const pages=(test?[0]:o.levels.map((_,i)=>i)).map(i=>`<div class="pg"><div class="sheetwrap" style="--px:${px};--py:${py}">${sheetHtml(i,test)}</div>${ruler}<div class="foot2">${test?'Test page: print at Actual size / 100%. Slide it into the GoTalk and check that each numbered box sits inside its window.':'Print at Actual size / 100%. Laminate, then trim on the outline.'} ${d.name}.</div></div>`);
+  const usesA=o.core.some(c=>c&&c.a)||o.levels.some(L=>L.cells.some(c=>c&&c.a));const credit=!test&&usesA?' '+AAC_SYM.credit.en+'':'';
+  const pages=(test?[0]:o.levels.map((_,i)=>i)).map(i=>`<div class="pg"><div class="sheetwrap" style="--px:${px};--py:${py}">${sheetHtml(i,test)}</div>${ruler}<div class="foot2">${test?'Test page: print at Actual size / 100%. Slide it into the GoTalk and check that each numbered box sits inside its window.':'Print at Actual size / 100%. Laminate, then trim on the outline.'} ${d.name}.${credit}</div></div>`);
   if(!test&&o.listToo){const nm=x=>{if(!x)return '';const lib=x.k&&libGet(x.k);return esc((x.t??lib?.en??'')+((o.lang!=='en'&&(x.tes??lib?.es))?' / '+(x.tes??lib?.es):''))};
     pages.push(`<div class="pg list"><h2>${d.name}: what to record</h2><p>Record the core row once; it plays on every level. Then pick each level and record its keys in this order.</p><table><tr><th>Core key</th><th>Message</th></tr>${o.core.map((c,i)=>`<tr><td>${i+1}</td><td>${nm(c)}</td></tr>`).join('')}</table>${o.levels.map((L,li)=>`<table><tr><th colspan="2">Level ${li+1}${L.name?': '+esc(L.name):''}</th></tr>${L.cells.map((c,i)=>`<tr><td style="width:60pt">Key ${i+1}</td><td>${nm(c)}</td></tr>`).join('')}</table>`).join('')}</div>`)}
   $('printroot').innerHTML=pages.join('');o.lv=keep;
