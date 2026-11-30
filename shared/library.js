@@ -35,6 +35,7 @@ window.AAC_TOOL_TOPICS={
  'safety-words':[['behavior','device'],'emergency lockdown go-bag drills hurt'],
  'reasons-to-talk':[['model'],'temptations setups'],
  'calm-boards':[['behavior'],'feelings regulation zones'],
+ 'for-students':[['start','behavior'],'student self-advocacy cards switch scanning my voice'],
  'all-about-me':[['start','data'],'profile communication passport'],
  'core-board-maker':[['core','device'],'paper board low tech print'],
  'real-question':[['model','school'],'questions testing'],
