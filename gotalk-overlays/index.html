@@ -39,7 +39,7 @@
 .cell{position:absolute;border:0;padding:0;margin:0;font:inherit;cursor:pointer;background:transparent;display:block}
 .cell .fill{position:absolute;inset:calc(var(--bleed)*-1*var(--u));border-radius:2px}
 .cell .win{position:absolute;inset:0;outline:1px solid rgba(0,0,0,.28)}
-.noguides .cell .win{outline:0}
+.noguides .cell .win{outline-style:dashed;outline-color:rgba(0,0,0,.35)}
 .cell .in{position:absolute;inset:calc(var(--safe)*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.03*var(--u));overflow:hidden}
 .lab-top .cell .in{flex-direction:column-reverse}
 .cell img{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}
@@ -83,6 +83,7 @@
   .pg .sheet{outline:.5pt solid #444}
   .pg .cell .fill,.pg .cell img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg .cell .win{outline-width:.5pt}
+  .pg .noguides .cell .win{outline:0}
   .pg .ruler{display:block;position:absolute;left:.35in;bottom:.35in;width:1in;height:1in;border:1pt solid #000;font:7pt Arial,sans-serif;color:#000;padding:2pt}
   .pg .foot2{position:absolute;left:1.6in;bottom:.35in;font:8pt Arial,sans-serif;color:#333;max-width:8in}
   .pg.list{padding:.6in .8in;font:11pt Arial,sans-serif;color:#000}
