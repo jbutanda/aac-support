@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoTalk Overlay Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE practical, for the adult who has a GoTalk on the table and a printer down the hall
+   IDEA pick the device, fill the windows, print at actual size, slide it in
+   PICTURE the overlay drawn to scale, inch for inch, so what you see is what lands in each window
+   COLOUR graphite band; word colours from the shared device
+   TYPE Atkinson Hyperlegible
+   LAYOUT controls on the left, overlay on the right, cell editor under the overlay */
+:root{--band:#2f3640;--maxw:1180px}
+.cols{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.side .card{margin:0 0 14px}
+.side h2{font-size:18px;margin:0 0 8px}
+.side label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.side select,.side input[type=text],.ed input[type=text],.ed input[type=search]{font:inherit;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .pill{min-height:40px;padding:6px 12px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0 0}
+.chk input{width:20px;height:20px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.levels .pill{min-height:40px}
+.nudge{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:14px}
+.nudge button{font:inherit;font-weight:700;width:40px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.nudge output{text-align:center;font-variant-numeric:tabular-nums}
+.stage{background:var(--card);border-radius:22px;padding:16px;overflow:auto}
+.stagebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stagebar input{font:inherit;font-weight:700;font-size:18px;border:0;border-bottom:2px dashed var(--line);background:transparent;color:var(--ink);padding:4px 2px;min-width:12ch}
+/* The overlay is laid out in inches: --u is one inch on screen, and exactly 1in in print. */
+.sheetwrap{--u:76px;display:flex;justify-content:center}
+.sheet{position:relative;width:calc(var(--W)*var(--u));height:calc(var(--H)*var(--u));background:#fff;outline:1.5px dashed #6b7280;outline-offset:0;flex:none;color:#111}
+.cell{position:absolute;border:0;padding:0;margin:0;font:inherit;cursor:pointer;background:transparent;display:block}
+.cell .fill{position:absolute;inset:calc(var(--bleed)*-1*var(--u));border-radius:2px}
+.cell .win{position:absolute;inset:0;outline:1px solid rgba(0,0,0,.28)}
+.noguides .cell .win{outline:0}
+.cell .in{position:absolute;inset:calc(var(--safe)*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.03*var(--u));overflow:hidden}
+.lab-top .cell .in{flex-direction:column-reverse}
+.cell img{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}
+.cell .t{font-weight:700;line-height:1.05;text-align:center;font-size:calc(var(--fs)*var(--u)/72);word-break:break-word}
+.cell .t small{display:block;font-weight:400;font-size:.85em}
+.cell.txtonly .t{font-size:calc(var(--fs)*1.5*var(--u)/72)}
+.cell.sel .win{outline:3px solid #f08c00;outline-offset:2px;z-index:2}
+.cell:focus-visible .win{outline:3px solid #1c7ed6;outline-offset:2px}
+.cell .num{position:absolute;left:4px;top:2px;font-size:11px;color:#9aa0aa;display:none}
+.testing .cell .num{display:block;font-size:calc(.16*var(--u))}
+.testing .cell .fill,.testing .cell .in{display:none}
+.testing .cell .win{outline:1px solid #000}
+.tag{position:absolute;right:0;top:0;bottom:0;width:calc(var(--tagw)*var(--u));display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tag span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(.13*var(--u));color:#555;white-space:nowrap;overflow:hidden;max-height:100%}
+.ruler{display:none}
+.ed{margin-top:14px;background:var(--tint);border-radius:18px;padding:14px}
+.ed h3{margin:0 0 8px;font-size:17px}
+.edrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.edrow{grid-template-columns:1fr}}
+.colors{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.colors button{width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(0,0,0,.25);cursor:pointer}
+.colors button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:8px;max-height:260px;overflow:auto;padding:2px}
+.results button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.results img{width:40px;height:40px}
+.edbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.warn{border-left:5px solid #f08c00;background:var(--tint);border-radius:0 14px 14px 0;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+.msglist{display:none}
+.sr{position:absolute;left:-9999px}
+@media print{
+  @page{size:letter landscape;margin:0}
+  body{background:#fff}
+  body>*:not(#printroot){display:none!important}
+  #printroot{display:block!important}
+  .pg{width:11in;height:8.5in;position:relative;page-break-after:always;break-after:page;overflow:hidden}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+  .pg .sheetwrap{--u:1in;position:absolute;left:calc(var(--px)*1in);top:calc(var(--py)*1in);display:block}
+  .pg .sheet{outline:.5pt solid #444}
+  .pg .cell .fill,.pg .cell img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg .cell .win{outline-width:.5pt}
+  .pg .ruler{display:block;position:absolute;left:.35in;bottom:.35in;width:1in;height:1in;border:1pt solid #000;font:7pt Arial,sans-serif;color:#000;padding:2pt}
+  .pg .foot2{position:absolute;left:1.6in;bottom:.35in;font:8pt Arial,sans-serif;color:#333;max-width:8in}
+  .pg.list{padding:.6in .8in;font:11pt Arial,sans-serif;color:#000}
+  .pg.list h2{font-size:15pt;margin:0 0 6pt}
+  .pg.list table{border-collapse:collapse;width:100%;margin-bottom:12pt}
+  .pg.list td,.pg.list th{border:.5pt solid #888;padding:3pt 6pt;text-align:left;font-size:10pt}
+}
+#printroot{display:none}
+</style>
+</head>
+<body>
+<header class="band flat"><div class="bandin">
+  <div class="top"><div><h1>GoTalk Overlay Maker</h1><p class="sub">Make printed overlays for the GoTalk 9+ and GoTalk 20+. Every picture is placed to land inside its message window.</p></div></div>
+</div></header>
+<main class="wrap" style="max-width:1180px">
+  <p class="warn" id="firstWarn"><strong>Before your first real overlay:</strong> press <strong>Print a test page</strong>, print at <strong>Actual size / 100%</strong> (not "Fit to page"), and check that the box in the corner measures exactly 1 inch. Then slide the test page into the GoTalk. If the windows are off, use <strong>Fine-tune the fit</strong> on the left. The tool remembers your fit for each device on this computer.</p>
+  <div class="cols">
+    <div class="side">
+      <section class="card">
+        <h2>Device</h2>
+        <div class="seg" id="devs" role="group" aria-label="Device"></div>
+        <label class="f" for="preset">Start from</label>
+        <select id="preset"></select>
+        <p class="hint" id="devNote"></p>
+      </section>
+      <section class="card">
+        <h2>Look</h2>
+        <label class="f">Label language</label>
+        <div class="seg" id="langs" role="group" aria-label="Label language"><button class="pill" data-v="en">English</button><button class="pill" data-v="es">Español</button><button class="pill" data-v="both">Both</button></div>
+        <label class="f">Label position</label>
+        <div class="seg" id="lpos" role="group" aria-label="Label position"><button class="pill" data-v="bottom">Under picture</button><button class="pill" data-v="top">Above picture</button><button class="pill" data-v="none">No label</button></div>
+        <label class="f" for="fs">Label size</label>
+        <select id="fs"><option value="10">Small</option><option value="13">Medium</option><option value="16">Large</option><option value="20">Extra large</option></select>
+        <label class="chk"><input type="checkbox" id="guides"> Print thin window outlines</label>
+        <label class="chk"><input type="checkbox" id="listToo" checked> Add a recording list page</label>
+      </section>
+      <section class="card">
+        <h2>Fine-tune the fit</h2>
+        <div class="nudge" id="nudge"></div>
+        <p class="hint">Steps are 1/32 inch. Positive moves right or down. Saved for this device on this computer.</p>
+        <div class="edbtns"><button class="btn ghost" id="calReset" type="button">Reset fit</button></div>
+      </section>
+      <section class="card">
+        <h2>Save and share</h2>
+        <p class="hint" style="margin-top:0">Your work saves on this computer automatically. To share it with another staff member, save a file and send it.</p>
+        <div class="edbtns"><button class="btn ghost" id="exp" type="button">Save file</button><label class="btn ghost" style="display:inline-flex;align-items:center">Open file<input type="file" id="imp" accept=".json,application/json" class="sr"></label><button class="btn ghost" id="newSet" type="button">Start over</button></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="stage">
+        <div class="stagebar">
+          <div class="levels" id="levels" role="tablist" aria-label="Levels"></div>
+          <label class="sr" for="lvName">Level name</label><input id="lvName" type="text" placeholder="Name this level (e.g., Snack)">
+        </div>
+        <div class="sheetwrap" id="screenWrap"></div>
+        <div class="edbtns" style="justify-content:center;margin-top:14px">
+          <button class="btn go" id="print" type="button">Print overlays</button>
+          <button class="btn ghost" id="printTest" type="button">Print a test page</button>
+        </div>
+        <div class="ed" id="ed"></div>
+      </section>
+      <section class="card">
+        <h2 style="margin-top:0">Tips</h2>
+        <ol class="steps">
+          <li>The top row is the <strong>core row</strong>. Those keys say the same thing on every level, so they print the same on every overlay. Good choices are words used all day, like MORE, ALL DONE and HELP, or a way to say "something else."</li>
+          <li>Record each message in the student's voice match (age and gender) and say exactly what is on the picture. The recording list page shows the order.</li>
+          <li>Laminate after printing, then trim on the dashed line. A light laminate keeps the GoTalk easy to press.</li>
+          <li>Keep the same word in the same spot across levels when you can. Students find words by location.</li>
+          <li>Use photos of real items when a symbol isn't clear yet. Photos stay on this computer. Please don't use photos of students.</li>
+          <li>A GoTalk is a good bridge, not a ceiling. If a student is using most of the keys well, talk with your site SLP about a robust AAC system.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+  <p class="foot">Window positions are measured from published GoTalk 9+ and 20+ overlay templates. GoTalk is a trademark of Attainment Company; this tool is not made by or affiliated with Attainment. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<div id="printroot"></div>
+<script src="../shared/core.js"></script>
+<script>
+{
+const {W,byId,sym,esc,store}=AAC;
+const $=id=>document.getElementById(id);
+/* Geometry in inches, measured from the overlay outline (the cut line). Core row on top.
+   GoTalk 9+: from the vector Boardmaker template (SET-BC), cross-checked with Attainment's key sizes (2.25 x 1.75, core 2.25 x 1.125).
+   GoTalk 20+: from a scanned Attainment overlay (Inclusive Communication Essex), cross-checked with key sizes (1.25 x 1.25, core 1.25 x 1.125). */
+const DEV={
+ gt9:{name:'GoTalk 9+',W:8.11,H:7.29,cols:[0.256,2.716,5.19],cw:2.30,core:{y:0.085,h:1.12},rows:[1.448,3.44,5.42],rh:1.82,tag:0.55,
+   note:'3 core keys across the top, then 9 message keys in 3 rows. Prints landscape on letter paper.'},
+ gt20:{name:'GoTalk 20+',W:8.26,H:7.33,cols:[0.394,1.852,3.314,4.776,6.238],cw:1.18,core:{y:0.16,h:0.95},rows:[1.416,2.907,4.398,5.90],rh:1.26,tag:0.7,
+   note:'5 core keys across the top, then 20 message keys in 4 rows of 5. Prints landscape on letter paper.'}};
+const COLORS=[['','white'],['pro','people'],['verb','actions'],['desc','describing'],['q','questions'],['soc','social'],['neg','stop / no'],['noun','things']];
+const BG={pro:'#ffe066',verb:'#8ce99a',desc:'#8fc7ff',q:'#d0b3ff',soc:'#ffb3d1',neg:'#ff9b9b',noun:'#ffc078',det:'#ffffff','':'#ffffff'};
+/* Extra symbols for things and places; labels are English only, so Spanish labels are typed. */
+const ES_EXTRA={toilet:'baño',water:'agua',book:'libro',play:'jugar',cake:'pastel',bubbles:'burbujas',music:'música',home:'casa',school:'escuela',walk:'caminar',break:'descanso',tv:'tele',car:'carro',ball:'pelota',bed:'cama',plate:'plato',puzzle:'rompecabezas',balloon:'globo',hurt:'me duele',sick:'enfermo',tired:'cansado',mad:'enojado',scared:'asustado',smile:'sonreír',party:'fiesta',teacher:'maestra',family:'familia',chair:'silla',shirt:'camisa',headphones:'audífonos',quiet:'silencio',loud:'fuerte',calm:'calma',wave:'adiós',finish:'terminé'};
+const SYMS=['admin','annoyed','arm','backpack','balloon','bandage','bath','battery','bed','bell','book','break','breathe','bubbles','buddy','cake','calendar','calm','car','chair','cook','door','ear','eye','family','finish','foot','frustrated','hand','handsup','head','headphones','heart','home','hourglass','hurt','kid','laugh','leg','loud','mad','medal','mouth','party','phone','plate','play','puzzle','question','quiet','racecar','rocket','sad','scared','school','shirt','sick','smile','space','speaker','star','stop','teacher','tired','toilet','tooth','tree','trophy','tummy','turtle','tv','walk','water','wave','worried'];
+const LIB=[...W.map(w=>({k:'w:'+w.id,en:w.en,es:w.es,img:w.img,c:w.c})),...SYMS.map(s=>({k:'s:'+s,en:s,es:ES_EXTRA[s]||'',img:sym(s),c:'noun'}))];
+const libGet=k=>LIB.find(x=>x.k===k);
+const w=(id,c)=>({k:'w:'+id,c:c||byId[id]?.c||''});
+const s=(id)=>({k:'s:'+id,c:'noun'});
+const blank=n=>Array.from({length:n},()=>({}));
+const PRESETS={
+ gt9:[['Blank',{core:blank(3),levels:[blank(9)]}],
+  ['Core starter',{core:[w('more'),w('alldone'),w('help')],levels:[[w('i'),w('want'),w('go'),w('you'),w('like'),w('stop'),w('look'),w('play'),w('different')]]}],
+  ['Snack',{core:[w('more'),w('alldone'),w('help')],levels:[[w('i'),w('want'),w('eat'),w('drink'),w('like'),w('no'),w('open'),s('water'),w('different')]]}],
+  ['Feelings and breaks',{core:[w('help'),s('break'),w('stop')],levels:[[w('i'),w('feel'),w('happy'),w('sad'),s('mad'),s('tired'),s('hurt'),s('quiet'),s('toilet')]]}]],
+ gt20:[['Blank',{core:blank(5),levels:[blank(20)]}],
+  ['Core starter',{core:[w('more'),w('alldone'),w('help'),w('stop'),w('different')],levels:[[w('i'),w('want'),w('go'),w('like'),w('yes'),w('you'),w('get'),w('look'),w('make'),w('no'),w('this'),w('put'),w('play'),w('turn'),w('what'),w('in'),w('on'),w('up'),w('open'),w('where')]]}],
+  ['Snack and lunch',{core:[w('more'),w('alldone'),w('help'),w('stop'),w('different')],levels:[[w('i'),w('want'),w('eat'),w('drink'),w('yes'),w('you'),w('like'),w('open'),w('hot'),w('no'),w('this'),w('that'),w('good'),w('cold'),w('what'),s('water'),s('plate'),s('cake'),w('please'),w('thanks')]]}]]};
+const KEY='aac-gotalk';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fresh=dev=>({dev,lang:'en',lpos:'bottom',fs:13,guides:false,listToo:true,core:clone(PRESETS[dev][0][1].core),levels:[{name:'',cells:clone(PRESETS[dev][0][1].levels[0])}],lv:0});
+let S=store.get(KEY,null);
+let ALL=S&&S.gt9?S:{cur:'gt9',gt9:fresh('gt9'),gt20:fresh('gt20'),cal:{gt9:{dx:0,dy:0},gt20:{dx:0,dy:0}}};
+const st=()=>ALL[ALL.cur];
+const save=()=>store.set(KEY,ALL);
+let sel=null; // {row:'core'|'msg', i}
+const label=c=>{if(!c)return '';const L=st().lang;const lib=c.k&&libGet(c.k);const en=c.t??lib?.en??'',es=c.tes??lib?.es??'';
+  if(L==='es')return esc(es||en);if(L==='both')return `${esc(en)}${es&&es!==en?`<small>${esc(es)}</small>`:''}`;return esc(en)};
+const imgOf=c=>c.img||(c.k&&libGet(c.k)?.img)||'';
+const cellHtml=(c,x,y,cw,h,ref,n,test)=>{const d=DEV[st().dev];const im=imgOf(c),lab=st().lpos==='none'?'':label(c);
+  const bg=BG[c.c??'']||'#fff';const empty=!im&&!lab;
+  return `<button class="cell${im?'':' txtonly'}${sel&&sel.ref===ref?' sel':''}" type="button" data-ref="${ref}" aria-label="${n}: ${lab?lab.replace(/<[^>]+>/g,' '):'empty'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${cw}*var(--u));height:calc(${h}*var(--u))"><span class="fill" style="background:${empty?'#fff':bg}"></span><span class="in">${im?`<img src="${esc(im)}" alt="">`:''}${lab?`<span class="t">${lab}</span>`:''}</span><span class="win"></span><span class="num">${n}</span></button>`};
+const sheetHtml=(lv,test)=>{const o=st(),d=DEV[o.dev],cal=ALL.cal[o.dev],dx=cal.dx/32,dy=cal.dy/32;const L=o.levels[lv];let h='',n=0;
+  o.core.forEach((c,i)=>{h+=cellHtml(c,d.cols[i]+dx,d.core.y+dy,d.cw,d.core.h,'core:'+i,'Core '+(i+1),test)});
+  d.rows.forEach((y,r)=>d.cols.forEach((x,ci)=>{const i=r*d.cols.length+ci;h+=cellHtml(L.cells[i]||{},x+dx,y+dy,d.cw,d.rh,'msg:'+i,String(i+1),test)}));
+  const tag=`${d.name} · Level ${lv+1}${L.name?': '+esc(L.name):''}`;
+  return `<div class="sheet lab-${o.lpos}${o.guides||test?'':' noguides'}${test?' testing':''}" style="--W:${d.W};--H:${d.H};--bleed:.06;--safe:.07;--fs:${o.fs};--tagw:${d.tag}">${h}<div class="tag"><span>${tag}</span></div></div>`};
+const fit=()=>{const wr=$('screenWrap'),d=DEV[st().dev];const avail=wr.parentElement.clientWidth-34;wr.style.setProperty('--u',Math.max(36,Math.min(92,avail/d.W))+'px')};
+const render=()=>{const o=st(),d=DEV[o.dev];
+  $('devs').innerHTML=Object.entries(DEV).map(([k,v])=>`<button class="pill" data-v="${k}" aria-pressed="${k===o.dev}">${v.name}</button>`).join('');
+  $('preset').innerHTML='<option value="">Choose a starting set…</option>'+PRESETS[o.dev].map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
+  $('devNote').textContent=d.note;
+  document.querySelectorAll('#langs .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===o.lang));
+  document.querySelectorAll('#lpos .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===o.lpos));
+  $('fs').value=o.fs;$('guides').checked=o.guides;$('listToo').checked=o.listToo;
+  $('levels').innerHTML=o.levels.map((l,i)=>`<button class="pill" role="tab" data-lv="${i}" aria-selected="${i===o.lv}" aria-pressed="${i===o.lv}">Level ${i+1}</button>`).join('')+(o.levels.length<5?'<button class="pill" id="addLv" type="button">+ Level</button>':'');
+  $('lvName').value=o.levels[o.lv].name||'';
+  const cal=ALL.cal[o.dev];
+  $('nudge').innerHTML=[['dx','Left / right'],['dy','Up / down']].map(([k,n])=>`<span>${n}</span><span style="display:flex;gap:6px;align-items:center;justify-content:center"><button type="button" data-n="${k}" data-d="-1" aria-label="${n} minus">−</button><output>${cal[k]>0?'+':''}${cal[k]}/32"</output><button type="button" data-n="${k}" data-d="1" aria-label="${n} plus">+</button></span><span></span>`).join('');
+  $('screenWrap').innerHTML=sheetHtml(o.lv,false);fit();renderEd();save()};
+const getCell=ref=>{const [r,i]=ref.split(':');const o=st();return r==='core'?o.core[+i]:(o.levels[o.lv].cells[+i]||(o.levels[o.lv].cells[+i]={}))};
+const setCell=(ref,c)=>{const [r,i]=ref.split(':');const o=st();if(r==='core')o.core[+i]=c;else o.levels[o.lv].cells[+i]=c};
+let q='';
+const renderEd=()=>{const ed=$('ed');if(!sel){ed.innerHTML='<h3>Pick a window on the overlay to fill it.</h3><p class="hint" style="margin:0">Choose a word from the device vocabulary, a picture symbol, or upload your own photo of the real item.</p>';return}
+  const c=getCell(sel.ref),lib=c.k&&libGet(c.k);const name=sel.ref.startsWith('core')?'Core key '+(+sel.ref.split(':')[1]+1)+' (same on every level)':'Key '+(+sel.ref.split(':')[1]+1);
+  const res=LIB.filter(x=>!q||x.en.toLowerCase().includes(q)||(x.es||'').toLowerCase().includes(q)).slice(0,q?60:36);
+  ed.innerHTML=`<h3>${name}</h3>
+   <div class="edrow"><div><label class="f" for="edT">English label</label><input type="text" id="edT" value="${esc(c.t??lib?.en??'')}"></div><div><label class="f" for="edTes">Spanish label</label><input type="text" id="edTes" value="${esc(c.tes??lib?.es??'')}"></div></div>
+   <label class="f" style="margin-top:8px">Color</label><div class="colors">${COLORS.map(([k,n])=>`<button type="button" data-c="${k}" title="${n}" aria-label="${n}" aria-pressed="${(c.c??'')===k}" style="background:${BG[k]}"></button>`).join('')}</div>
+   <label class="f" for="edQ" style="margin-top:10px">Find a symbol</label><input type="search" id="edQ" value="${esc(q)}" placeholder="Search in English or Spanish">
+   <div class="results" id="res">${res.map(x=>`<button type="button" data-k="${x.k}"><img src="${x.img}" alt="">${esc(x.en)}</button>`).join('')||'<p class="hint">No symbol by that name. Type the label above and upload a photo.</p>'}</div>
+   <div class="edbtns"><label class="btn ghost" style="display:inline-flex;align-items:center">Upload a photo<input type="file" id="edUp" accept="image/*" class="sr"></label><button class="btn ghost" type="button" id="edNoImg">Remove picture</button><button class="btn ghost" type="button" id="edClr">Clear key</button></div>
+   <p class="hint">Photos are shrunk and kept on this computer only.</p>`;
+  $('edT').oninput=e=>{const c=getCell(sel.ref);c.t=e.target.value;refresh()};
+  $('edTes').oninput=e=>{const c=getCell(sel.ref);c.tes=e.target.value;refresh()};
+  $('edQ').oninput=e=>{q=e.target.value.trim().toLowerCase();renderEd();const f=$('edQ');f.focus();f.setSelectionRange(f.value.length,f.value.length)};
+  $('res').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=libGet(b.dataset.k);setCell(sel.ref,{k:x.k,c:x.c});q='';render()};
+  ed.querySelector('.colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;getCell(sel.ref).c=b.dataset.c;render()};
+  $('edUp').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,u=>{getCell(sel.ref).img=u;render()})};
+  $('edNoImg').onclick=()=>{const c=getCell(sel.ref);if(c.k){c.t=c.t??libGet(c.k)?.en;c.tes=c.tes??libGet(c.k)?.es;delete c.k}delete c.img;render()};
+  $('edClr').onclick=()=>{setCell(sel.ref,{});render()}};
+const refresh=()=>{$('screenWrap').innerHTML=sheetHtml(st().lv,false);fit();save()};
+const shrink=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=420,k=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)};
+/* Events */
+$('devs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ALL.cur=b.dataset.v;sel=null;render()};
+$('preset').onchange=e=>{const i=e.target.value;if(i==='')return;const o=st();const P=PRESETS[o.dev][+i][1];const busy=o.core.some(c=>c.k||c.img||c.t)||o.levels[o.lv].cells.some(c=>c&&(c.k||c.img||c.t));
+  if(busy&&!confirm('Replace the core row and this level with "'+PRESETS[o.dev][+i][0]+'"?')){e.target.value='';return}
+  o.core=clone(P.core);o.levels[o.lv].cells=clone(P.levels[0]);if(!o.levels[o.lv].name&&+i>0)o.levels[o.lv].name=PRESETS[o.dev][+i][0];sel=null;render()};
+const pick=(id,key,num)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st()[key]=num?+b.dataset.v:b.dataset.v;render()};
+pick('langs','lang');pick('lpos','lpos');
+$('fs').onchange=e=>{st().fs=+e.target.value;render()};
+$('guides').onchange=e=>{st().guides=e.target.checked;render()};
+$('listToo').onchange=e=>{st().listToo=e.target.checked;save()};
+$('levels').onclick=e=>{if(e.target.id==='addLv'){const o=st();o.levels.push({name:'',cells:blank(DEV[o.dev].rows.length*DEV[o.dev].cols.length)});o.lv=o.levels.length-1;sel=null;render();return}
+  const b=e.target.closest('[data-lv]');if(!b)return;st().lv=+b.dataset.lv;sel=null;render()};
+$('lvName').oninput=e=>{st().levels[st().lv].name=e.target.value;refresh()};
+$('screenWrap').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;sel={ref:b.dataset.ref};render();$('ed').scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'nearest'})};
+$('nudge').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const c=ALL.cal[st().dev];c[b.dataset.n]=Math.max(-16,Math.min(16,c[b.dataset.n]+(+b.dataset.d)));render()};
+$('calReset').onclick=()=>{ALL.cal[st().dev]={dx:0,dy:0};render()};
+$('newSet').onclick=()=>{if(!confirm('Start over on the '+DEV[st().dev].name+'? This clears every level for this device.'))return;ALL[ALL.cur]=fresh(ALL.cur);sel=null;render()};
+$('exp').onclick=()=>{const o=st();const blob=new Blob([JSON.stringify({gotalk:1,...o},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${DEV[o.dev].name.replace(/\W+/g,'-')}-overlays.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.gotalk||!DEV[o.dev])throw 0;delete o.gotalk;o.lv=0;ALL[o.dev]=o;ALL.cur=o.dev;sel=null;render()}catch(_){alert('That file is not a GoTalk overlay file from this tool.')}};r.readAsText(f);e.target.value=''};
+const doPrint=test=>{const o=st(),d=DEV[o.dev];const px=((11-d.W)/2).toFixed(3),py=((8.5-d.H)/2).toFixed(3);const keep=o.lv;
+  const ruler=`<div class="ruler">1 inch: measure this box</div>`;
+  const pages=(test?[0]:o.levels.map((_,i)=>i)).map(i=>`<div class="pg"><div class="sheetwrap" style="--px:${px};--py:${py}">${sheetHtml(i,test)}</div>${ruler}<div class="foot2">${test?'Test page: print at Actual size / 100%. Slide it into the GoTalk and check that each numbered box sits inside its window.':'Print at Actual size / 100%. Laminate, then trim on the outline.'} ${d.name}.</div></div>`);
+  if(!test&&o.listToo){const nm=x=>{if(!x)return '';const lib=x.k&&libGet(x.k);return esc((x.t??lib?.en??'')+((o.lang!=='en'&&(x.tes??lib?.es))?' / '+(x.tes??lib?.es):''))};
+    pages.push(`<div class="pg list"><h2>${d.name}: what to record</h2><p>Record the core row once; it plays on every level. Then pick each level and record its keys in this order.</p><table><tr><th>Core key</th><th>Message</th></tr>${o.core.map((c,i)=>`<tr><td>${i+1}</td><td>${nm(c)}</td></tr>`).join('')}</table>${o.levels.map((L,li)=>`<table><tr><th colspan="2">Level ${li+1}${L.name?': '+esc(L.name):''}</th></tr>${L.cells.map((c,i)=>`<tr><td style="width:60pt">Key ${i+1}</td><td>${nm(c)}</td></tr>`).join('')}</table>`).join('')}</div>`)}
+  $('printroot').innerHTML=pages.join('');o.lv=keep;
+  const imgs=[...$('printroot').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{try{window.print()}catch(_){}})};
+$('print').onclick=()=>doPrint(false);
+$('printTest').onclick=()=>doPrint(true);
+window.addEventListener('resize',fit);
+render();
+}
+</script>
+<script src="../shared/catalog.js"></script><script src="../shared/bookmark.js"></script>
+</body>
+</html>
