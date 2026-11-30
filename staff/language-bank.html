@@ -386,7 +386,7 @@ function auTokens(d){
   const obs=AU_FN.filter(([k])=>d.fn[k]==='observed'&&k!=='operational').map(x=>x[2]);
   const gap=AU_FN.filter(([k])=>d.fn[k]!=='observed'&&k!=='operational').map(x=>x[2]);
   const bl=[];
-  if(d.bl_spont!==''||d.bl_prompt!=='')bl.push(`${d.bl_spont||0} spontaneous and ${d.bl_prompt||0} messages after a model per session`);
+  if(d.bl_spont!==''||d.bl_prompt!=='')bl.push(`${d.bl_spont||0} spontaneous messages and ${d.bl_prompt||0} messages after a model per session`);
   if(d.mlu)bl.push(`a mean utterance length of ${d.mlu} element${d.mlu==1?'':'s'}`);
   if(d.words)bl.push(`${d.words} different words or symbols in use`);
   const hl=d.home_lang==='__other'?'':d.home_lang;
