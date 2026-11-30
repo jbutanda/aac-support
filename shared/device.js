@@ -38,20 +38,29 @@ A.Device=(root,opts)=>{
  /* Word forms pop-up */
  let pop=null,popFrom=null;
  const closeForms=()=>{if(!pop)return;pop.remove();pop=null;if(popFrom&&document.body.contains(popFrom))popFrom.focus({preventScroll:true});popFrom=null};
+ /* After a finger hold opens the panel, lifting the finger sends a stray tap; ignore that one */
+ let swallow=false;
  const openForms=(id,from)=>{const it=A.byId[id];const fs=formsOf(it,L());if(!fs.length)return null;closeForms();popFrom=from||null;
   const es=L()==='es',words=[it[L()],...fs];
   pop=document.createElement('div');pop.className='formpop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',(es?'Formas de ':'Forms of ')+it[L()]);
   pop.innerHTML=`<div class="fpin"><div class="fphd"><span>${A.esc(it[L()])}</span><button type="button" class="fpx" aria-label="${es?'Cerrar':'Close'}">✕</button></div><div class="fpgrid">${words.map((w,i)=>`<button type="button" class="k ${it.c}${it.img?'':' txt'}" data-form="${i}">${it.img&&i===0?`<img src="${it.img}" alt="">`:''}<span class="w">${A.esc(w)}</span></button>`).join('')}</div></div>`;
   root.appendChild(pop);
-  pop.addEventListener('click',e=>{if(e.target===pop||e.target.closest('.fpx')){closeForms();return}const b=e.target.closest('[data-form]');if(!b)return;const i=+b.dataset.form;
+  /* Open the panel right next to the word, not in the middle of the board, so it is never off screen */
+  const anchor=from||root.querySelector(`.dgrid .k[data-id="${CSS.escape(id)}"]`),inner=pop.querySelector('.fpin');
+  if(anchor&&inner){const rr=root.getBoundingClientRect(),kr=anchor.getBoundingClientRect(),ih=inner.offsetHeight,iw=inner.offsetWidth;
+   let top=kr.bottom-rr.top+6;if(top+ih>rr.height-6)top=Math.max(6,kr.top-rr.top-ih-6);
+   let left=kr.left-rr.left+kr.width/2-iw/2;left=Math.max(6,Math.min(left,rr.width-iw-6));
+   inner.style.top=top+'px';inner.style.left=left+'px'}
+  inner&&inner.scrollIntoView({block:'nearest',behavior:A.reduced&&A.reduced()?'auto':'smooth'});
+  pop.addEventListener('click',e=>{if(swallow){swallow=false;return}if(e.target===pop||e.target.closest('.fpx')){closeForms();return}const b=e.target.closest('[data-form]');if(!b)return;const i=+b.dataset.form;
    const out=i===0?it:A.formItem(it,words[i]);closeForms();pick(out,b)});
   pop.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeForms()}});
   const first=pop.querySelector('[data-form="1"]')||pop.querySelector('[data-form]');first&&first.focus({preventScroll:true});
   return pop};
  /* Long-press: hold a word about half a second to see its forms */
  let lp=0,lpFired=false;
- root.addEventListener('pointerdown',e=>{const b=e.target.closest('.dgrid .k[data-id]');lpFired=false;if(!b||pop)return;const id=b.dataset.id;if(!formsOf(A.byId[id],L()).length)return;
-  clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;b.classList.add('lp');setTimeout(()=>b.classList.remove('lp'),200);openForms(id,b)},480)});
+ root.addEventListener('pointerdown',e=>{swallow=false;const b=e.target.closest('.dgrid .k[data-id]');lpFired=false;if(!b||pop)return;const id=b.dataset.id;if(!formsOf(A.byId[id],L()).length)return;
+  clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;swallow=e.pointerType!=='mouse';b.classList.add('lp');setTimeout(()=>b.classList.remove('lp'),200);openForms(id,b)},480)});
  ['pointerup','pointerleave','pointercancel'].forEach(t=>root.addEventListener(t,()=>clearTimeout(lp)));
  root.addEventListener('contextmenu',e=>{const b=e.target.closest('.dgrid .k[data-id]');if(!b)return;if(formsOf(A.byId[b.dataset.id],L()).length){e.preventDefault();clearTimeout(lp);lpFired=true;openForms(b.dataset.id,b)}});
  root.addEventListener('click',e=>{if(pop&&pop.contains(e.target))return;
