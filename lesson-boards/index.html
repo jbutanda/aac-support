@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Boards</title>
+<meta name="description" content="Search by grade and subject, find a core board with the words for that lesson, print it in minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE a librarian who already pulled the book: search, find, print
+   IDEA the core board every student has, plus the eight words this lesson needs, plus the words to think with
+   PICTURE the printable sheet, exactly as it prints
+   COLOUR deep blue band (the task row is blue on every board)
+   LAYOUT filters card, results, then the sheet; print shows only the sheet in landscape */
+:root{--band:#1c4e89;--maxw:1100px;--task:#dce6fb;--taskink:#0d2a5c;--meta:#eef1f8;--metaink:#2a3350}
+.filters{display:grid;gap:14px}
+.filters label{font-weight:700;font-size:15px;display:grid;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .pill{min-height:40px;padding:6px 14px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
+.results button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;display:grid;gap:4px}
+.results button[aria-pressed=true]{outline:3px solid var(--band);outline-offset:1px}
+.results .t{font-weight:700;font-size:16px}
+.results .g{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.results .p{font-size:13px;color:var(--soft)}
+.results .g b{color:var(--band)}
+.sheet{background:#fff;color:#16181d;border-radius:16px;padding:16px}
+.sheet .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;margin-bottom:10px}
+.sheet h2{margin:0;font-size:22px;color:#16181d}
+.sheet .prompt{margin:2px 0 0;font-size:15px;color:#3b4252}
+.sheet .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a1a;font-weight:700}
+.sb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.sb .k{aspect-ratio:1/.9;cursor:default;border-radius:10px}
+.sb .k img{width:52%;max-width:70px}
+.sb .k .w{font-size:clamp(10px,1.3vw,16px);white-space:normal;line-height:1.05}
+.sb .k.task{background:var(--task);color:var(--taskink)}
+.sb .k.meta{background:var(--meta);color:var(--metaink)}
+.sb .k.meta .w{font-size:clamp(9px,1.05vw,13px)}
+.sb .k.txt .w{font-size:clamp(12px,1.5vw,19px)}
+.sb .lbl{grid-column:1/-1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5f666e;font-weight:700;margin-top:6px}
+.sheet .model{margin:12px 0 0;font-size:14px;color:#3b4252;border-left:4px solid #d4a53a;padding-left:10px}
+.sheet .cred{font-size:11px;color:#5f666e;text-align:right;margin:8px 0 0}
+.empty{color:var(--soft);padding:20px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.actions a{color:var(--ink)}
+@page{size:landscape;margin:10mm}
+@media print{.filtercard{display:none!important}.sheet{padding:0}.sb{gap:5px}.sb .k{aspect-ratio:auto;height:.9in;break-inside:avoid}.sb .k img{max-width:44px;width:44px}.sb .k .w{font-size:12px}.sb .k.txt .w{font-size:14px}.sb .k.meta .w{font-size:10px}.sb .lbl{margin-top:3px;font-size:9px}.sheet h2{font-size:18px}.sheet .prompt{font-size:12px}.sheet .model{font-size:11px;margin-top:6px}.sheet .cred{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Lesson Boards</h1><p class="sub">Pick a grade and subject. Get a core board with the words for that lesson, the words to explain and compare, and the words to think with. Print it in a minute.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card filtercard noprint">
+    <div class="filters">
+      <label>Grade<div class="seg" id="grades"></div></label>
+      <label>Subject<div class="seg" id="subjects"></div></label>
+      <label for="q">Search<input class="in" id="q" type="search" placeholder="fractions, Gold Rush, Charlotte, weather…" autocomplete="off"></label>
+    </div>
+    <div class="results" id="results"></div>
+    <div class="actions"><button class="btn go" id="print">Print this board</button><a href="../core-board-maker/?lang=en">Don’t see your lesson? Build one in Core Board Maker</a></div>
+  </section>
+  <section class="card"><div class="sheet" id="sheet"></div></section>
+  <p class="foot">Core words and colors match the RUSD Try an AAC Device board. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Lesson-word pictograms from ARASAAC (arasaac.org): Sergio Palao, property of the Government of Aragón, CC BY-NC-SA 4.0, free for non-commercial school use. Topics follow the California History-Social Science framework, NGSS, and California math standards; book titles are common classroom texts. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
+<script src="boards.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=AAC.esc;
+const GRADES=['K','1','2','3','4','5','6','7','8'];
+const SUBJ={ela:'Reading',hss:'History',sci:'Science',math:'Math'};
+/* The core base: 32 words from the Try an AAC Device board plus think, because and why (local OpenMoji builds). */
+const LOCAL={think:{en:'think',c:'verb',img:'symbols/think.svg'},because:{en:'because',c:'det',img:'symbols/because.svg'},why:{en:'why',c:'q',img:'symbols/why.svg'}};
+const CORE=['i','you','it','this','that','is','want','need','help','like','think','know','see','feel','do','make','go','stop','more','not','same','different','because','some','good','bad','big','little','what','where','who','why'];
+const META=[['this is hard','../shared/symbols/frustrated.svg'],['I need help','../talker/symbols/help.svg'],['I’m not sure','../shared/symbols/shrug.svg'],['let me try again','../talker/symbols/again.svg'],['I have a plan','../shared/symbols/clipboard.svg'],['I need more time','../shared/symbols/hourglass.svg'],['I did it','../shared/symbols/trophy.svg'],['I’m done','../talker/symbols/alldone.svg']];
+const S={g:AAC.store.get('lb-grade','3'),s:AAC.store.get('lb-subj',''),q:'',id:location.hash.slice(1)||''};
+/* ARASAAC lookups, cached in this browser so a board prints the same way next time. */
+const cache=AAC.store.get('lb-ara',{});
+const pic=term=>{const k=term.toLowerCase();if(k in cache)return Promise.resolve(cache[k]);
+  return AAC_SYM.search('en',k).then(list=>{const id=list.length?list[0].id:null;cache[k]=id;AAC.store.set('lb-ara',cache);return id}).catch(()=>null)};
+
+const boards=()=>LESSON_BOARDS.filter(b=>{
+  const gs=b.gs||[b.g];
+  if(S.g&&!gs.includes(S.g))return false;
+  if(S.s&&b.s!==S.s)return false;
+  if(S.q){const t=(b.t+' '+b.tags+' '+b.p+' '+b.w.map(x=>Array.isArray(x)?x[0]:x).join(' ')).toLowerCase();return S.q.split(/\s+/).every(w=>t.includes(w))}
+  return true});
+
+const drawFilters=()=>{
+  $('grades').innerHTML=GRADES.map(g=>`<button class="pill" data-g="${g}" aria-pressed="${S.g===g}">${g}</button>`).join('')+`<button class="pill" data-g="" aria-pressed="${S.g===''}">All</button>`;
+  $('subjects').innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button class="pill" data-s="${k}" aria-pressed="${S.s===k}">${v}</button>`).join('')+`<button class="pill" data-s="" aria-pressed="${S.s===''}">All</button>`};
+
+const drawResults=()=>{const list=boards();
+  $('results').innerHTML=list.length?list.map(b=>`<button type="button" data-id="${b.id}" aria-pressed="${b.id===S.id}"><span class="g"><b>${b.gs?b.gs[0]+'–'+b.gs[b.gs.length-1]:'Grade '+b.g}</b> · ${SUBJ[b.s]}</span><span class="t">${esc(b.t)}</span><span class="p">${esc(b.p)}</span></button>`).join(''):'<p class="empty">Nothing matches. Try fewer filters, or build one in Core Board Maker.</p>';
+  if(list.length&&!list.some(b=>b.id===S.id)){S.id=list[0].id;drawSheet()}};
+
+const key=(w,cls,img)=>`<div class="k ${cls}${img?'':' txt'}">${img?`<img src="${img}" alt="" loading="lazy">`:''}<span class="w">${esc(w)}</span></div>`;
+
+const drawSheet=()=>{const b=LESSON_BOARDS.find(x=>x.id===S.id);const sh=$('sheet');
+  if(!b){sh.innerHTML='<p class="empty">Pick a board.</p>';return}
+  history.replaceState(null,'',"#"+b.id);
+  const core=CORE.map(id=>{const w=AAC.byId[id]||LOCAL[id];return key(w.en,w.c,w.img)}).join('');
+  const task=b.w.map((x,i)=>{const [w,term]=Array.isArray(x)?x:[x,x];return `<div class="k task txt" data-t="${term==null?'':esc(term)}" data-i="${i}"><span class="w">${esc(w)}</span></div>`}).join('');
+  const meta=META.map(([w,img])=>key(w,'meta',img)).join('');
+  const gl=b.gs?'Grades '+b.gs[0]+' to '+b.gs[b.gs.length-1]:'Grade '+b.g;
+  sh.innerHTML=`<div class="hd"><div><h2>${esc(b.t)}</h2><p class="prompt">Task: “${esc(b.p)}”</p></div><div class="tag">${gl} · ${SUBJ[b.s]} · Lesson Boards</div></div>
+  <div class="sb">${core}<div class="lbl">Words for this lesson</div>${task}<div class="lbl">Thinking about my thinking</div>${meta}</div>
+  <p class="model">Model first: “${esc(b.m)}” Then ask the real question and wait ten seconds.</p>
+  <p class="cred">Symbols: OpenMoji, CC BY-SA 4.0 · ARASAAC, CC BY-NC-SA 4.0 · Rialto Unified School District</p>`;
+  sh.querySelectorAll('.k.task[data-t]').forEach(el=>{const t=el.dataset.t;if(!t)return;pic(t).then(id=>{if(!id||!el.isConnected)return;el.classList.remove('txt');el.insertAdjacentHTML('afterbegin',`<img src="${AAC_SYM.url(id)}" alt="" loading="lazy">`)})})};
+
+$('grades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.g=b.dataset.g;AAC.store.set('lb-grade',S.g);drawFilters();drawResults()});
+$('subjects').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;AAC.store.set('lb-subj',S.s);drawFilters();drawResults()});
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();if(S.q){S.g='';S.s='';drawFilters()}drawResults()});
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;S.id=b.dataset.id;drawResults();drawSheet();$('sheet').scrollIntoView({behavior:AAC.reduced()?'auto':'smooth',block:'start'})});
+$('print').addEventListener('click',()=>print());
+if(S.id){const b=LESSON_BOARDS.find(x=>x.id===S.id);if(b){S.g=b.g;S.s=b.s}}
+AAC.deco($('deco'),[['think',6,18,70,-8],['../talker/symbols/different.svg',88,22,64,10],['../talker/symbols/know.svg',78,70,58,-14],['book',14,72,60,12]].map(a=>[a[0]==='think'?'symbols/think.svg':a[0],a[1],a[2],a[3],a[4]]));
+drawFilters();drawResults();drawSheet();
+}
+</script>
+</body>
+</html>
