@@ -8,14 +8,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/base.css">
 <style>
-/* IDEA a vault with six locks. The only way out is to talk your way out on the AAC device
-   LAYOUT dark vault: lock row with code letters, clue card, device; escape screen with team name and time */
+/* IDEA three rooms, one per level. Each lock opens only when the team says the right thing on the AAC device
+   LAYOUT dark vault: room picker cards; lock row with code letters, clue card, device; escape screen with team name and time */
 :root{--band:#1a1b1e;--maxw:1180px;--decol:70%;--gold:#fcc419;--heroline:#fcc419}
 body{background:radial-gradient(circle at 50% 0,#2b2d33,#111214 70%)}
 .wrap .card.vault{background:#1f2125;color:#f1f3f5;box-shadow:0 0 0 1px #3a3d44,0 30px 60px rgba(0,0,0,.5)}
 .vault h2{color:#fff}
 .vault .muted{color:#adb5bd}
-.locks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.locks{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:10px;margin-bottom:18px}
 .lk{border-radius:18px;background:#2a2d33;padding:12px 6px 10px;text-align:center;position:relative;border:2px solid transparent;transition:border-color .3s,background .3s}
 .lk img{width:46px;filter:grayscale(1) brightness(.85);transition:filter .4s,transform .4s}
 .lk .let{display:block;font-size:26px;font-weight:700;letter-spacing:.1em;color:#495057;margin-top:4px;min-height:1.2em}
@@ -28,6 +28,7 @@ body{background:radial-gradient(circle at 50% 0,#2b2d33,#111214 70%)}
 .hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .clock{font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;color:var(--gold);letter-spacing:.04em}
 .team{font-weight:700;color:#ced4da}
+.team small{display:block;font-weight:400;color:#adb5bd;font-size:14px}
 .clue{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:linear-gradient(135deg,#343a40,#25272c);border-radius:22px;padding:18px 20px;margin-bottom:14px;border-left:6px solid var(--gold)}
 .clue .ic{width:84px;height:84px;border-radius:22px;background:#fff8db;display:grid;place-items:center}
 .clue .ic img{width:60px}
@@ -52,17 +53,36 @@ body{background:radial-gradient(circle at 50% 0,#2b2d33,#111214 70%)}
 .hintb{background:none;border:1.5px solid #495057;color:#dee2e6;box-shadow:none}
 .hinttxt{background:#2b2a1a;color:#ffe066;border-radius:14px;padding:10px 14px;margin-top:10px}
 .setup{text-align:center;padding:10px 0}
-.setup img{width:120px;background:var(--gold);border-radius:50%;padding:16px}
+.setup .big-ic{width:120px;background:var(--gold);border-radius:50%;padding:16px}
 .setup h2{font-size:clamp(28px,4vw,40px)}
+.setup .lvl{display:inline-block;margin:6px 0 0;padding:3px 12px;border-radius:99px;background:#2a2d33;color:var(--gold);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .setup input{max-width:360px;width:100%;margin:8px auto 16px;display:block;text-align:center;font-size:20px}
 .setup .rules{max-width:640px;margin:0 auto 18px;color:#ced4da;text-align:left;background:#2a2d33;border-radius:18px;padding:16px 18px}
 .setup .rules p{margin:0 0 8px}
+.linkb{background:none;border:0;color:#adb5bd;text-decoration:underline;cursor:pointer;font:inherit;margin-top:10px}
+.pick h2{text-align:center;font-size:clamp(26px,3.6vw,36px);margin:4px 0 4px}
+.pick>.muted{text-align:center;margin:0 auto 18px;max-width:640px}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.room{display:flex;flex-direction:column;text-align:left;background:#2a2d33;border:2px solid #3a3d44;border-radius:22px;padding:18px;color:#f1f3f5;cursor:pointer;font:inherit;transition:border-color .2s,transform .2s}
+.room:hover,.room:focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+.room .top{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:10px}
+.room .ic{width:60px;height:60px;border-radius:18px;background:#fff8db;display:grid;place-items:center;flex:none}
+.room .ic img{width:44px}
+.room .lv{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.room b{display:block;font-size:21px;line-height:1.15}
+.room p{margin:0 0 10px;color:#ced4da;font-size:16px}
+.room .meta{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.room .meta span{background:#1f2125;border-radius:99px;padding:3px 10px;font-size:13px;color:#dee2e6}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#495057;display:inline-block}
+.dots i.on{background:var(--gold)}
 .out{text-align:center;padding:14px 0}
 .out .big{font-size:clamp(44px,8vw,76px);font-weight:700;color:var(--gold);margin:0;line-height:1}
 .out .t{font-size:24px;margin:10px 0}
 .cert{max-width:560px;margin:18px auto;border:3px solid var(--gold);border-radius:22px;padding:22px;background:#25272c}
 .cert b{font-size:28px;display:block;color:#fff}
 .btn.gold{background:var(--gold);color:#2b2200}
+@media(max-width:860px){.rooms{grid-template-columns:1fr}}
 @media(max-width:700px){.locks{grid-template-columns:repeat(3,minmax(0,1fr))}.clue{grid-template-columns:1fr}.clue .ic{width:64px;height:64px}}
 @media print{body{background:#fff}.wrap .card.vault{background:#fff;color:#000;box-shadow:none}.cert{background:#fff}.cert b{color:#000}.out .big{color:#000}.noprint{display:none!important}}
 </style>
@@ -81,64 +101,135 @@ body{background:radial-gradient(circle at 50% 0,#2b2d33,#111214 70%)}
 <script src="../shared/core.js"></script><script src="../shared/vocab.js"></script><script src="../shared/forms.js"></script>
 <script src="../shared/device.js"></script>
 <script>
+/* Spanish text on this page needs review by a native speaker. */
 const {esc,sym,byId,speak,confetti}=AAC,$=id=>document.getElementById(id);
-let L=AAC.pageLang(),stage='setup',lock=0,msg=[],team='',t0=0,pen=0,tick=0,hint=false,fbm=null,elapsed=0;
-const T={en:{h1:'AAC Escape Room',sub:'A team game for trainings. Six locks stand between you and the door. The only way out is to talk your way out.',vlab:'Voice',
- seth:'You’re locked in the vault',rules:['Work as a team. Pass the device around, or take turns tapping on the projector screen.','Each lock is solved by saying something on the AAC device. Open a lock and you earn a letter of the final code.','Stuck? Take a hint, but it adds 30 seconds to your time.','Goal: escape in under 15 minutes.'],
- teamph:'Team name',start:'Start the clock',lock:'Lock {n}',try:'Try it',ph:'Build your answer on the device',hint:'Hint (+30 s)',no:['Not quite. Read the clue again.','The lock didn’t budge.','Close, but no click.'],yes:'Click! Lock {n} is open.',
+let L=AAC.pageLang(),stage='pick',R=null,lock=0,msg=[],team='',t0=0,pen=0,tick=0,hint=false,fbm=null,elapsed=0;
+const T={en:{h1:'AAC Escape Room',sub:'A team game for trainings. Pick a room, then talk your way out on the AAC device.',vlab:'Voice',
+ pickh:'Choose your room',pickp:'Start with the Snack Cupboard if your team is new to AAC. The Museum is for teams who already model every day.',
+ rulesAll:['Work as a team. Pass the device around, or take turns tapping on the projector screen.','Each lock opens when you say the right thing on the AAC device.'],
+ hintRule:'Stuck? Take a hint, but it adds {s} seconds to your time.',goalRule:'Goal: escape in under {m} minutes.',codeRule:'Every lock you open earns a letter of the final code.',
+ locksN:'{n} locks',goalN:'Goal {m}:00',level:'Level',
+ teamph:'Team name',start:'Start the clock',other:'Choose a different room',lock:'Lock {n}',try:'Try it',ph:'Build your answer on the device',hint:'Hint (+{s} s)',no:['Not quite. Read the clue again.','The lock didn’t budge.','Close, but no click.'],yes:'Click! Lock {n} is open.',
  final:'Spell the code with ABC, then tap Add and Try it.',
- outh:'You escaped!',cert:'Escaped in {time}',outt:'{team} got out in {time}.',goal:'Goal: 15:00',plays:'What you just practiced: finding core words fast, digging into folders, building a full message and spelling. That’s a day in the life of an AAC user.',again:'Play again',print:'Print our certificate',
+ outh:'You escaped!',cert:'Escaped {room} in {time}',outt:'{team} got out in {time}.',goal:'Goal: {m}:00',again:'Play again',next:'Try the next room: {room}',rooms:'Back to all rooms',print:'Print our certificate',
  foot:'Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0.',swipe:'Swipe the device sideways to see all the words.'},
-es:{h1:'Escape de CAA',sub:'Un juego en equipo para capacitaciones. Seis candados los separan de la puerta. La única salida es comunicarse para salir.',vlab:'Voz',
- seth:'Están encerrados en la bóveda',rules:['Trabajen en equipo. Pásense el dispositivo o tomen turnos en la pantalla del proyector.','Cada candado se abre diciendo algo en el dispositivo de CAA. Al abrirlo ganan una letra del código final.','¿Atorados? Pidan una pista, pero suma 30 segundos a su tiempo.','Meta: escapar en menos de 15 minutos.'],
- teamph:'Nombre del equipo',start:'Iniciar el reloj',lock:'Candado {n}',try:'Probar',ph:'Construyan su respuesta en el dispositivo',hint:'Pista (+30 s)',no:['Todavía no. Lean la pista otra vez.','El candado no se movió.','Cerca, pero no abrió.'],yes:'¡Clic! El candado {n} está abierto.',
+es:{h1:'Escape de CAA',sub:'Un juego en equipo para capacitaciones. Elijan un cuarto y comuníquense en el dispositivo de CAA para salir.',vlab:'Voz',
+ pickh:'Elijan su cuarto',pickp:'Empiecen con la Despensa si su equipo es nuevo en la CAA. El Museo es para equipos que ya modelan todos los días.',
+ rulesAll:['Trabajen en equipo. Pásense el dispositivo o tomen turnos en la pantalla del proyector.','Cada candado se abre cuando dicen lo correcto en el dispositivo de CAA.'],
+ hintRule:'¿Atorados? Pidan una pista, pero suma {s} segundos a su tiempo.',goalRule:'Meta: escapar en menos de {m} minutos.',codeRule:'Cada candado que abren les da una letra del código final.',
+ locksN:'{n} candados',goalN:'Meta {m}:00',level:'Nivel',
+ teamph:'Nombre del equipo',start:'Iniciar el reloj',other:'Elegir otro cuarto',lock:'Candado {n}',try:'Probar',ph:'Construyan su respuesta en el dispositivo',hint:'Pista (+{s} s)',no:['Todavía no. Lean la pista otra vez.','El candado no se movió.','Cerca, pero no abrió.'],yes:'¡Clic! El candado {n} está abierto.',
  final:'Deletreen el código con ABC, toquen Agregar y luego Probar.',
- outh:'¡Escaparon!',cert:'Escaparon en {time}',outt:'{team} salió en {time}.',goal:'Meta: 15:00',plays:'Lo que acaban de practicar: encontrar palabras clave rápido, buscar en carpetas, construir un mensaje completo y deletrear. Así es un día en la vida de un usuario de CAA.',again:'Jugar otra vez',print:'Imprimir nuestro certificado',
+ outh:'¡Escaparon!',cert:'Escaparon de {room} en {time}',outt:'{team} salió en {time}.',goal:'Meta: {m}:00',again:'Jugar otra vez',next:'Prueben el siguiente cuarto: {room}',rooms:'Ver todos los cuartos',print:'Imprimir nuestro certificado',
  foot:'Símbolos: OpenMoji (openmoji.org), CC BY-SA 4.0.',swipe:'Deslicen el dispositivo hacia los lados para ver todas las palabras.'}};
-const CODE={en:'VOICE',es:'VOCES'};
+
 const has=(m,id)=>m.some(x=>id.endsWith(':')?x.startsWith(id):x===id);
 const SAD=['sad','bad','f:feelings:sad','f:feelings:worried','f:feelings:mad','f:feelings:bored','f:feelings:okay','f:feelings:tired','f:feelings:scared'];
-const K=[
-{ic:'stop',en:{h:'The guard won’t move',c:'The guard is holding up a sign that says STOP. Tell the guard the opposite.',hint:'It’s a green core word on the home page, in the top row.'},es:{h:'El guardia no se mueve',c:'El guardia tiene un letrero que dice PARA. Díganle lo contrario.',hint:'Es una palabra verde en la página principal, en la fila de arriba.'},ok:m=>has(m,'go')},
-{ic:'tree',en:{h:'Where are the keys?',c:'The keys were dropped in a place with swings, slides and grass. Name the place.',hint:'Open the Places folder.'},es:{h:'¿Dónde están las llaves?',c:'Las llaves se cayeron en un lugar con columpios, resbaladeros y pasto. Digan el lugar.',hint:'Abran la carpeta Lugares.'},ok:m=>has(m,'f:places:park')},
-{ic:'door',en:{h:'The door is jammed',c:'Tell the custodian you need help opening the door. Use at least two words.',hint:'Try HELP and OPEN. Both are on the home page.'},es:{h:'La puerta está atorada',c:'Díganle al conserje que necesitan ayuda para abrir la puerta. Usen al menos dos palabras.',hint:'Prueben AYUDA y ABRIR. Las dos están en la página principal.'},ok:m=>has(m,'help')&&has(m,'open')},
-{ic:'puzzle',en:{h:'The symbol code',c:'Someone left a message in symbols only. Say it on the device, in order.',hint:'The first word is yellow. The last one is in the Food folder.'},es:{h:'El código de símbolos',c:'Alguien dejó un mensaje solo con símbolos. Díganlo en el dispositivo, en orden.',hint:'La primera palabra es amarilla. La última está en la carpeta Comida.'},code:['i','like','f:food:tacos'],ok:m=>m.join()===['i','like','f:food:tacos'].join()},
-{ic:'broken',en:{h:'A note on the wall',c:'The note says: “My best friend moved away today.” Tell the writer how they might feel.',hint:'Look on the home page, or open the Feelings folder.'},es:{h:'Una nota en la pared',c:'La nota dice: “Mi mejor amigo se mudó hoy.” Díganle a quien la escribió cómo podría sentirse.',hint:'Busquen en la página principal o abran la carpeta Emociones.'},ok:m=>m.some(x=>SAD.includes(x))},
-{ic:'key',en:{h:'The final lock',c:'Use the letters you earned. Spell the code word.',hint:'Tap ABC, spell the word, then tap Add.'},es:{h:'El último candado',c:'Usen las letras que ganaron. Deletreen la palabra del código.',hint:'Toquen ABC, deletreen la palabra y toquen Agregar.'},ok:m=>m.includes('t:'+CODE[L].toLowerCase())}];
+/* Past-tense words: the Actions folder, plus past forms reached by holding a verb (ids look like x:go:went) */
+const PAST_ACT=['went','saw','played','watched','ate','had','made','got','visited','bought','said'].map(w=>'f:actions:'+w);
+const PAST_FORM=new Set(['wanted','went','helped','looked','liked','came','made','saw','had','stopped','waited','opened','needed','played','gave','felt','ate','knew','got','drank','said','did','was','were','could',
+ 'quise','quiso','fui','fue','ayudé','ayudó','miré','miró','me gustó','le gustó','vine','vino','hice','hizo','vi','vio','tuve','tuvo','paré','paró','esperé','esperó','abrí','abrió','necesité','necesitó','jugué','jugó','di','dio','sentí','sintió','puse','puso','comí','comió','leí','leyó','supe','supo','agarré','agarró','tomé','tomó','dije','dijo','era','pude','pudo']);
+const isPast=id=>PAST_ACT.includes(id)||(id.startsWith('x:')&&PAST_FORM.has(id.slice(id.lastIndexOf(':')+1)));
+const baseOf=id=>id.startsWith('x:')?id.split(':')[1]:id;
+const DESC=['big','little','good','bad','different','same','hot','cold','happy','sad','f:chat:cool'];
+const isDesc=id=>id.startsWith('f:describe:')||DESC.includes(baseOf(id))||id.startsWith('f:feelings:');
+const isQ=id=>['what','where','who'].includes(baseOf(id))||id.startsWith('f:questions:');
+const ASKING=['want','need','more','please','give','help'];
+
+const ROOMS=[
+{id:'starter',ic:'cookie',lv:1,goal:8,hintCost:15,code:null,
+ en:{name:'The Snack Cupboard',lvl:'Starter',blurb:'One or two words at a time, all on the home page. A first taste of finding core words fast.',skills:'Core words',
+  plays:'What you just practiced: finding core words on the home page. Open, more, help, want, eat and all done are some of the first words to model every single day.'},
+ es:{name:'La Despensa',lvl:'Inicial',blurb:'Una o dos palabras a la vez, todas en la página principal. Una primera prueba de encontrar palabras clave rápido.',skills:'Palabras clave',
+  plays:'Lo que acaban de practicar: encontrar palabras clave en la página principal. Abrir, más, ayuda, quiero, comer y terminé son de las primeras palabras para modelar todos los días.'},
+ K:[
+ {ic:'door',en:{h:'The cupboard is shut',c:'The snacks are behind a closed door. Tell the door what to do. One word.',hint:'It’s a green action word on the home page.'},es:{h:'La despensa está cerrada',c:'Las meriendas están detrás de una puerta cerrada. Díganle a la puerta qué hacer. Una palabra.',hint:'Es una palabra verde de acción en la página principal.'},ok:m=>has(m,'open')},
+ {ic:'cookie',en:{h:'Just one cracker?',c:'You ate one cracker and it was not enough. Ask for another one. One word.',hint:'It’s a blue word in the top row of the home page.'},es:{h:'¿Solo una galleta?',c:'Comieron una galleta y no fue suficiente. Pidan otra. Una palabra.',hint:'Es una palabra azul en la fila de arriba de la página principal.'},ok:m=>has(m,'more')},
+ {ic:'juice',en:{h:'The lid is stuck',c:'The juice lid won’t twist off. Ask someone to lend a hand. One word.',hint:'It’s green, in the top row of the home page.'},es:{h:'La tapa está atorada',c:'La tapa del jugo no se abre. Pidan que alguien les eche la mano. Una palabra.',hint:'Es verde, en la fila de arriba de la página principal.'},ok:m=>has(m,'help')},
+ {ic:'sandwich',en:{h:'Lunch is ready',c:'Tell the lunch helper you want to eat. Use two words.',hint:'Find WANT and EAT. Both are green.'},es:{h:'El almuerzo está listo',c:'Díganle a quien ayuda en el almuerzo que quieren comer. Usen dos palabras.',hint:'Busquen QUIERO y COMER. Las dos son verdes.'},ok:m=>has(m,'want')&&has(m,'eat')},
+ {ic:'finish',en:{h:'Time to go',c:'You finished your snack. Tell everyone you are done.',hint:'It’s a pink word on the home page, in the fifth row.'},es:{h:'Hora de irse',c:'Terminaron su merienda. Díganles a todos que ya terminaron.',hint:'Es una palabra rosa en la página principal, en la quinta fila.'},ok:m=>has(m,'alldone')}]},
+{id:'vault',ic:'oldkey',lv:2,goal:15,hintCost:30,code:{en:'VOICE',es:'VOCES'},
+ en:{name:'The Vault',lvl:'Intermediate',blurb:'Dig into folders, build a two-word message, copy a symbol code and spell your way out.',skills:'Folders, messages, spelling',
+  plays:'What you just practiced: finding core words fast, digging into folders, building a full message and spelling. That’s a day in the life of an AAC user.'},
+ es:{name:'La Bóveda',lvl:'Intermedio',blurb:'Busquen en carpetas, construyan un mensaje de dos palabras, copien un código de símbolos y deletreen para salir.',skills:'Carpetas, mensajes, deletreo',
+  plays:'Lo que acaban de practicar: encontrar palabras clave rápido, buscar en carpetas, construir un mensaje completo y deletrear. Así es un día en la vida de un usuario de CAA.'},
+ K:[
+ {ic:'stop',en:{h:'The guard won’t move',c:'The guard is holding up a sign that says STOP. Tell the guard the opposite.',hint:'It’s a green core word on the home page, in the top row.'},es:{h:'El guardia no se mueve',c:'El guardia tiene un letrero que dice PARA. Díganle lo contrario.',hint:'Es una palabra verde en la página principal, en la fila de arriba.'},ok:m=>has(m,'go')},
+ {ic:'tree',en:{h:'Where are the keys?',c:'The keys were dropped in a place with swings, slides and grass. Name the place.',hint:'Open the Places folder.'},es:{h:'¿Dónde están las llaves?',c:'Las llaves se cayeron en un lugar con columpios, resbaladeros y pasto. Digan el lugar.',hint:'Abran la carpeta Lugares.'},ok:m=>has(m,'f:places:park')},
+ {ic:'door',en:{h:'The door is jammed',c:'Tell the custodian you need help opening the door. Use at least two words.',hint:'Try HELP and OPEN. Both are on the home page.'},es:{h:'La puerta está atorada',c:'Díganle al conserje que necesitan ayuda para abrir la puerta. Usen al menos dos palabras.',hint:'Prueben AYUDA y ABRIR. Las dos están en la página principal.'},ok:m=>has(m,'help')&&has(m,'open')},
+ {ic:'puzzle',en:{h:'The symbol code',c:'Someone left a message in symbols only. Say it on the device, in order.',hint:'The first word is yellow. The last one is in the Food folder.'},es:{h:'El código de símbolos',c:'Alguien dejó un mensaje solo con símbolos. Díganlo en el dispositivo, en orden.',hint:'La primera palabra es amarilla. La última está en la carpeta Comida.'},code:['i','like','f:food:tacos'],ok:m=>m.join()===['i','like','f:food:tacos'].join()},
+ {ic:'broken',en:{h:'A note on the wall',c:'The note says: “My best friend moved away today.” Tell the writer how they might feel.',hint:'Look on the home page, or open the Feelings folder.'},es:{h:'Una nota en la pared',c:'La nota dice: “Mi mejor amigo se mudó hoy.” Díganle a quien la escribió cómo podría sentirse.',hint:'Busquen en la página principal o abran la carpeta Emociones.'},ok:m=>m.some(x=>SAD.includes(x))},
+ {ic:'key',en:{h:'The final lock',c:'Use the letters you earned. Spell the code word.',hint:'Tap ABC, spell the word, then tap Add.'},es:{h:'El último candado',c:'Usen las letras que ganaron. Deletreen la palabra del código.',hint:'Toquen ABC, deletreen la palabra y toquen Agregar.'},ok:m=>m.includes('t:'+R.code[L].toLowerCase())}]},
+{id:'museum',ic:'ghost',lv:3,goal:15,hintCost:45,code:{en:'SPEAK',es:'HABLA'},
+ en:{name:'The Museum After Dark',lvl:'Advanced',blurb:'Past tense, comments instead of requests, real questions, grammar, and a word the device doesn’t have.',skills:'Word forms, commenting, questions',
+  plays:'What you just practiced: past tense with word forms, commenting instead of requesting, asking real questions, putting words in order and spelling a word the device doesn’t have. That’s the language students need to take part in class, not just get their needs met.'},
+ es:{name:'El Museo de Noche',lvl:'Avanzado',blurb:'Pasado, comentarios en lugar de pedidos, preguntas de verdad, gramática y una palabra que el dispositivo no tiene.',skills:'Formas de palabras, comentar, preguntar',
+  plays:'Lo que acaban de practicar: el pasado con las formas de las palabras, comentar en lugar de pedir, hacer preguntas de verdad, ordenar palabras y deletrear una palabra que el dispositivo no tiene. Es el lenguaje que los estudiantes necesitan para participar en clase, no solo para pedir lo que necesitan.'},
+ K:[
+ {ic:'clock',en:{h:'The night guard’s question',c:'The guard asks: “What did you do yesterday?” Answer with YESTERDAY and a verb in the past tense.',hint:'YESTERDAY is in the Time folder. For the verb, press and hold a green word like GO (or right-click it) and pick its past form, or open the Actions folder.'},es:{h:'La pregunta del guardia',c:'El guardia pregunta: “¿Qué hiciste ayer?” Contesten con AYER y un verbo en pasado.',hint:'AYER está en la carpeta Tiempo. Para el verbo, mantengan presionada una palabra verde como IR (o hagan clic derecho) y elijan su forma en pasado, o abran la carpeta Acciones.'},
+  ok:m=>has(m,'f:time:yesterday')&&m.some(isPast),why:m=>has(m,'f:time:yesterday')?{en:'Good start. Now put the verb in the past tense.',es:'Buen comienzo. Ahora pongan el verbo en pasado.'}:m.some(isPast)?{en:'Nice past tense. Now add when: yesterday.',es:'Buen pasado. Ahora agreguen cuándo: ayer.'}:null},
+ {ic:'broken',en:{h:'The broken exhibit',c:'A dinosaur skeleton is missing its head. Make a comment about it. Not a request: no want, need or more.',hint:'Describing words are blue, on the home page and in the Describe folder. Try something like THAT + FUNNY or BIG + DIFFERENT.'},es:{h:'La exhibición rota',c:'A un esqueleto de dinosaurio le falta la cabeza. Hagan un comentario. No un pedido: nada de quiero, necesito o más.',hint:'Las palabras para describir son azules, en la página principal y en la carpeta Describir. Prueben algo como ESO + CHISTOSO o GRANDE + DIFERENTE.'},
+  ok:m=>!m.some(x=>ASKING.includes(baseOf(x)))&&m.some(isDesc),why:m=>m.some(x=>ASKING.includes(baseOf(x)))?{en:'That sounds like a request. Comment on what you see instead.',es:'Eso suena a un pedido. Mejor comenten lo que ven.'}:null},
+ {ic:'question',en:{h:'The curator’s riddle',c:'The curator will only give you the next clue if you ask a real question. Start with a question word and use at least two words.',hint:'Question words are purple. WHAT and WHERE are on the home page, and the Questions folder has more.'},es:{h:'La adivinanza del curador',c:'El curador solo les da la siguiente pista si hacen una pregunta de verdad. Empiecen con una palabra de pregunta y usen al menos dos palabras.',hint:'Las palabras de pregunta son moradas. QUÉ y DÓNDE están en la página principal, y la carpeta Preguntas tiene más.'},
+  ok:m=>m.length>=2&&isQ(m[0]),why:m=>m.length>=2&&m.some(isQ)?{en:'Put the question word first.',es:'Pongan la palabra de pregunta primero.'}:null},
+ {ic:'globe',en:{h:'The plaque',c:'A plaque reads: “Last night, ___ ___ to the museum.” Fill it in: SHE plus the past tense of GO.',hint:'SHE is yellow. Press and hold GO (or right-click it) to find its past form.'},es:{h:'La placa',c:'Una placa dice: “Anoche, ___ ___ al museo.” Complétenla: ELLA más el pasado de IR.',hint:'ELLA es amarilla. Mantengan presionado IR (o hagan clic derecho) para encontrar su forma en pasado.'},
+  ok:m=>{const i=m.indexOf('she');return i>-1&&(L==='es'?['x:go:fue']:['x:go:went','f:actions:went']).some(g=>m.indexOf(g)>i)},why:m=>has(m,'she')&&has(m,'go')?{en:'Right words. Now hold GO to change it to the past.',es:'Palabras correctas. Ahora mantengan IR para cambiarlo al pasado.'}:L==='es'&&has(m,'she')&&has(m,'f:actions:went')?{en:'',es:'Casi. Con ELLA se dice FUE, no FUI. Mantengan presionado IR para encontrarlo.'}:null},
+ {ic:'search',en:{h:'The missing label',c:'The new exhibit is a T. rex, a kind of dinosaur. That word isn’t on the device. Spell it.',hint:'Tap ABC. D-I-N-O-S-A-U-R. Then tap Add.'},es:{h:'La etiqueta perdida',c:'La nueva exhibición es un T. rex, un tipo de dinosaurio. Esa palabra no está en el dispositivo. Deletréenla.',hint:'Toquen ABC. D-I-N-O-S-A-U-R-I-O. Luego toquen Agregar.'},
+  ok:m=>m.includes('t:dinosaur')||m.includes('t:dinosaurio')},
+ {ic:'key',en:{h:'The final lock',c:'Use the letters you earned. Spell the code word.',hint:'Tap ABC, spell the word, then tap Add.'},es:{h:'El último candado',c:'Usen las letras que ganaron. Deletreen la palabra del código.',hint:'Toquen ABC, deletreen la palabra y toquen Agregar.'},ok:m=>m.includes('t:'+R.code[L].toLowerCase())}]}];
+
 const t=k=>T[L][k];
+const r=k=>R[L][k];
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]!=null?o[k]:'');
 const lbl=w=>w[L]||w.en;
 const chip=id=>{const w=byId[id];return `<span class="chip ${w.c}">${w.img?`<img src="${w.img}" alt="">`:''}${esc(lbl(w))}</span>`};
 const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const dots=n=>`<span class="dots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 let dev=null;
-function locks(){const code=CODE[L];return `<div class="locks">${K.map((k,n)=>`<div class="lk ${n<lock?'open':n===lock?'cur':''}" id="lk${n}"><img src="${sym(n<lock?'unlock':'lock')}" alt="${t('lock').replace('{n}',n+1)}"><span class="let">${n<5&&n<lock?code[n]:n===5?(lock>5?'✓':'?'):'_'}</span></div>`).join('')}</div>`}
+function locks(){const K=R.K,code=R.code&&R.code[L],last=K.length-1;
+ return `<div class="locks" style="--n:${K.length}">${K.map((k,n)=>{let let_;
+  if(code)let_=n<last?(n<lock?code[n]:'_'):(lock>last?'✓':'?');else let_=n<lock?'✓':'_';
+  return `<div class="lk ${n<lock?'open':n===lock?'cur':''}" id="lk${n}"><img src="${sym(n<lock?'unlock':'lock')}" alt="${fill(t('lock'),{n:n+1})}"><span class="let">${let_}</span></div>`}).join('')}</div>`}
+function rules(){const a=[...t('rulesAll')];if(R.code)a.push(t('codeRule'));a.push(fill(t('hintRule'),{s:R.hintCost}),fill(t('goalRule'),{m:R.goal}));return a}
 function show(){
- if(stage==='setup'){$('room').innerHTML=`<div class="setup"><img src="${sym('oldkey')}" alt=""><h2>${t('seth')}</h2><div class="rules">${t('rules').map(r=>`<p>${esc(r)}</p>`).join('')}</div><input class="in" id="team" placeholder="${t('teamph')}" value="${esc(team)}" maxlength="40"><button class="btn gold" data-a="start">${t('start')}</button></div>`;return}
- if(stage==='out'){$('room').innerHTML=`<div class="out">${locks()}<p class="big">${t('outh')}</p><p class="t">${esc(t('outt').replace('{team}',team||'Team').replace('{time}',mmss(elapsed)))}</p><p class="muted">${t('goal')}</p>
-  <div class="cert"><img src="${sym('trophy')}" alt="" width="70"><b>${esc(team||'Team')}</b><p>${esc(t('cert').replace('{time}',mmss(elapsed)))}</p><p class="muted">${t('plays')}</p></div>
-  <div class="row noprint" style="justify-content:center"><button class="btn gold" data-a="print">${t('print')}</button><button class="btn ghost" data-a="again" style="color:#fff">${t('again')}</button></div></div>`;return}
- const k=K[lock],d=k[L];
- $('room').innerHTML=`<div class="hud"><span class="team">${esc(team)}</span><span class="clock" id="clock">${mmss(elapsed)}</span></div>${locks()}
- <div class="clue"><div class="ic"><img src="${sym(k.ic)}" alt=""></div><div><p class="n">${t('lock').replace('{n}',lock+1)}</p><h2>${esc(d.h)}</h2><p>${esc(d.c)}</p>
- ${k.code?`<div class="code">${k.code.map(id=>AAC.keyHtml(byId[id],L,'tabindex="-1" aria-hidden="true"')).join('')}</div>`:''}${lock===5?`<p class="muted" style="margin-top:6px">${t('final')}</p>`:''}</div></div>
-<div class="row noprint" style="justify-content:space-between;margin:-2px 0 10px"><p class="fb ${fbm?fbm[0]:''}" id="fb" aria-live="polite" style="margin:0">${fbm?esc(fbm[1]):''}</p><button class="btn hintb" data-a="hint">${t('hint')}</button></div>${hint?`<p class="hinttxt" style="margin:0 0 10px">${esc(d.hint)}</p>`:''}
+ const box=$('room');
+ if(stage==='pick'){box.innerHTML=`<div class="pick"><h2>${t('pickh')}</h2><p class="muted">${t('pickp')}</p><div class="rooms">${ROOMS.map(x=>`<button class="room" data-a="room" data-r="${x.id}">
+  <div class="top"><div class="ic"><img src="${sym(x.ic)}" alt=""></div><div><span class="lv">${t('level')} ${x.lv} · ${esc(x[L].lvl)}</span>${dots(x.lv)}<b>${esc(x[L].name)}</b></div></div>
+  <p>${esc(x[L].blurb)}</p><div class="meta"><span>${fill(t('locksN'),{n:x.K.length})}</span><span>${fill(t('goalN'),{m:x.goal})}</span><span>${esc(x[L].skills)}</span></div></button>`).join('')}</div></div>`;return}
+ if(stage==='setup'){box.innerHTML=`<div class="setup"><img class="big-ic" src="${sym(R.ic)}" alt=""><p class="lvl">${t('level')} ${R.lv} · ${esc(r('lvl'))}</p><h2>${esc(r('name'))}</h2><div class="rules">${rules().map(x=>`<p>${esc(x)}</p>`).join('')}</div><input class="in" id="team" placeholder="${t('teamph')}" value="${esc(team)}" maxlength="40"><button class="btn gold" data-a="start">${t('start')}</button><br><button class="linkb" data-a="rooms">${t('other')}</button></div>`;return}
+ if(stage==='out'){const nx=ROOMS[ROOMS.indexOf(R)+1];
+  box.innerHTML=`<div class="out">${locks()}<p class="big">${t('outh')}</p><p class="t">${esc(fill(t('outt'),{team:team||'Team',time:mmss(elapsed)}))}</p><p class="muted">${fill(t('goal'),{m:R.goal})}</p>
+  <div class="cert"><img src="${sym('trophy')}" alt="" width="70"><b>${esc(team||'Team')}</b><p>${esc(fill(t('cert'),{room:r('name'),time:mmss(elapsed)}))}</p><p class="muted">${esc(r('plays'))}</p></div>
+  <div class="row noprint" style="justify-content:center;flex-wrap:wrap">${nx?`<button class="btn gold" data-a="room" data-r="${nx.id}">${esc(fill(t('next'),{room:nx[L].name}))}</button>`:''}<button class="btn ${nx?'ghost':'gold'}" data-a="print" ${nx?'style="color:#fff"':''}>${t('print')}</button><button class="btn ghost" data-a="again" style="color:#fff">${t('again')}</button><button class="btn ghost" data-a="rooms" style="color:#fff">${t('rooms')}</button></div></div>`;return}
+ const k=R.K[lock],d=k[L],last=lock===R.K.length-1;
+ box.innerHTML=`<div class="hud"><span class="team">${esc(team)}<small>${esc(r('name'))}</small></span><span class="clock" id="clock">${mmss(elapsed)}</span></div>${locks()}
+ <div class="clue"><div class="ic"><img src="${sym(k.ic)}" alt=""></div><div><p class="n">${fill(t('lock'),{n:lock+1})}</p><h2>${esc(d.h)}</h2><p>${esc(d.c)}</p>
+ ${k.code?`<div class="code">${k.code.map(id=>AAC.keyHtml(byId[id],L,'tabindex="-1" aria-hidden="true"')).join('')}</div>`:''}${R.code&&last?`<p class="muted" style="margin-top:6px">${t('final')}</p>`:''}</div></div>
+<div class="row noprint" style="justify-content:space-between;margin:-2px 0 10px"><p class="fb ${fbm?fbm[0]:''}" id="fb" aria-live="polite" style="margin:0">${fbm?esc(fbm[1]):''}</p><button class="btn hintb" data-a="hint">${fill(t('hint'),{s:R.hintCost})}</button></div>${hint?`<p class="hinttxt" style="margin:0 0 10px">${esc(d.hint)}</p>`:''}
  <div class="device"><div class="msg"><div class="say" id="say"></div><button class="ctl" data-a="del" aria-label="Delete last word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button><button class="ctl try" data-a="try">${t('try')}</button></div><div class="gw"><div id="dv"></div></div><p class="swipe">${t('swipe')}</p></div>`;
  dev=AAC.Device($('dv'),{lang:()=>L,onPick:w=>{msg.push(w.id);say();speak(lbl(w),L)}});say();
 }
 function say(){const s=$('say');if(s)s.innerHTML=msg.length?msg.map(chip).join(''):`<span class="ph">${t('ph')}</span>`}
 function clock(){elapsed=(performance.now()-t0)/1000+pen;const c=$('clock');if(c)c.textContent=mmss(elapsed)}
-function tryIt(){if(!msg.length)return;speak(msg.map(id=>lbl(byId[id])).join(' '),L);
- if(K[lock].ok(msg)){const n=lock;lock++;msg=[];hint=false;fbm=['yes',t('yes').replace('{n}',n+1)];
-  if(lock>=K.length){clock();clearInterval(tick);stage='out';show();confetti($('room'),140);return}
+function tryIt(){if(!msg.length)return;speak(msg.map(id=>lbl(byId[id])).join(' '),L);const k=R.K[lock];
+ if(k.ok(msg)){const n=lock;lock++;msg=[];hint=false;fbm=['yes',fill(t('yes'),{n:n+1})];
+  if(lock>=R.K.length){clock();clearInterval(tick);stage='out';show();confetti($('room'),140);return}
   show();const el=$('lk'+n);if(el){el.classList.add('pop')}confetti(el||$('room'),40)}
- else{const f=$('fb');f.className='fb no';f.textContent=t('no')[Math.floor(Math.random()*3)];fbm=null}}
+ else{const f=$('fb'),w=k.why&&k.why(msg);f.className='fb no';f.textContent=w?w[L]:t('no')[Math.floor(Math.random()*3)];fbm=null}}
+function pickRoom(id){R=ROOMS.find(x=>x.id===id)||null;stage=R?'setup':'pick';lock=0;msg=[];clearInterval(tick);
+ try{const u=new URL(location.href);if(R)u.searchParams.set('room',R.id);else u.searchParams.delete('room');history.replaceState(null,'',u)}catch(e){}
+ show();window.scrollTo({top:$('room').offsetTop-20,behavior:'smooth'})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
- if(k==='start'){team=($('team').value||'').trim();stage='play';lock=0;msg=[];pen=0;hint=false;fbm=null;t0=performance.now();clearInterval(tick);tick=setInterval(clock,250);show()}
+ if(k==='room')pickRoom(a.dataset.r);
+ if(k==='rooms')pickRoom(null);
+ if(k==='start'){team=($('team').value||'').trim();stage='play';lock=0;msg=[];pen=0;hint=false;fbm=null;elapsed=0;t0=performance.now();clearInterval(tick);tick=setInterval(clock,250);show()}
  if(k==='try')tryIt();
  if(k==='del'){msg.pop();say()}
- if(k==='hint'&&!hint){hint=true;pen+=30;clock();show()}
+ if(k==='hint'&&!hint){hint=true;pen+=R.hintCost;clock();show()}
  if(k==='print')print();
  if(k==='again'){stage='setup';lock=0;show()}});
-function render(){$('h1').textContent=t('h1');$('sub').textContent=t('sub');$('vlab').textContent=t('vlab');$('foot').textContent=t('foot');document.title=t('h1');if(stage==='play'&&lock===5)msg=[];show()}
+function render(){$('h1').textContent=t('h1');$('sub').textContent=t('sub');$('vlab').textContent=t('vlab');$('foot').textContent=t('foot');document.title=t('h1');if(stage==='play'&&R.code&&lock===R.K.length-1)msg=[];show()}
+(function(){const q=new URLSearchParams(location.search).get('room');const x=ROOMS.find(y=>y.id===q);if(x){R=x;stage='setup'}})();
 AAC.deco($('deco'),[['key',8,12,60,-20],['lock',46,58,44,8],['door',80,10,56,0],['oldkey',28,60,46,14]]);
 (function(){const h=document.getElementById('hero');const sync=()=>{if(h)h.alt=h.dataset[document.documentElement.lang==='es'?'es':'en']};new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});sync()})();
 AAC.page(()=>L,l=>L=l,render);
