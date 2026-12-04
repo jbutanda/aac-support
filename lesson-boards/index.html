@@ -45,6 +45,8 @@
 .empty{color:var(--soft);padding:20px 0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .actions a{color:var(--ink)}
+@media(max-width:720px){.sb{grid-template-columns:repeat(4,1fr);gap:8px}.sb .k{aspect-ratio:1/.95}.sb .k img{width:46%}.sb .k .w{font-size:14px;overflow-wrap:anywhere}.sb .k.txt .w{font-size:13.5px;overflow-wrap:normal}.sb .k.meta .w{font-size:12px}.sheet{padding:10px}.sheet h2{font-size:20px}.sheet .prompt{font-size:14px}.results{grid-template-columns:1fr}}
+.sb .k .w{overflow-wrap:anywhere}
 @page{size:landscape;margin:10mm}
 @media print{.filtercard{display:none!important}.sheet{padding:0}.sb{gap:5px}.sb .k{aspect-ratio:auto;height:.9in;break-inside:avoid}.sb .k img{max-width:44px;width:44px}.sb .k .w{font-size:12px}.sb .k.txt .w{font-size:14px}.sb .k.meta .w{font-size:10px}.sb .lbl{margin-top:3px;font-size:9px}.sheet h2{font-size:18px}.sheet .prompt{font-size:12px}.sheet .model{font-size:11px;margin-top:6px}.sheet .cred{font-size:9px}}
 </style>
