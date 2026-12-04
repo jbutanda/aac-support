@@ -96,17 +96,18 @@ const build=()=>{answered=false;$('fb').textContent='';$('fb').className='fb';
   $('panel').innerHTML=`<div class="ask"><span class="q">${esc(cur.q)}</span><button class="hear" id="hearq">Hear it</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
   $('acts').innerHTML=`<button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;$('next').onclick=build;$('hearq').onclick=()=>say('Which one starts with',()=>LIT_PLAY(cur.snd));
   $('how').textContent='Initial phoneme segmentation: hearing the first sound in a word. First tap on a picture says its word; second tap on the same picture answers.';say('Which one starts with',()=>LIT_PLAY(cur.snd));return}
- if(mode==='blend'){const t=pick(LIT_WORDS);cur={t,ch:shuffle([t,...foils(t)])};
+ if(mode==='blend'){const t=pick(LIT_WORDS);cur={t,ch:shuffle([t,...foils(t)]),auto:!!window.__tap};
   $('panel').innerHTML=`<div class="ask"><span class="q">Listen. Which word is this?</span><button class="hear" id="hearq">Say the sounds</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
   $('acts').innerHTML=`<button class="btn" id="slow">Say it slower</button><button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;
   $('hearq').onclick=()=>playBlend(cur.t);$('slow').onclick=()=>{let n=0;const step=()=>{if(n>=cur.t.s.length)return;LIT_PLAY(cur.t.s[n],()=>{n++;setTimeout(step,900)})};step()};$('next').onclick=build;
-  $('how').textContent='Sound blending: the adult says the sounds with a pause between them, the student picks the word. The three wrong pictures share a sound with the right one on purpose, so a wrong answer tells you which sound to teach next. First tap says the word; second tap answers.';setTimeout(()=>playBlend(cur.t),400);return}
+  $('how').textContent='Sound blending: the adult says the sounds with a pause between them, the student picks the word. The three wrong pictures share a sound with the right one on purpose, so a wrong answer tells you which sound to teach next. First tap says the word; second tap answers.';if(cur.auto)setTimeout(()=>playBlend(cur.t),300);return}
  if(mode==='decode'){const t=pick(LIT_WORDS);cur={t,ch:shuffle([t,...foils(t)])};
   $('panel').innerHTML=`<div class="ask"><span class="q">Read the word. Which picture matches?</span><div class="word" id="word">${letterSpans(t)}</div><button class="hear" id="help">Sound it out for me</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
-  $('acts').innerHTML=`<button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;$('next').onclick=build;
+  $('acts').innerHTML=`<button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;$('next').onclick=()=>{build()};
   $('help').onclick=()=>playT2L(cur.t);
   $('how').textContent='Decoding: the word is shown, the student reads it silently and picks the picture. “Sound it out for me” lights each letter with its sound, then says the word, the way the Transition to Literacy feature does. Try without help first; use help after a miss.';return}};
 
+document.addEventListener('pointerdown',()=>{window.__tap=true},{capture:true});
 document.addEventListener('click',e=>{
  const lt=e.target.closest('.lt');if(lt){const l=lt.dataset.l;
   if(e.detail===2){if(known.has(l))known.delete(l);else known.add(l);AAC.store.set('sio-known',[...known]);lt.classList.toggle('known');return}
