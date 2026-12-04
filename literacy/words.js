@@ -40,7 +40,8 @@ const unlock=()=>{const c=getCtx();if(!c)return;if(c.state==='suspended')c.resum
 const load=l=>{if(bufs[l])return Promise.resolve(bufs[l]);if(loading[l])return loading[l];const c=getCtx();if(!c)return Promise.reject();
   loading[l]=fetch('sounds/'+l+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>c.decodeAudioData(ab,res,rej))).then(b=>{bufs[l]=b;return b}).catch(e=>{delete loading[l];throw e});return loading[l]};
 window.LIT_PLAY=(l,cb)=>{const f=(l||'').toLowerCase();let done=false;const end=()=>{if(done)return;done=true;if(cb)cb()};
-  const fallback=()=>{if(done)return;AAC.speak(LIT_SOUNDS[f]||f,'en',end)};
+  /* no speech-engine fallback: it reads 'mmm' as letter names. Flash the letter on screen and move on. */
+  const fallback=()=>{if(done)return;if(!window.__litWarned){window.__litWarned=1;console.warn('letter sound clip did not play; check literacy/sounds/')}document.dispatchEvent(new CustomEvent('litsoundfail',{detail:f}));setTimeout(end,350)};
   const c=getCtx();if(!c){fallback();return}
   if(c.state==='suspended')c.resume();
   load(f).then(b=>{if(done)return;try{const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.onended=end;src.start(0);setTimeout(end,Math.ceil(b.duration*1000)+200)}catch(e){fallback()}}).catch(fallback)};
