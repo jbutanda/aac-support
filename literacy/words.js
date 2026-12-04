@@ -26,3 +26,8 @@ window.LIT_SOUNDS={a:'a',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',
 window.LIT_KEYWORDS={a:'apple',b:'ball',c:'cake',d:'dog',e:'egg',f:'fire',g:'go',h:'hand',i:'in',j:'juice',k:'key',l:'leg',m:'map',n:'nap',o:'on',p:'pizza',q:'quiet',r:'run',s:'sun',t:'tree',u:'up',v:'van',w:'water',x:'box',y:'yes',z:'zip'};
 /* The usual teaching order for letter sounds (Light & McNaughton start with high-utility, visually distinct letters) */
 window.LIT_ORDER=['m','a','s','t','p','i','n','d','o','g','b','e','r','u','l','h','f','k','c','w','j','v','y','z','x','q'];
+
+/* Play a letter sound from the recorded clips (literacy/sounds/<letter>.mp3, espeak-ng phonemes, not letter names).
+   Falls back to the speech engine with the LIT_SOUNDS string if the clip cannot play. cb runs when done. */
+window.LIT_PLAY=(l,cb)=>{const f=(l||'').toLowerCase();const a=new Audio('sounds/'+f+'.mp3');let done=false;const end=()=>{if(done)return;done=true;if(cb)cb()};a.onended=end;a.onerror=()=>{if(done)return;done=true;AAC.speak(LIT_SOUNDS[f]||f,'en',cb)};a.play().catch(()=>a.onerror());setTimeout(end,2500)};
+window.LIT_SHOW=l=>'/'+l+'/';
