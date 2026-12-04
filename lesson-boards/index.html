@@ -16,7 +16,7 @@
    LAYOUT filters card, results, then the sheet; print shows only the sheet in landscape */
 :root{--band:#1c4e89;--maxw:1100px;--task:#dce6fb;--taskink:#0d2a5c;--meta:#eef1f8;--metaink:#2a3350}
 .filters{display:grid;gap:14px}
-.filters label{font-weight:700;font-size:15px;display:grid;gap:6px}
+.filters label,.filters .fl{font-weight:700;font-size:15px;display:grid;gap:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg .pill{min-height:40px;padding:6px 14px}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
@@ -58,8 +58,8 @@
 <main class="wrap">
   <section class="card filtercard noprint">
     <div class="filters">
-      <label>Grade<div class="seg" id="grades"></div></label>
-      <label>Subject<div class="seg" id="subjects"></div></label>
+      <div class="fl"><span class="ft" id="grades-t">Grade</span><div class="seg" id="grades" role="group" aria-labelledby="grades-t"></div></div>
+      <div class="fl"><span class="ft" id="subjects-t">Subject</span><div class="seg" id="subjects" role="group" aria-labelledby="subjects-t"></div></div>
       <label for="q">Search<input class="in" id="q" type="search" placeholder="fractions, Gold Rush, Charlotte, weather…" autocomplete="off"></label>
     </div>
     <div class="results" id="results"></div>
