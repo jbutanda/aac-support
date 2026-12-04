@@ -28,6 +28,21 @@ window.LIT_KEYWORDS={a:'apple',b:'ball',c:'cake',d:'dog',e:'egg',f:'fire',g:'go'
 window.LIT_ORDER=['m','a','s','t','p','i','n','d','o','g','b','e','r','u','l','h','f','k','c','w','j','v','y','z','x','q'];
 
 /* Play a letter sound from the recorded clips (literacy/sounds/<letter>.mp3, espeak-ng phonemes, not letter names).
-   Falls back to the speech engine with the LIT_SOUNDS string if the clip cannot play. cb runs when done. */
-window.LIT_PLAY=(l,cb)=>{const f=(l||'').toLowerCase();const a=new Audio('sounds/'+f+'.mp3');let done=false;const end=()=>{if(done)return;done=true;if(cb)cb()};a.onended=end;a.onerror=()=>{if(done)return;done=true;AAC.speak(LIT_SOUNDS[f]||f,'en',cb)};a.play().catch(()=>a.onerror());setTimeout(end,2500)};
+   Uses one AudioContext, unlocked on the first tap, so chained sounds (blending, letter-by-letter help, after speech)
+   keep playing on phones where a plain Audio element is blocked outside a tap. Falls back to the speech engine. */
+(()=>{
+let ctx=null,unlocked=false;const bufs={},loading={};
+const AC=window.AudioContext||window.webkitAudioContext;
+const getCtx=()=>{if(!ctx&&AC)ctx=new AC();return ctx};
+const unlock=()=>{const c=getCtx();if(!c)return;if(c.state==='suspended')c.resume();if(!unlocked){try{const b=c.createBuffer(1,1,22050);const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(e){}unlocked=true;
+  /* warm the cache */Object.keys(LIT_SOUNDS).forEach(l=>load(l))}};
+['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+const load=l=>{if(bufs[l])return Promise.resolve(bufs[l]);if(loading[l])return loading[l];const c=getCtx();if(!c)return Promise.reject();
+  loading[l]=fetch('sounds/'+l+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>c.decodeAudioData(ab,res,rej))).then(b=>{bufs[l]=b;return b}).catch(e=>{delete loading[l];throw e});return loading[l]};
+window.LIT_PLAY=(l,cb)=>{const f=(l||'').toLowerCase();let done=false;const end=()=>{if(done)return;done=true;if(cb)cb()};
+  const fallback=()=>{if(done)return;AAC.speak(LIT_SOUNDS[f]||f,'en',end)};
+  const c=getCtx();if(!c){fallback();return}
+  if(c.state==='suspended')c.resume();
+  load(f).then(b=>{if(done)return;try{const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.onended=end;src.start(0);setTimeout(end,Math.ceil(b.duration*1000)+200)}catch(e){fallback()}}).catch(fallback)};
+})();
 window.LIT_SHOW=l=>'/'+l+'/';
