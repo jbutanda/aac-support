@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared Reading Prompts</title>
+<meta name="description" content="Type a book title and get open questions turned into core words, with a mini board to model on while you read.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#b23a48;--maxw:1100px}
+.form{display:grid;gap:12px;grid-template-columns:1fr auto;align-items:end}
+.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.sheet{background:#fff;color:#16181d;border-radius:16px;padding:18px}
+.sheet h2{margin:0;font-size:24px}
+.sheet .sub2{margin:4px 0 14px;color:#3b4252}
+.prompts{display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;border:1.5px solid #e2e6ee;border-radius:12px;padding:10px 12px}
+.pr .kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--band);padding-top:4px}
+.pr .ask{font-size:17px;font-weight:700}
+.pr .model{font-size:14px;color:#3b4252;margin-top:3px}
+.pr .model b{color:#16181d}
+.pr .say{font:inherit;font-size:13px;border:1.5px solid #ccd;border-radius:999px;background:#fff;padding:3px 10px;cursor:pointer;margin-top:4px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:16px}
+.board .k{aspect-ratio:1/.9;border-radius:10px}
+.board .k img{width:50%}
+.board .k .w{font-size:clamp(10px,1.3vw,15px);white-space:normal;line-height:1.05}
+.lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5f666e;font-weight:700;margin:16px 0 6px}
+.tip{margin-top:12px;font-size:13px;color:#5f666e;border-left:4px solid #d4a53a;padding-left:10px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@page{margin:10mm}
+@media print{.noprint{display:none!important}.sheet{padding:0}.board .k{aspect-ratio:auto;height:.7in}.pr{break-inside:avoid}}
+@media(max-width:720px){.form{grid-template-columns:1fr}.board{grid-template-columns:repeat(4,1fr)}.pr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Shared Reading Prompts</h1><p class="sub">Read with the student, not to them. Type the book, pick a level, and get the questions already said in core words, with a board to touch while you ask.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card noprint">
+    <div class="form">
+      <label>Book title<input class="in" id="title" placeholder="Charlotte’s Web, The Snowy Day, today’s read-aloud…" autocomplete="off"></label>
+      <label>Student level<div class="seg" id="lvl"><button class="pill" data-l="e" aria-pressed="true">Emergent</button><button class="pill" data-l="t" aria-pressed="false">Transitional</button><button class="pill" data-l="c" aria-pressed="false">Conventional</button></div></label>
+    </div>
+    <div class="acts"><button class="btn go" id="make">Make the prompts</button><button class="btn" id="print">Print</button></div>
+  </section>
+  <section class="card"><div class="sheet" id="sheet"></div></section>
+  <p class="foot">Prompt types follow dialogic reading (completion, recall, open-ended, wh, distancing) with the answer mode changed for AAC. Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;
+let lvl='e';
+const BOARD=['i','you','it','this','that','like','not','want','see','look','feel','think','go','stop','more','help','same','different','good','bad','big','little','what','where','who','happy','sad','again','here','done','no','yes'];
+const LOCAL={think:{id:'think',en:'think',c:'verb',img:'../lesson-boards/symbols/think.svg'},done:{id:'done',en:'done',c:'soc',img:'../talker/symbols/alldone.svg'}};
+const P={
+ e:[['Open','What do you see?','<b>I see</b> … (touch “see”, then point in the book)'],
+    ['Completion','The ___ is ___.','Pause and wait. Then model: <b>It is big.</b>'],
+    ['Wh','Who is this?','<b>Who?</b> … <b>That</b> (point)'],
+    ['Open','How does she feel?','<b>Feel sad.</b> <b>Feel happy.</b> Wait, then ask again.'],
+    ['Comment','I like this part.','<b>I like it.</b> Model, then: <b>You like it?</b>'],
+    ['Recall','What happened?','<b>Go.</b> <b>Stop.</b> <b>More.</b> Accept one word.'],
+    ['Distancing','Do you feel like that?','<b>You feel same? Different?</b>'],
+    ['Choice','More, or stop?','<b>More</b> or <b>stop</b>. Honor the answer.']],
+ t:[['Recall','What happened first?','<b>First … go … then …</b>'],
+    ['Wh','Where are they going?','<b>Where? Go here. Go there.</b>'],
+    ['Open','What do you think will happen?','<b>I think …</b> then wait ten seconds'],
+    ['Compare','Are these two the same or different?','<b>Same. Different.</b> Then: <b>Why?</b>'],
+    ['Open','Why did she do that?','<b>Because … want … not like</b>'],
+    ['Comment','What do you think about this part?','<b>I think good. I think bad. I like it. I not like it.</b>'],
+    ['Distancing','Did that ever happen to you?','<b>Me too. Not me.</b>'],
+    ['Evaluate','Was that a good idea?','<b>Good idea. Bad idea. Because …</b>']],
+ c:[['Predict','What will happen next, and why?','<b>I think … because …</b>'],
+    ['Compare','Which character changed the most?','<b>Different now because …</b>'],
+    ['Justify','How do you know?','<b>Look here. It says … (point to the text)</b>'],
+    ['Infer','Why do you think the author wrote it this way?','<b>Author want … Author think …</b>'],
+    ['Evaluate','Was the choice fair?','<b>Fair. Not fair. Because …</b>'],
+    ['Question','What do you still wonder?','<b>I wonder what … I wonder why …</b>'],
+    ['Connect','What does this remind you of?','<b>Same as … Like when …</b>'],
+    ['Summarize','Tell me the big idea in three words.','Three taps. Accept them.']]};
+const make=()=>{const t=$('title').value.trim()||'our book';const rows=P[lvl];
+  const keys=BOARD.map(id=>{const w=AAC.byId[id]||LOCAL[id];return AAC.keyHtml(w,'en')}).join('');
+  $('sheet').innerHTML=`<h2>Shared reading: ${esc(t)}</h2><p class="sub2">${lvl==='e'?'Emergent':lvl==='t'?'Transitional':'Conventional'} prompts. Ask, touch the words on the board as you ask, then wait ten seconds. Whatever the student answers, respond to it.</p>
+  <div class="prompts">${rows.map(([k,a,m])=>`<div class="pr"><div class="kind">${k}</div><div><div class="ask">${esc(a)}</div><div class="model">Model: ${m}</div><button class="say noprint" data-say="${esc(a)}">Hear it</button></div></div>`).join('')}</div>
+  <div class="lbl">Board for this book (tap to hear)</div><div class="board">${keys}</div>
+  <div class="tip">Before reading: model two comments on the board. During: ask one prompt per two pages, no more. After: one distancing question. Write the student’s answers down; they are data.</div>`};
+$('make').addEventListener('click',make);$('print').addEventListener('click',()=>print());
+$('title').addEventListener('keydown',e=>{if(e.key==='Enter')make()});
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lvl=b.dataset.l;[...$('lvl').children].forEach(p=>p.setAttribute('aria-pressed',p===b));make()});
+$('sheet').addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){AAC.speak(s.dataset.say,'en');return}const k=e.target.closest('.k');if(k){AAC.speak(k.getAttribute('aria-label'),'en')}});
+AAC.deco($('deco'),[['book',8,18,70,-8],['../talker/symbols/read.svg',86,24,60,10],['heart',78,72,52,-10]]);
+make();
+}
+</script>
+</body>
+</html>

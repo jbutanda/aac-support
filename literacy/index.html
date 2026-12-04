@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literacy with AAC</title>
+<meta name="description" content="Find out where a student is in reading and writing, get the daily routine, and open the tools for each part of it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* VOICE a reading coach who has seen it work: no waiting, every day, every student writes
+   IDEA the student does not have to talk to learn to read; change how they answer, not what they learn
+   PICTURE the daily routine as a row of five blocks, each one a door to a tool
+   COLOUR warm plum band; tool cards carry their own tool colours
+   LAYOUT 1 where is the student (check) 2 the routine for that stage 3 the tools */
+:root{--band:#7b2d8e;--maxw:1100px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.panel{display:none}.panel.on{display:block}
+.q{display:grid;gap:14px}
+.q .item{display:grid;gap:8px;padding:14px;border:1.5px solid var(--line);border-radius:14px}
+.q .item b{font-size:17px}
+.q .opts{display:flex;gap:6px;flex-wrap:wrap}
+.q .opts .pill{min-height:40px}
+.q .opts .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.result{margin-top:18px;padding:18px;border-radius:16px;background:#f6edf8;border:2px solid #d9b8e0}
+.result h2{margin:0 0 6px;font-size:24px}
+.stage{display:inline-block;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:#fff;background:var(--band);padding:4px 10px;border-radius:999px}
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.block{border-radius:14px;padding:12px;color:#fff;display:grid;gap:4px;text-decoration:none}
+.block b{font-size:16px}.block span{font-size:13px;opacity:.95}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.tool{border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px;border-top:8px solid var(--c)}
+.tool h3{margin:0;font-size:19px}.tool p{margin:0;font-size:15px}
+.tool .when{font-size:13px;color:var(--soft)}
+.tool .btn{justify-self:start}
+.rules{display:grid;gap:8px;font-size:16px}
+.rules div{padding:10px 14px;border-left:4px solid var(--band);background:#faf5fb;border-radius:0 10px 10px 0}
+.rules .lite{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Literacy with AAC</h1><p class="sub">A student does not have to talk to learn to read and write. Find out where they are, run the daily routine, and open the tool for each part of it.</p></div></div>
+</div></header>
+<main class="wrap">
+  <div class="tabs noprint">
+    <button class="pill" data-tab="check" aria-pressed="true">1. Where is the student?</button>
+    <button class="pill" data-tab="routine" aria-pressed="false">2. The daily routine</button>
+    <button class="pill" data-tab="tools" aria-pressed="false">3. The tools</button>
+    <button class="pill" data-tab="rules" aria-pressed="false">What to believe</button>
+  </div>
+
+  <section class="card panel on" id="p-check">
+    <p class="small" style="margin:0 0 12px">Eight quick questions about what the student does now. Nothing is saved. Answer from what you see, not from what the file says.</p>
+    <div class="q" id="q"></div>
+    <div class="result" id="result" hidden></div>
+  </section>
+
+  <section class="card panel" id="p-routine">
+    <h2 style="margin:0 0 6px">Every day, in every stage</h2>
+    <p class="small" style="margin:0 0 12px">About 30 to 45 minutes across the day, in short blocks. Emergent and conventional readers do the same five kinds of things; what changes is the text and how much the student does alone.</p>
+    <div class="routine" id="routine"></div>
+    <p class="small" style="margin-top:14px">The frame comes from Comprehensive Literacy for All (Erickson and Koppenhaver) and the ALL curriculum (Light and McNaughton). No block is skipped because a student cannot speak; each one has a way to answer by pointing, tapping, scanning or eye gaze.</p>
+  </section>
+
+  <section class="card panel" id="p-tools">
+    <div class="tools" id="tools"></div>
+  </section>
+
+  <section class="card panel" id="p-rules">
+    <div class="rules">
+      <div><b>No readiness test.</b> Students learn to read by reading and writing, not by passing a prerequisite. A student who does not know letter names still gets books and a pencil today.<div class="lite">If you are waiting for speech, eye contact, or sitting still, you are waiting for something that is not required.</div></div>
+      <div><b>Every student writes, every day.</b> Writing means choosing letters, in any way the body allows. Scribbles with letters count. That is how everyone started.</div>
+      <div><b>Change the answer, not the task.</b> Comprehension questions stay open-ended. The student answers by tapping words, pointing to choices, or scanning. Yes/no is the floor, not the ceiling.</div>
+      <div><b>Model on the device during reading.</b> The adult touches core words while reading and talking about the book. The student sees the words used thousands of times before being asked to use them.</div>
+      <div><b>Wait.</b> Ten seconds minimum after a question. Longer for students who scan or use eye gaze. Silence is thinking time, not a signal to rescue.</div>
+      <div><b>Expect more each month.</b> Longer books, more letters, more words, more of the writing done by the student. Keep data on what they chose, not on what you prompted.</div>
+    </div>
+  </section>
+
+  <p class="foot">Core words and colors match the RUSD Try an AAC Device board. Symbols: OpenMoji (openmoji.org), CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const QS=[
+ ['Does the student sit with a book for a few minutes when an adult reads with them?','engage'],
+ ['Does the student show that print carries meaning (points to words, turns pages the right way, picks a book on purpose)?','print'],
+ ['Does the student know most letter names or sounds (shown by pointing, tapping, or eye gaze, not by saying them)?','letters'],
+ ['Does the student write with letters in some way: a keyboard, a letter board, scanning, or an alphabet on the device?','write'],
+ ['Does the student recognize some words by sight, including core words on the device?','words'],
+ ['Can the student read a short simple sentence and show understanding of it?','read'],
+ ['Does the student write a simple sentence on their own (even with spelling errors)?','sentence'],
+ ['Can the student answer open-ended questions about a grade-level text, with supports like a word board or a read-aloud?','comp']
+];
+const VAL={no:0,some:1,yes:2};
+const ans={};
+const ROUTINE={
+ emergent:[
+  ['#b23a48','Shared reading','Read with the student. Model comments on the device. Ask open questions and wait.','shared-reading.html'],
+  ['#1864ab','Alphabet and sounds','Letter of the day, name practice, tap-to-hear sound sorts. Ten minutes.','sounds.html'],
+  ['#2b8a3e','Predictable chart writing','The class writes one frame. Every student fills the blank on their device. The chart becomes a book.','chart-writing.html'],
+  ['#c2255c','Independent writing','Any writing with letters counts. Alphabet on the device, Write With Me, or partner scanning.','../write-with-me/'],
+  ['#e8590c','Self-directed reading','The student picks a book and spends time with it. Core word readers, Tar Heel Reader, class-made books.','readers.html']
+ ],
+ transitional:[
+  ['#b23a48','Shared and guided reading','Read together; ask before, during and after questions. The student answers on the device.','shared-reading.html'],
+  ['#1864ab','Word study','Core sight words that talk, first sounds and rhymes, word families.','sight-words.html'],
+  ['#2b8a3e','Writing with a frame','Predictable charts, then the student’s own sentence from the frame.','chart-writing.html'],
+  ['#c2255c','Independent writing','Daily writing with a keyboard or letter board. Keep the writing, date it.','../write-with-me/'],
+  ['#e8590c','Self-selected reading','Core word readers and short books the student chooses. Fifteen minutes.','readers.html']
+ ],
+ conventional:[
+  ['#b23a48','Guided reading','Grade-level text with the lesson board for that unit. Explain, compare, justify on the device.','../lesson-boards/'],
+  ['#1864ab','Word study','Spelling patterns, prefixes and suffixes, academic vocabulary, typed or scanned.','sight-words.html'],
+  ['#2b8a3e','Writing','Real writing tasks: a response, a summary, a message. Edit with the student, not for them.','chart-writing.html'],
+  ['#c2255c','Independent writing','Keyboard with word prediction. Longer every month.','../write-with-me/'],
+  ['#e8590c','Self-selected reading','Books at the student’s interest level, read-aloud supports allowed.','readers.html']
+ ]};
+const TOOLS=[
+ ['#b23a48','Shared Reading Prompts','Type a book title, get a page of open questions already turned into core words, with a mini board to model on.','Every day, in every stage. Start here if nothing else is in place.','shared-reading.html'],
+ ['#2b8a3e','Predictable Chart Writing','One sentence frame. Each student fills the blank on a board. Print the chart and a class book.','Emergent and transitional writers. Four days a week.','chart-writing.html'],
+ ['#1864ab','Sound Sorts','Tap-to-hear phonological awareness: first sound, rhyme, syllables. Every answer is a selection.','Emergent readers, ten minutes a day. Nobody has to say a sound to show they hear it.','sounds.html'],
+ ['#e8590c','Core Word Readers','Pick five core words and a theme. Get an eight-page book with the student’s symbols, on screen and to print.','Self-directed reading. Also modeling practice for the adult.','readers.html'],
+ ['#5f3dc4','Sight Words That Talk','Core words as flashcards that speak when tapped, plus a printable set that matches the device.','Transitional readers. Also for the para who asks what to practice.','sight-words.html'],
+ ['#c2255c','The Alternative Pencil','Writing without a pencil: Write With Me is a talking alphabet; Partner-Assisted Scanning reaches students who cannot point yet.','Every stage, every day. Scribbles count.','../write-with-me/']
+];
+const drawQ=()=>{$('q').innerHTML=QS.map(([t,k],i)=>`<div class="item"><b>${i+1}. ${AAC.esc(t)}</b><div class="opts" data-k="${k}">${['no','some','yes'].map(v=>`<button class="pill" data-v="${v}" aria-pressed="${ans[k]===v}">${v==='some'?'Sometimes':v==='yes'?'Yes':'Not yet'}</button>`).join('')}</div></div>`).join('')};
+const stage=s=>s<=5?'emergent':s<=11?'transitional':'conventional';
+const TXT={
+ emergent:['Emergent','The student is learning what print is for and how letters work. This is where most AAC users are left for years, and it is not a holding pattern: the five routines below are the instruction. Expect progress in months, not years, once they happen daily.'],
+ transitional:['Transitional','The student knows letters and some words and is starting to put them together. Keep the emergent routines, raise the demand: longer texts, more of the writing done by the student, questions that need more than one word.'],
+ conventional:['Conventional','The student reads and writes to learn. The job now is access: grade-level text, the lesson board for the unit, and tasks that ask them to explain and justify, not recall. Lesson Boards is built for this.']};
+const drawR=(key)=>{$('routine').innerHTML=ROUTINE[key].map(([c,t,d,h])=>`<a class="block" style="background:${c}" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')};
+const showResult=()=>{const keys=Object.keys(ans);if(keys.length<QS.length){$('result').hidden=true;return}
+  const s=keys.reduce((a,k)=>a+VAL[ans[k]],0);const st=stage(s);const [n,d]=TXT[st];
+  $('result').hidden=false;$('result').innerHTML=`<span class="stage">${n} stage</span><h2>${n==='Emergent'?'Start the routine today':n==='Transitional'?'Raise the demand':'Open the door to grade-level text'}</h2><p>${d}</p><div class="routine" id="rr"></div><p class="small" style="margin-top:10px">Score ${s} of 16. A score is a starting point, not a label. Rerun it in eight weeks.</p>`;
+  $('rr').innerHTML=ROUTINE[st].map(([c,t,d,h])=>`<a class="block" style="background:${c}" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('');drawR(st)};
+$('q').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-k]').dataset.k;ans[k]=b.dataset.v;drawQ();showResult()});
+$('tools').innerHTML=TOOLS.map(([c,t,d,w,h])=>`<div class="tool" style="--c:${c}"><h3>${t}</h3><p>${d}</p><p class="when">When: ${w}</p><a class="btn go" href="${h}">Open</a></div>`).join('');
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs .pill').forEach(p=>p.setAttribute('aria-pressed',p===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab))});
+drawQ();drawR('emergent');
+AAC.deco($('deco'),[['book',6,16,72,-8],['crayon',88,20,60,10],['../talker/symbols/read.svg',80,70,60,-12],['star',14,74,52,14]]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictable Chart Writing</title>
+<meta name="description" content="One sentence frame. Every student fills the blank on a board. Print the chart, then print it as a class book.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#2b8a3e;--maxw:1100px}
+.setup{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.setup label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.frames{display:flex;gap:6px;flex-wrap:wrap}
+.turn{margin-top:14px;padding:14px;border:2px solid #b7e2c1;border-radius:16px;background:#f3faf4}
+.turn h2{margin:0 0 6px;font-size:22px}
+.line{font-size:clamp(26px,4vw,40px);font-weight:700;min-height:1.4em;background:#fff;border-radius:14px;padding:8px 16px;margin:8px 0}
+.line .blank{color:var(--band);border-bottom:4px solid var(--band);min-width:3ch;display:inline-block}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.board .k{aspect-ratio:1/.9;border-radius:10px}.board .k img{width:50%}.board .k .w{font-size:clamp(10px,1.3vw,15px);white-space:normal;line-height:1.05}
+.typed{display:flex;gap:8px;margin-top:10px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chart{background:#fff;color:#16181d;border-radius:16px;padding:18px}
+.chart h2{margin:0 0 10px;font-size:26px}
+.row{display:flex;align-items:baseline;gap:14px;font-size:clamp(22px,3vw,32px);border-bottom:2px dashed #e2e6ee;padding:10px 0}
+.row .who{font-weight:700;color:var(--band);min-width:7ch;font-size:.7em}
+.row .txt b{text-decoration:underline;text-decoration-color:var(--band);text-decoration-thickness:3px}
+.row .x{margin-left:auto;font:inherit;font-size:14px;border:1.5px solid #ccd;border-radius:999px;background:#fff;padding:2px 10px;cursor:pointer}
+.bookpage{display:none}
+@page{margin:12mm}
+@media print{.noprint{display:none!important}.chart{padding:0}body.book .chart{display:none}body.book .bookpage{display:flex;flex-direction:column;justify-content:center;align-items:center;height:95vh;page-break-after:always;text-align:center}
+ .bookpage .big{font-size:56px;font-weight:700;max-width:80%}.bookpage .by{margin-top:30px;font-size:24px;color:#2b8a3e}.bookpage img{height:220px;margin-bottom:30px}}
+@media(max-width:720px){.setup{grid-template-columns:1fr}.board{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Predictable Chart Writing</h1><p class="sub">One frame, every voice. Each student fills the blank on the board or by typing. Print the chart for the wall and the same lines as a class book.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card noprint">
+    <div class="setup">
+      <label>Sentence frame (use ___ for the blank)<input class="in" id="frame" value="I like ___." autocomplete="off"></label>
+      <label>Chart title<input class="in" id="ctitle" value="What We Like" autocomplete="off"></label>
+    </div>
+    <div class="frames" style="margin-top:10px"><span class="small" style="align-self:center">Try:</span>
+      <button class="pill" data-f="I like ___.">I like ___</button><button class="pill" data-f="I can ___.">I can ___</button><button class="pill" data-f="I see ___.">I see ___</button><button class="pill" data-f="I want ___.">I want ___</button><button class="pill" data-f="I feel ___.">I feel ___</button><button class="pill" data-f="In the story, ___.">In the story, ___</button>
+    </div>
+    <div class="turn">
+      <h2>Whose turn? <input class="in" id="who" placeholder="Student name" style="width:14rem;display:inline-block;font-size:16px"></h2>
+      <div class="line" id="line"></div>
+      <div class="board" id="board"></div>
+      <div class="typed"><input class="in" id="typed" placeholder="or type a word" autocomplete="off"><button class="btn" id="addtyped">Add</button></div>
+      <div class="acts"><button class="btn" id="clear">Clear</button><button class="btn" id="hear">Hear it</button><button class="btn go" id="save">Add to chart</button></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="chart" id="chart"></div>
+    <div id="book"></div>
+    <div class="acts noprint"><button class="btn go" id="printchart">Print chart</button><button class="btn" id="printbook">Print as a class book</button><button class="btn" id="reset">Start a new chart</button></div>
+  </section>
+  <p class="foot">Predictable chart writing follows Cunningham, Hall and Erickson. Day 1 write the chart, Day 2 reread and read each line, Day 3 cut up sentences and rebuild, Day 4 be the sentence, Day 5 make the book. Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;
+const BOARD=['i','you','it','this','that','like','not','want','see','go','play','eat','drink','read','help','more','good','bad','big','little','happy','sad','hot','cold','here','in','out','up','down','you','we','my'];
+let fill=[];let rows=AAC.store.get('pcw-rows',[]);
+const frame=()=>$('frame').value||'I like ___.';
+const sentence=w=>frame().replace('___',w||'___');
+const drawLine=()=>{const w=fill.join(' ');$('line').innerHTML=sentence(w).replace(w||'___',`<span class="blank">${esc(w)||'&nbsp;&nbsp;&nbsp;'}</span>`)};
+const drawBoard=()=>{$('board').innerHTML=[...new Set(BOARD)].map(id=>AAC.keyHtml(AAC.byId[id],'en')).join('')};
+const drawChart=()=>{$('chart').innerHTML=`<h2>${esc($('ctitle').value||'Our chart')}</h2>`+(rows.length?rows.map((r,i)=>`<div class="row"><span class="who">${esc(r.who)}</span><span class="txt">${esc(sentence(r.w)).replace(esc(r.w),'<b>'+esc(r.w)+'</b>')}</span><button class="x noprint" data-i="${i}">remove</button></div>`).join(''):'<p class="small">No lines yet. Each student adds one.</p>');
+  $('book').innerHTML=`<div class="bookpage"><div class="big">${esc($('ctitle').value||'Our book')}</div><div class="by">by our class</div></div>`+rows.map(r=>`<div class="bookpage"><div class="big">${esc(sentence(r.w))}</div><div class="by">${esc(r.who)}</div></div>`).join('');AAC.store.set('pcw-rows',rows)};
+$('board').addEventListener('click',e=>{const k=e.target.closest('.k');if(!k)return;const w=k.getAttribute('aria-label');fill.push(w);AAC.speak(w,'en');drawLine()});
+$('addtyped').addEventListener('click',()=>{const v=$('typed').value.trim();if(!v)return;fill.push(v);$('typed').value='';AAC.speak(v,'en');drawLine()});
+$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('addtyped').click()});
+$('clear').addEventListener('click',()=>{fill=[];drawLine()});
+$('hear').addEventListener('click',()=>AAC.speak(sentence(fill.join(' ')||'blank'),'en'));
+$('save').addEventListener('click',()=>{if(!fill.length)return;rows.push({who:$('who').value.trim()||'Student '+(rows.length+1),w:fill.join(' ')});fill=[];$('who').value='';drawLine();drawChart();AAC.speak(sentence(rows[rows.length-1].w),'en')});
+$('chart').addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(!x)return;rows.splice(+x.dataset.i,1);drawChart()});
+document.querySelector('.frames').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;$('frame').value=b.dataset.f;drawLine();drawChart()});
+$('frame').addEventListener('input',()=>{drawLine();drawChart()});$('ctitle').addEventListener('input',drawChart);
+$('printchart').addEventListener('click',()=>{document.body.classList.remove('book');print()});
+$('printbook').addEventListener('click',()=>{document.body.classList.add('book');print();setTimeout(()=>document.body.classList.remove('book'),500)});
+$('reset').addEventListener('click',()=>{if(rows.length&&!confirm('Start a new chart? The current lines will be cleared.'))return;rows=[];drawChart()});
+AAC.deco($('deco'),[['crayon',8,18,66,-8],['paper',86,22,60,10],['../talker/symbols/like.svg',80,72,54,-12]]);
+drawBoard();drawLine();drawChart();
+}
+</script>
+</body>
+</html>

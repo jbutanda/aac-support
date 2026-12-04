@@ -99,6 +99,7 @@ These nine load `shared/core.js` and `shared/base.css`, so the board words, voic
 | `calm-boards/` | Students | Tap-to-talk regulation boards for TK-2, 3-5 and 6-12, with Spanish -o/-a endings |
 | `core-board-maker/` | SLPs, teachers | Printable 12/24/36/60-word core boards in English, Spanish or both |
 | `lesson-boards/` | Teachers, SLPs | Searchable library of 257 printable core boards by grade (K-8) and subject, each with eight lesson words and a rigorous task prompt, matched to RUSD adoptions: Benchmark Advance units and Studies Weekly weeks (K-5), Collections, National Geographic history, Inspire Science and Glencoe Math (6-8); K-5 science and math follow NGSS and CA standards until the pacing guides are in hand; English only for now |
+| `literacy/` | Teachers, SLPs, paras | Literacy with AAC: an eight-question stage check (emergent, transitional, conventional) with the daily routine for each, and six tools: Shared Reading Prompts, Predictable Chart Writing, Sound Sorts (tap-to-hear phonological awareness), Core Word Readers, Sight Words That Talk, and links to Write With Me and Partner-Assisted Scanning as the alternative pencil; English only for now |
 | `program-at-a-glance/` | Admin | Program dashboard; shows sample numbers until `SHEET_CSV_URL` points to a published Google Sheet; optional columns aactivate, praactice, teaach, coaach add the AACademy tiles |
 
 ## Second set of tools (November 2026)

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Sorts</title>
+<meta name="description" content="Tap-to-hear phonological awareness: first sounds, rhymes and syllables. Every answer is a selection, so it works without speech.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#1864ab;--maxw:1000px}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.modes .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.ask{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 16px}
+.ask .q{font-size:clamp(22px,3.5vw,32px);font-weight:700}
+.ask .hear{font:inherit;font-size:16px;border:2px solid var(--band);border-radius:999px;background:#fff;color:var(--band);padding:8px 16px;cursor:pointer;font-weight:700}
+.target{display:inline-flex;align-items:center;gap:10px;background:#e7f0fa;border-radius:14px;padding:8px 14px;font-size:24px;font-weight:700}
+.target img{height:54px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ch{font:inherit;border:3px solid #cfd8e6;border-radius:20px;background:#fff;padding:18px 10px;display:grid;justify-items:center;gap:10px;cursor:pointer;font-size:24px;font-weight:700;color:#16181d;min-height:170px}
+.ch img{height:90px}
+.ch:focus-visible{outline:4px solid var(--band)}
+.ch.yes{border-color:#2b8a3e;background:#ebfbee}.ch.no{border-color:#e03131;background:#fff5f5}
+.fb{min-height:36px;font-size:20px;font-weight:700;margin:14px 0;color:#2b8a3e}
+.fb.bad{color:#b23a48}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{margin-left:auto;font-size:15px;color:var(--soft)}
+.how{font-size:14px;color:var(--soft);margin-top:12px}
+@media(max-width:720px){.choices{grid-template-columns:1fr 1fr 1fr;gap:8px}.ch{min-height:130px;font-size:18px;padding:10px 4px}.ch img{height:60px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Sound Sorts</h1><p class="sub">Nobody has to say a sound to show they hear it. Tap the picture that answers the question. Tap any picture to hear its word first.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="modes" id="modes"><button class="pill" data-m="first" aria-pressed="true">First sound</button><button class="pill" data-m="rhyme" aria-pressed="false">Rhyme</button><button class="pill" data-m="syll" aria-pressed="false">Syllables</button></div>
+    <div class="ask" id="ask"></div>
+    <div class="choices" id="choices"></div>
+    <div class="fb" id="fb"></div>
+    <div class="acts"><button class="btn" id="again">Hear the question again</button><button class="btn go" id="next">Next</button><span class="score" id="score"></span></div>
+    <p class="how">For a student who scans: read each choice aloud by tapping it, pause, and wait for the signal. Three choices only, big targets, no time limit. Keep a tally of first-try answers; that is the data.</p>
+  </section>
+  <p class="foot">Phonological awareness is taught here through listening and selecting, which is how it is assessed for students who do not speak (Erickson and Koppenhaver). Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;const S=n=>'../shared/symbols/'+n+'.svg';const T=n=>'../talker/symbols/'+n+'.svg';
+/* word, picture, first sound, syllables, rhyme group */
+const W=[['apple',S('apple'),'a',2],['ball',S('ball'),'b',1,'all'],['balloon',S('balloon'),'b',2],['bed',S('bed'),'b',1,'ed'],['bell',S('bell'),'b',1],['book',S('book'),'b',1,'ook'],['bus',S('bus'),'b',1],['cake',S('cake'),'k',1],['car',S('car'),'k',1,'ar'],['chair',S('chair'),'ch',1],['clock',S('clock'),'k',1],['cookie',S('cookie'),'k',2],['cook',S('cook'),'k',1,'ook'],['dog',S('dog'),'d',1],['door',S('door'),'d',1],['drum',S('drum'),'d',1],['fire',S('fire'),'f',1],['flag',S('flag'),'f',1],['foot',S('foot'),'f',1],['hand',S('hand'),'h',1],['heart',S('heart'),'h',1],['home',S('home'),'h',1],['key',S('key'),'k',1,'ee'],['map',S('map'),'m',1],['milk',S('milk'),'m',1],['monster',S('monster'),'m',2],['phone',S('phone'),'f',1],['pizza',S('pizza'),'p',2],['paper',S('paper'),'p',2],['rocket',S('rocket'),'r',2],['red',S('red'),'r',1,'ed'],['run',S('run'),'r',1,'un'],['sun',S('sun'),'s',1,'un'],['star',S('star'),'s',1,'ar'],['soap',S('soap'),'s',1],['seat',S('seat'),'s',1,'eat'],['tree',S('tree'),'t',1,'ee'],['turtle',S('turtle'),'t',2],['tooth',S('tooth'),'t',1],['tv',S('tv'),'t',2],['water',S('water'),'w',2],['walk',S('walk'),'w',1,'alk'],['talk',S('talk'),'t',1,'alk'],['sad',T('sad'),'s',1,'ad'],['mad',S('mad'),'m',1,'ad'],['eat',T('eat'),'ee',1,'eat'],['go',T('go'),'g',1,'o'],['no',T('no'),'n',1,'o'],['play',T('play'),'p',1],['big',T('big'),'b',1],['computer',S('computer'),'k',3],['calendar',S('calendar'),'k',3]];
+const words=W;
+let mode='first',score=[0,0],cur=null,answered=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const build=()=>{answered=false;$('fb').textContent='';$('fb').className='fb';
+  if(mode==='first'){const t=pick(words);const same=words.filter(w=>w[2]===t[2]&&w[0]!==t[0]);if(!same.length)return build();const ans=pick(same);const dis=shuffle(words.filter(w=>w[2]!==t[2])).slice(0,2);cur={t,ans,ch:shuffle([ans,...dis]),q:`Which one starts like ${t[0]}?`}}
+  else if(mode==='rhyme'){const pool=words.filter(w=>w[4]);const t=pick(pool);const same=pool.filter(w=>w[4]===t[4]&&w[0]!==t[0]);if(!same.length)return build();const ans=pick(same);const dis=shuffle(words.filter(w=>w[4]!==t[4])).slice(0,2);cur={t,ans,ch:shuffle([ans,...dis]),q:`Which one rhymes with ${t[0]}?`}}
+  else{const n=pick([1,2,3]);const same=words.filter(w=>w[3]===n);const ans=pick(same);const dis=shuffle(words.filter(w=>w[3]!==n)).slice(0,2);cur={t:null,ans,ch:shuffle([ans,...dis]),q:`Which one has ${n} ${n===1?'beat':'beats'}? Clap it.`}}
+  $('ask').innerHTML=`<span class="q">${esc(cur.q)}</span>${cur.t?`<span class="target"><img src="${cur.t[1]}" alt="">${esc(cur.t[0])}</span>`:''}<button class="hear" id="hearq">Hear it</button>`;
+  $('choices').innerHTML=cur.ch.map((w,i)=>`<button class="ch" data-i="${i}"><img src="${w[1]}" alt="">${esc(w[0])}</button>`).join('');
+  $('score').textContent=score[1]?`${score[0]} of ${score[1]} on the first try`:'';
+  say(cur.q+(cur.t?' '+cur.t[0]:''))};
+const say=t=>AAC.speak(t,'en');
+$('choices').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const w=cur.ch[+b.dataset.i];
+  say(w[0]);
+  /* first tap on a picture says its word; a second tap on the same picture is the answer */
+  if(b.dataset.armed!=='1'){[...$('choices').children].forEach(c=>c.dataset.armed='0');b.dataset.armed='1';return}
+  if(answered)return;answered=true;score[1]++;
+  if(w===cur.ans){score[0]++;$('fb').textContent='Yes. '+(mode==='syll'?w[0]+' has '+w[3]+(w[3]===1?' beat.':' beats.'):w[0]+' and '+cur.t[0]+'.');[...$('choices').children].forEach((c,i)=>c.classList.toggle('yes',cur.ch[i]===cur.ans));setTimeout(()=>say($('fb').textContent),700);try{AAC.confetti&&AAC.confetti()}catch(x){}}
+  else{$('fb').textContent='Not that one. Listen again.';$('fb').className='fb bad';b.classList.add('no');[...$('choices').children].forEach((c,i)=>{if(cur.ch[i]===cur.ans)c.classList.add('yes')});setTimeout(()=>say($('fb').textContent),700)}
+  $('score').textContent=`${score[0]} of ${score[1]} on the first try`});
+$('ask').addEventListener('click',e=>{if(e.target.id==='hearq')say(cur.q+(cur.t?' '+cur.t[0]:''))});
+$('again').addEventListener('click',()=>say(cur.q+(cur.t?' '+cur.t[0]:'')));
+$('next').addEventListener('click',build);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;[...$('modes').children].forEach(p=>p.setAttribute('aria-pressed',p===b));score=[0,0];build()});
+AAC.deco($('deco'),[['ear',8,18,66,-8],['speaker',86,22,60,10],['star',80,72,50,-12]]);
+build();
+}
+</script>
+</body>
+</html>
