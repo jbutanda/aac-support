@@ -64,10 +64,10 @@ const draw=()=>{const w=cur;$('target').innerHTML=`<div class="pic" id="pic"></d
   $('abc').innerHTML='abcdefghijklmnopqrstuvwxyz'.split('').map(l=>`<button class="lt${V.has(l)?' vowel':''}" data-l="${l}">${l}</button>`).join('');
   $('score').textContent=score[1]?`${score[0]} of ${score[1]} first try`:''};
 const newWord=()=>{cur=pick(LIT_WORDS);typed=lvl===1?[cur.w[0]]:[];checked=false;$('fb').textContent='';$('fb').className='fb';draw();say(cur.w)};
-$('abc').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=b.dataset.l;say(sound(l));if(checked)return;if(lvl!==3&&typed.length>=cur.w.length)return;typed.push(l);draw()});
+$('abc').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=b.dataset.l;LIT_PLAY(l);if(checked)return;if(lvl!==3&&typed.length>=cur.w.length)return;typed.push(l);draw()});
 $('undo').onclick=()=>{if(checked)return;if(lvl===1&&typed.length<=1)return;typed.pop();draw()};
 $('hearw').onclick=()=>say(cur.w);
-$('stretch').onclick=()=>{let n=0;const step=()=>{if(n>=cur.s.length){say(cur.w);return}say(sound(cur.s[n]),()=>{n++;setTimeout(step,500)})};step()};
+$('stretch').onclick=()=>{let n=0;const step=()=>{if(n>=cur.s.length){say(cur.w);return}LIT_PLAY(cur.s[n],()=>{n++;setTimeout(step,500)})};step()};
 $('check').onclick=()=>{if(checked)return;const got=typed.join('');if(!got)return;checked=true;score[1]++;const ok=got===cur.w;if(ok)score[0]++;
   if(lvl!==3){document.querySelectorAll('.bx').forEach((bx,i)=>bx.classList.add(typed[i]===cur.w[i]?'ok':'bad'))}
   const msg=ok?'Yes. '+cur.w.split('').join(' ')+' spells '+cur.w+'.':'Not yet. You wrote '+got.split('').join(' ')+'. The word '+cur.w+' is '+cur.w.split('').join(' ')+'.';

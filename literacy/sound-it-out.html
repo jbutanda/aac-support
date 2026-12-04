@@ -78,28 +78,28 @@ const foils=t=>{const pool=LIT_WORDS.filter(w=>w.w!==t.w);const same=(a,b)=>JSON
   add(by(w=>w.s.length===t.s.length&&w.s[w.s.length-1]===t.s[t.s.length-1]));         /* same last sound */
   add(by(w=>w.s.length===t.s.length&&w.s[1]===t.s[1]));                                /* same vowel */
   add(by(()=>true));return c.slice(0,3)};
-const playBlend=(w,cb)=>{let n=0;const step=()=>{if(n>=w.s.length){if(cb)cb();return}say(sound(w.s[n]),()=>{n++;setTimeout(step,350)})};step()};
-const playT2L=(w,cb)=>{const spans=[...document.querySelectorAll('#word span')];let n=0;const step=()=>{spans.forEach(s=>s.classList.remove('lit'));if(n>=spans.length){spans.forEach(s=>s.classList.add('done'));say(w.w,cb);return}spans[n].classList.add('lit');say(sound(spans[n].dataset.s),()=>{n++;setTimeout(step,250)})};step()};
+const playBlend=(w,cb)=>{let n=0;const step=()=>{if(n>=w.s.length){if(cb)cb();return}LIT_PLAY(w.s[n],()=>{n++;setTimeout(step,350)})};step()};
+const playT2L=(w,cb)=>{const spans=[...document.querySelectorAll('#word span')];let n=0;const step=()=>{spans.forEach(s=>s.classList.remove('lit'));if(n>=spans.length){spans.forEach(s=>s.classList.add('done'));say(w.w,cb);return}spans[n].classList.add('lit');LIT_PLAY(spans[n].dataset.s,()=>{n++;setTimeout(step,250)})};step()};
 const letterSpans=w=>{/* map letters to sounds; digraphs share one sound */const out=[];let i=0;for(const s of w.s){const len=s.length===2?2:1;const chunk=w.w.slice(i,i+len);out.push(`<span data-s="${s}">${chunk}</span>`);i+=len}if(i<w.w.length)out.push(`<span data-s="${w.w.slice(i)}">${w.w.slice(i)}</span>`);return out.join('')};
 
 const build=()=>{answered=false;$('fb').textContent='';$('fb').className='fb';
  if(mode==='letters'){
   $('panel').innerHTML=`<div class="steps"><div><b>Model:</b> tap a letter, say the sound with it, point to the key word. <b>Practice:</b> say a sound, student taps the letter. <b>Record:</b> long-press or double-tap a letter the student knows to mark it green.</div></div>
    <div class="abc">${LIT_ORDER.map(l=>`<button class="lt${V.has(l)?' vowel':''}${known.has(l)?' known':''}" data-l="${l}"><span class="b">${l}</span><span class="kw">${LIT_KEYWORDS[l]}</span></button>`).join('')}</div>
-   <p class="legend">Letters are in a common teaching order (frequent, easy-to-hear sounds first). Vowels in pink. Sounds, not names: “mmm”, not “em”. ${known.size} of 26 marked known.</p>`;
+   <p class="legend">Letters are in a common teaching order (frequent, easy-to-hear sounds first). Vowels in pink. Tap a letter to hear its sound (recorded phonemes, not letter names), then its key word. ${known.size} of 26 marked known.</p>`;
   $('acts').innerHTML=`<button class="btn" id="quiz">Quiz me: find the letter</button><button class="btn" id="clear">Clear known</button>`;
   $('how').textContent='Teach two or three new sounds a week and review all the known ones daily. A letter is mastered when the student finds it three days in a row without help.';
-  $('quiz').onclick=()=>{const pool=LIT_ORDER.filter(l=>known.has(l)).length>=4?LIT_ORDER.filter(l=>known.has(l)):LIT_ORDER.slice(0,8);const t=pick(pool);cur={t};$('fb').textContent='Find the letter that says '+sound(t)+'.';say('Find the letter that says '+sound(t));document.querySelectorAll('.lt').forEach(b=>b.classList.remove('yes','no'))};
+  $('quiz').onclick=()=>{const pool=LIT_ORDER.filter(l=>known.has(l)).length>=4?LIT_ORDER.filter(l=>known.has(l)):LIT_ORDER.slice(0,8);const t=pick(pool);cur={t};$('fb').textContent='Find the letter that says '+LIT_SHOW(t)+'.';say('Find the letter that says',()=>LIT_PLAY(t));document.querySelectorAll('.lt').forEach(b=>b.classList.remove('yes','no'))};
   $('clear').onclick=()=>{if(confirm('Clear the known letters?')){known.clear();AAC.store.set('sio-known',[]);build()}};
   return}
- if(mode==='first'){const t=pick(LIT_WORDS);const dis=shuffle(LIT_WORDS.filter(w=>w.s[0]!==t.s[0])).slice(0,3);cur={t,ch:shuffle([t,...dis]),q:'Which one starts with '+sound(t.s[0])+'?'};
+ if(mode==='first'){const t=pick(LIT_WORDS);const dis=shuffle(LIT_WORDS.filter(w=>w.s[0]!==t.s[0])).slice(0,3);cur={t,ch:shuffle([t,...dis]),q:'Which one starts with '+LIT_SHOW(t.s[0])+'?',snd:t.s[0]};
   $('panel').innerHTML=`<div class="ask"><span class="q">${esc(cur.q)}</span><button class="hear" id="hearq">Hear it</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
-  $('acts').innerHTML=`<button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;$('next').onclick=build;$('hearq').onclick=()=>say(cur.q);
-  $('how').textContent='Initial phoneme segmentation: hearing the first sound in a word. First tap on a picture says its word; second tap on the same picture answers.';say(cur.q);return}
+  $('acts').innerHTML=`<button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;$('next').onclick=build;$('hearq').onclick=()=>say('Which one starts with',()=>LIT_PLAY(cur.snd));
+  $('how').textContent='Initial phoneme segmentation: hearing the first sound in a word. First tap on a picture says its word; second tap on the same picture answers.';say('Which one starts with',()=>LIT_PLAY(cur.snd));return}
  if(mode==='blend'){const t=pick(LIT_WORDS);cur={t,ch:shuffle([t,...foils(t)])};
   $('panel').innerHTML=`<div class="ask"><span class="q">Listen. Which word is this?</span><button class="hear" id="hearq">Say the sounds</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
   $('acts').innerHTML=`<button class="btn" id="slow">Say it slower</button><button class="btn go" id="next">Next</button><span class="score">${score[1]?score[0]+' of '+score[1]+' first try':''}</span>`;
-  $('hearq').onclick=()=>playBlend(cur.t);$('slow').onclick=()=>{let n=0;const step=()=>{if(n>=cur.t.s.length)return;say(sound(cur.t.s[n]),()=>{n++;setTimeout(step,900)})};step()};$('next').onclick=build;
+  $('hearq').onclick=()=>playBlend(cur.t);$('slow').onclick=()=>{let n=0;const step=()=>{if(n>=cur.t.s.length)return;LIT_PLAY(cur.t.s[n],()=>{n++;setTimeout(step,900)})};step()};$('next').onclick=build;
   $('how').textContent='Sound blending: the adult says the sounds with a pause between them, the student picks the word. The three wrong pictures share a sound with the right one on purpose, so a wrong answer tells you which sound to teach next. First tap says the word; second tap answers.';setTimeout(()=>playBlend(cur.t),400);return}
  if(mode==='decode'){const t=pick(LIT_WORDS);cur={t,ch:shuffle([t,...foils(t)])};
   $('panel').innerHTML=`<div class="ask"><span class="q">Read the word. Which picture matches?</span><div class="word" id="word">${letterSpans(t)}</div><button class="hear" id="help">Sound it out for me</button></div><div class="choices">${cur.ch.map(chHtml).join('')}</div>`;fillPics();
@@ -110,8 +110,8 @@ const build=()=>{answered=false;$('fb').textContent='';$('fb').className='fb';
 document.addEventListener('click',e=>{
  const lt=e.target.closest('.lt');if(lt){const l=lt.dataset.l;
   if(e.detail===2){if(known.has(l))known.delete(l);else known.add(l);AAC.store.set('sio-known',[...known]);lt.classList.toggle('known');return}
-  say(sound(l)+'. '+LIT_KEYWORDS[l]);
-  if(cur&&cur.t&&typeof cur.t==='string'){const ok=l===cur.t;lt.classList.add(ok?'yes':'no');$('fb').textContent=ok?'Yes, '+l+' says '+sound(l)+'.':'Not that one. That one says '+sound(l)+'.';$('fb').className='fb'+(ok?'':' bad');if(ok)cur=null}
+  LIT_PLAY(l,()=>say(LIT_KEYWORDS[l]));
+  if(cur&&cur.t&&typeof cur.t==='string'){const ok=l===cur.t;lt.classList.add(ok?'yes':'no');$('fb').textContent=ok?'Yes, '+l+' says '+LIT_SHOW(l)+'.':'Not that one. That one says '+LIT_SHOW(l)+'.';$('fb').className='fb'+(ok?'':' bad');if(ok)cur=null}
   return}
  const b=e.target.closest('.ch[data-i]');if(!b||!cur||!cur.ch)return;const w=cur.ch[+b.dataset.i];
  say(w.w);
@@ -119,9 +119,10 @@ document.addEventListener('click',e=>{
  if(answered)return;answered=true;score[1]++;
  const ok=w===cur.t;if(ok)score[0]++;
  [...b.parentElement.children].forEach((c,i)=>{if(cur.ch[i]===cur.t)c.classList.add('yes')});if(!ok)b.classList.add('no');
- let msg=mode==='first'?(ok?'Yes. '+w.w+' starts with '+sound(cur.t.s[0])+'.':'Not that one. '+w.w+' starts with '+sound(w.s[0])+'. Listen for '+sound(cur.t.s[0])+'.'):(ok?'Yes. '+cur.t.w+'.':'Not that one. That is '+w.w+'. The word is '+cur.t.w+'.');
+ let msg=mode==='first'?(ok?'Yes. '+w.w+' starts with '+LIT_SHOW(cur.t.s[0])+'.':'Not that one. '+w.w+' starts with '+LIT_SHOW(w.s[0])+'. Listen for '+LIT_SHOW(cur.t.s[0])+'.'):(ok?'Yes. '+cur.t.w+'.':'Not that one. That is '+w.w+'. The word is '+cur.t.w+'.');
+ let spoken=mode==='first'?(ok?'Yes. '+w.w+' starts with that sound.':'Not that one. Listen for the first sound of '+cur.t.w+'.'):msg;
  if(!ok&&mode!=='first'){const i=w.s.findIndex((s,k)=>s!==cur.t.s[k]);const where=i===0?'first':i===cur.t.s.length-1?'last':'middle';msg+=' Listen to the '+where+' sound.'}
- $('fb').textContent=msg;$('fb').className='fb'+(ok?'':' bad');setTimeout(()=>say(msg),600);
+ $('fb').textContent=msg;$('fb').className='fb'+(ok?'':' bad');setTimeout(()=>say(spoken,()=>{if(mode==='first')LIT_PLAY(cur.t.s[0])}),600);
  document.querySelector('.score').textContent=score[0]+' of '+score[1]+' first try';
  if(ok&&mode==='decode')playT2L(cur.t)});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;[...$('modes').children].forEach(p=>p.setAttribute('aria-pressed',p===b));score=[0,0];cur=null;build()});
