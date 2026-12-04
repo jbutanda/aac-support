@@ -32,11 +32,11 @@
 </head>
 <body>
 <header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
-  <div class="top"><div><h1>Sound Sorts</h1><p class="sub">Nobody has to say a sound to show they hear it. Tap the picture that answers the question. Tap any picture to hear its word first.</p></div></div>
+  <div class="top"><div><h1>Sound Sorts</h1><p class="sub">Rhyme, first and last sounds, syllables, and counting sounds. Nobody has to say a sound to show they hear it. Tap a picture to hear its word; tap it again to answer.</p></div></div>
 </div></header>
 <main class="wrap">
   <section class="card">
-    <div class="modes" id="modes"><button class="pill" data-m="first" aria-pressed="true">First sound</button><button class="pill" data-m="rhyme" aria-pressed="false">Rhyme</button><button class="pill" data-m="syll" aria-pressed="false">Syllables</button></div>
+    <div class="modes" id="modes"><button class="pill" data-m="first" aria-pressed="true">First sound</button><button class="pill" data-m="rhyme" aria-pressed="false">Rhyme</button><button class="pill" data-m="syll" aria-pressed="false">Syllables</button><button class="pill" data-m="last" aria-pressed="false">Last sound</button><button class="pill" data-m="count" aria-pressed="false">How many sounds</button></div>
     <div class="ask" id="ask"></div>
     <div class="choices" id="choices"></div>
     <div class="fb" id="fb"></div>
@@ -46,6 +46,8 @@
   <p class="foot">Phonological awareness is taught here through listening and selecting, which is how it is assessed for students who do not speak (Erickson and Koppenhaver). Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.</p>
 </main>
 <script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
+<script src="words.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);const esc=AAC.esc;const S=n=>'../shared/symbols/'+n+'.svg';const T=n=>'../talker/symbols/'+n+'.svg';
@@ -57,6 +59,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];const shuffle=a=>a.map(x=>[M
 const build=()=>{answered=false;$('fb').textContent='';$('fb').className='fb';
   if(mode==='first'){const t=pick(words);const same=words.filter(w=>w[2]===t[2]&&w[0]!==t[0]);if(!same.length)return build();const ans=pick(same);const dis=shuffle(words.filter(w=>w[2]!==t[2])).slice(0,2);cur={t,ans,ch:shuffle([ans,...dis]),q:`Which one starts like ${t[0]}?`}}
   else if(mode==='rhyme'){const pool=words.filter(w=>w[4]);const t=pick(pool);const same=pool.filter(w=>w[4]===t[4]&&w[0]!==t[0]);if(!same.length)return build();const ans=pick(same);const dis=shuffle(words.filter(w=>w[4]!==t[4])).slice(0,2);cur={t,ans,ch:shuffle([ans,...dis]),q:`Which one rhymes with ${t[0]}?`}}
+  else if(mode==='last'){const L=LIT_WORDS.filter(w=>w.p).map(w=>[w.w,w.p,w.s[0],1,null,w.s[w.s.length-1]]);const t=pick(L);const same=L.filter(w=>w[5]===t[5]&&w[0]!==t[0]);if(!same.length)return build();const ans=pick(same);const dis=shuffle(L.filter(w=>w[5]!==t[5])).slice(0,2);cur={t,ans,ch:shuffle([ans,...dis]),q:`Which one ends like ${t[0]}?`}}
+  else if(mode==='count'){const L=LIT_WORDS.filter(w=>w.p).map(w=>[w.w,w.p,w.s[0],w.s.length]);const n=pick([3,4]);const same=L.filter(w=>w[3]===n);const ans=pick(same);const dis=shuffle(L.filter(w=>w[3]!==n)).slice(0,2);cur={t:null,ans,ch:shuffle([ans,...dis]),q:`Which one has ${n} sounds? Count them on your fingers.`,count:true}}
   else{const n=pick([1,2,3]);const same=words.filter(w=>w[3]===n);const ans=pick(same);const dis=shuffle(words.filter(w=>w[3]!==n)).slice(0,2);cur={t:null,ans,ch:shuffle([ans,...dis]),q:`Which one has ${n} ${n===1?'beat':'beats'}? Clap it.`}}
   $('ask').innerHTML=`<span class="q">${esc(cur.q)}</span>${cur.t?`<span class="target"><img src="${cur.t[1]}" alt="">${esc(cur.t[0])}</span>`:''}<button class="hear" id="hearq">Hear it</button>`;
   $('choices').innerHTML=cur.ch.map((w,i)=>`<button class="ch" data-i="${i}"><img src="${w[1]}" alt="">${esc(w[0])}</button>`).join('');
@@ -68,7 +72,7 @@ $('choices').addEventListener('click',e=>{const b=e.target.closest('[data-i]');i
   /* first tap on a picture says its word; a second tap on the same picture is the answer */
   if(b.dataset.armed!=='1'){[...$('choices').children].forEach(c=>c.dataset.armed='0');b.dataset.armed='1';return}
   if(answered)return;answered=true;score[1]++;
-  if(w===cur.ans){score[0]++;$('fb').textContent='Yes. '+(mode==='syll'?w[0]+' has '+w[3]+(w[3]===1?' beat.':' beats.'):w[0]+' and '+cur.t[0]+'.');[...$('choices').children].forEach((c,i)=>c.classList.toggle('yes',cur.ch[i]===cur.ans));setTimeout(()=>say($('fb').textContent),700);try{AAC.confetti&&AAC.confetti()}catch(x){}}
+  if(w===cur.ans){score[0]++;$('fb').textContent='Yes. '+(mode==='syll'?w[0]+' has '+w[3]+(w[3]===1?' beat.':' beats.'):cur.count?w[0]+' has '+w[3]+' sounds.':w[0]+' and '+cur.t[0]+'.');[...$('choices').children].forEach((c,i)=>c.classList.toggle('yes',cur.ch[i]===cur.ans));setTimeout(()=>say($('fb').textContent),700);try{AAC.confetti&&AAC.confetti()}catch(x){}}
   else{$('fb').textContent='Not that one. Listen again.';$('fb').className='fb bad';b.classList.add('no');[...$('choices').children].forEach((c,i)=>{if(cur.ch[i]===cur.ans)c.classList.add('yes')});setTimeout(()=>say($('fb').textContent),700)}
   $('score').textContent=`${score[0]} of ${score[1]} on the first try`});
 $('ask').addEventListener('click',e=>{if(e.target.id==='hearq')say(cur.q+(cur.t?' '+cur.t[0]:''))});

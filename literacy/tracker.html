@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literacy Progress Tracker</title>
+<meta name="description" content="Skills across the top, students down the side. Mark each skill as not yet, teaching, or mastered with a date. Stays on this device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#495057;--maxw:1200px}
+.add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);vertical-align:bottom}
+th .mc{display:block;font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:#8a919a}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.who{font-weight:700;white-space:nowrap}
+.cell{font:inherit;border:2px solid #cfd8e6;border-radius:10px;background:#fff;color:#16181d;padding:6px 8px;min-width:92px;cursor:pointer;font-size:12px;text-align:left;display:grid;gap:2px}
+.cell.t{background:#fff4e6;border-color:#f08c00}.cell.m{background:#ebfbee;border-color:#2b8a3e}
+.cell b{font-size:12px}.cell span{color:#5f666e;font-size:11px}
+.x{font:inherit;font-size:12px;border:1px solid #ccd;border-radius:999px;background:#fff;padding:2px 8px;cursor:pointer;margin-left:6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media print{.noprint{display:none!important}.cell{border:1px solid #999}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Literacy Progress Tracker</h1><p class="sub">The skills the research teaches, in order, with a mastery line for each. Tap a cell to move it from not yet to teaching to mastered. Dates fill in by themselves.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="add noprint"><input class="in" id="name" placeholder="Student initials (not full names)" style="max-width:18rem" autocomplete="off"><button class="btn go" id="addbtn">Add student</button><span class="small">Saved only in this browser on this device. Use initials.</span></div>
+    <div class="tbl"><table id="tbl"></table></div>
+    <div class="acts noprint"><button class="btn" id="print">Print</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="wipe">Clear everything</button></div>
+    <p class="note">Mastery lines follow the Penn State program: letter sounds and phonological skills at 90 percent across sessions, decoding and sight words applied in connected text, comprehension at 80 percent on factual questions. Use the tool next to each skill to collect the data; the first-try tallies in those tools are what you are recording here.</p>
+  </section>
+  <p class="foot">Skill sequence from Light and McNaughton (sound blending, initial phoneme segmentation, letter-sound correspondences, decoding, sight words, shared reading, reading comprehension, writing) with Erickson and Koppenhaver’s emergent routines alongside. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;
+const SKILLS=[
+ ['engage','Engages in shared reading','10+ minutes, 3 days in a row','shared-reading.html'],
+ ['print','Concept of print','Points to words, turns pages, picks a book','shared-reading.html'],
+ ['blend','Sound blending','90% on 2 sessions','sound-it-out.html'],
+ ['first','First sound (segmentation)','90% on 2 sessions','sound-it-out.html'],
+ ['letters','Letter-sound correspondences','All 26 at 90%','sound-it-out.html'],
+ ['decode','Decoding CVC words','90% untrained words','sound-it-out.html'],
+ ['sight','Sight words (core)','30 words, 3 days in a row','sight-words.html'],
+ ['spell','Spelling by sound','Every sound represented, 80%','spell-it.html'],
+ ['comp','Reading comprehension','80% factual, then inference','read-answer.html'],
+ ['chart','Writes with a frame','Fills the blank independently','chart-writing.html'],
+ ['write','Independent writing','Writes daily with letters, any means','../write-with-me/'],
+ ['self','Self-directed reading','Chooses and stays with a book','readers.html']];
+const ST=['','t','m'];const LBL={'':'not yet',t:'teaching',m:'mastered'};
+let data=AAC.store.get('lit-tracker',{students:[]});
+const save=()=>AAC.store.set('lit-tracker',data);
+const today=()=>new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'});
+const draw=()=>{$('tbl').innerHTML=`<tr><th>Student</th>${SKILLS.map(s=>`<th>${s[1]}<span class="mc">${s[2]}</span><a class="mc noprint" href="${s[3]}">tool</a></th>`).join('')}</tr>`+
+  (data.students.length?data.students.map((st,si)=>`<tr><td class="who">${esc(st.n)}<button class="x noprint" data-rm="${si}">remove</button></td>${SKILLS.map(s=>{const c=st.k[s[0]]||{s:''};return `<td><button class="cell ${c.s}" data-si="${si}" data-k="${s[0]}"><b>${LBL[c.s]}</b><span>${c.d||''}</span></button></td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${SKILLS.length+1}" class="small">Add a student to start.</td></tr>`)};
+$('addbtn').onclick=()=>{const n=$('name').value.trim();if(!n)return;data.students.push({n,k:{}});$('name').value='';save();draw()};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('addbtn').click()});
+$('tbl').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){if(confirm('Remove this student?')){data.students.splice(+rm.dataset.rm,1);save();draw()}return}
+  const c=e.target.closest('.cell');if(!c)return;const st=data.students[+c.dataset.si];const cur=st.k[c.dataset.k]||{s:''};const next=ST[(ST.indexOf(cur.s)+1)%3];st.k[c.dataset.k]={s:next,d:next?today():''};save();draw()});
+$('print').onclick=()=>print();
+$('csv').onclick=()=>{const rows=[['Student',...SKILLS.map(s=>s[1])]];data.students.forEach(st=>rows.push([st.n,...SKILLS.map(s=>{const c=st.k[s[0]]||{s:''};return LBL[c.s]+(c.d?' '+c.d:'')})]));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='literacy-progress.csv';a.click()};
+$('wipe').onclick=()=>{if(confirm('Clear all students and data on this device?')){data={students:[]};save();draw()}};
+AAC.deco($('deco'),[['chart',8,18,66,-8],['clipboard',86,22,60,10],['medal',80,72,50,-12]]);
+draw();
+}
+</script>
+</body>
+</html>
