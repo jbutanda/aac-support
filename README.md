@@ -98,7 +98,7 @@ These nine load `shared/core.js` and `shared/base.css`, so the board words, voic
 | `reasons-to-talk/` | Staff, families | Communication temptations for six routines, each tagged by what it invites and paired with tappable words to model; prints one routine per page (AACademy PrAACtice) |
 | `calm-boards/` | Students | Tap-to-talk regulation boards for TK-2, 3-5 and 6-12, with Spanish -o/-a endings |
 | `core-board-maker/` | SLPs, teachers | Printable 12/24/36/60-word core boards in English, Spanish or both |
-| `lesson-boards/` | Teachers, SLPs | Searchable library of 110 printable core boards by grade (K-8) and subject, each with eight lesson words and a rigorous task prompt; topics follow the CA HSS framework, NGSS and CA math; English only for now |
+| `lesson-boards/` | Teachers, SLPs | Searchable library of printable core boards by grade (K-8) and subject, each with eight lesson words and a rigorous task prompt; K-5 reading follows the Benchmark Advance units and K-5 history the Studies Weekly weeks (RUSD adoptions), 6-8 history the CA framework, science NGSS, math CA standards; English only for now |
 | `program-at-a-glance/` | Admin | Program dashboard; shows sample numbers until `SHEET_CSV_URL` points to a published Google Sheet; optional columns aactivate, praactice, teaach, coaach add the AACademy tiles |
 
 ## Second set of tools (November 2026)

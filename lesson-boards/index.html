@@ -16,7 +16,7 @@
    LAYOUT filters card, results, then the sheet; print shows only the sheet in landscape */
 :root{--band:#1c4e89;--maxw:1100px;--task:#dce6fb;--taskink:#0d2a5c;--meta:#eef1f8;--metaink:#2a3350}
 .filters{display:grid;gap:14px}
-.filters label,.filters .fl{font-weight:700;font-size:15px;display:grid;gap:6px}
+.filters label{font-weight:700;font-size:15px;display:grid;gap:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg .pill{min-height:40px;padding:6px 14px}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
@@ -45,8 +45,6 @@
 .empty{color:var(--soft);padding:20px 0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .actions a{color:var(--ink)}
-@media(max-width:720px){.sb{grid-template-columns:repeat(4,1fr);gap:8px}.sb .k{aspect-ratio:1/.95}.sb .k img{width:46%}.sb .k .w{font-size:14px;overflow-wrap:anywhere}.sb .k.txt .w{font-size:13.5px;overflow-wrap:normal}.sb .k.meta .w{font-size:12px}.sheet{padding:10px}.sheet h2{font-size:20px}.sheet .prompt{font-size:14px}.results{grid-template-columns:1fr}}
-.sb .k .w{overflow-wrap:anywhere}
 @page{size:landscape;margin:10mm}
 @media print{.filtercard{display:none!important}.sheet{padding:0}.sb{gap:5px}.sb .k{aspect-ratio:auto;height:.9in;break-inside:avoid}.sb .k img{max-width:44px;width:44px}.sb .k .w{font-size:12px}.sb .k.txt .w{font-size:14px}.sb .k.meta .w{font-size:10px}.sb .lbl{margin-top:3px;font-size:9px}.sheet h2{font-size:18px}.sheet .prompt{font-size:12px}.sheet .model{font-size:11px;margin-top:6px}.sheet .cred{font-size:9px}}
 </style>
@@ -58,8 +56,8 @@
 <main class="wrap">
   <section class="card filtercard noprint">
     <div class="filters">
-      <div class="fl"><span class="ft" id="grades-t">Grade</span><div class="seg" id="grades" role="group" aria-labelledby="grades-t"></div></div>
-      <div class="fl"><span class="ft" id="subjects-t">Subject</span><div class="seg" id="subjects" role="group" aria-labelledby="subjects-t"></div></div>
+      <label>Grade<div class="seg" id="grades"></div></label>
+      <label>Subject<div class="seg" id="subjects"></div></label>
       <label for="q">Search<input class="in" id="q" type="search" placeholder="fractions, Gold Rush, Charlotte, weather…" autocomplete="off"></label>
     </div>
     <div class="results" id="results"></div>
@@ -71,6 +69,9 @@
 <script src="../shared/core.js"></script>
 <script src="../shared/symbol-library.js"></script>
 <script src="boards.js"></script>
+<script src="data/ela-benchmark.js"></script>
+<script src="data/hss-studiesweekly.js"></script>
+<script>window.LESSON_BOARDS=[].concat(window.LB_ELA_BENCHMARK||[],window.LB_HSS_SW||[],window.LB_BASE||[]);</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -99,7 +100,7 @@ const drawFilters=()=>{
   $('subjects').innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button class="pill" data-s="${k}" aria-pressed="${S.s===k}">${v}</button>`).join('')+`<button class="pill" data-s="" aria-pressed="${S.s===''}">All</button>`};
 
 const drawResults=()=>{const list=boards();
-  $('results').innerHTML=list.length?list.map(b=>`<button type="button" data-id="${b.id}" aria-pressed="${b.id===S.id}"><span class="g"><b>${b.gs?b.gs[0]+'–'+b.gs[b.gs.length-1]:'Grade '+b.g}</b> · ${SUBJ[b.s]}</span><span class="t">${esc(b.t)}</span><span class="p">${esc(b.p)}</span></button>`).join(''):'<p class="empty">Nothing matches. Try fewer filters, or build one in Core Board Maker.</p>';
+  $('results').innerHTML=list.length?list.map(b=>`<button type="button" data-id="${b.id}" aria-pressed="${b.id===S.id}"><span class="g"><b>${b.gs?b.gs[0]+'–'+b.gs[b.gs.length-1]:'Grade '+b.g}</b> · ${SUBJ[b.s]}</span><span class="t">${esc(b.t)}</span>${b.u||b.wk?`<span class="g">${esc(b.u?'Benchmark Advance '+b.u:'Studies Weekly '+b.wk)}</span>`:''}<span class="p">${esc(b.p)}</span></button>`).join(''):'<p class="empty">Nothing matches. Try fewer filters, or build one in Core Board Maker.</p>';
   if(list.length&&!list.some(b=>b.id===S.id)){S.id=list[0].id;drawSheet()}};
 
 const key=(w,cls,img)=>`<div class="k ${cls}${img?'':' txt'}">${img?`<img src="${img}" alt="" loading="lazy">`:''}<span class="w">${esc(w)}</span></div>`;
@@ -111,7 +112,7 @@ const drawSheet=()=>{const b=LESSON_BOARDS.find(x=>x.id===S.id);const sh=$('shee
   const task=b.w.map((x,i)=>{const [w,term]=Array.isArray(x)?x:[x,x];return `<div class="k task txt" data-t="${term==null?'':esc(term)}" data-i="${i}"><span class="w">${esc(w)}</span></div>`}).join('');
   const meta=META.map(([w,img])=>key(w,'meta',img)).join('');
   const gl=b.gs?'Grades '+b.gs[0]+' to '+b.gs[b.gs.length-1]:'Grade '+b.g;
-  sh.innerHTML=`<div class="hd"><div><h2>${esc(b.t)}</h2><p class="prompt">Task: “${esc(b.p)}”</p></div><div class="tag">${gl} · ${SUBJ[b.s]} · Lesson Boards</div></div>
+  sh.innerHTML=`<div class="hd"><div><h2>${esc(b.t)}</h2><p class="prompt">Task: “${esc(b.p)}”</p></div><div class="tag">${gl} · ${SUBJ[b.s]}${b.u?' · Benchmark Advance '+esc(b.u):''}${b.wk?' · Studies Weekly '+esc(b.wk):''}</div></div>
   <div class="sb">${core}<div class="lbl">Words for this lesson</div>${task}<div class="lbl">Thinking about my thinking</div>${meta}</div>
   <p class="model">Model first: “${esc(b.m)}” Then ask the real question and wait ten seconds.</p>
   <p class="cred">Symbols: OpenMoji, CC BY-SA 4.0 · ARASAAC, CC BY-NC-SA 4.0 · Rialto Unified School District</p>`;
