@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Word Readers</title>
+<meta name="description" content="Pick core words and a theme. Get an eight-page book with the student’s symbols, on screen with a voice and to print.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#e8590c;--maxw:1100px}
+.setup{display:grid;gap:12px}
+.setup label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pg{background:#fff;color:#16181d;border:2px solid #f1d3c0;border-radius:18px;padding:18px;display:grid;grid-template-rows:auto 1fr auto;min-height:260px;cursor:pointer}
+.pg .n{font-size:12px;color:#8a6a1a;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.pg .pics{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 0}
+.pg .pics .sym{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:700;width:86px}
+.pg .pics .sym img{height:56px}
+.pg .pics .sym.theme span{color:var(--band)}
+.pg .txt{font-size:clamp(26px,3.6vw,40px);font-weight:700;text-align:center}
+.pg .txt b{color:var(--band)}
+.pg.cover{background:#fff4ec}
+.hint{font-size:13px;color:var(--soft);margin-top:10px}
+@page{size:landscape;margin:10mm}
+@media print{.noprint{display:none!important}.book{grid-template-columns:1fr 1fr;gap:10mm}.pg{min-height:85vh;break-inside:avoid;page-break-inside:avoid}.pg .pics .sym img{height:120px}.pg .txt{font-size:48px}}
+@media(max-width:720px){.book{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Core Word Readers</h1><p class="sub">Books made from the words already on the device. Tap a page to hear it. Print two pages a sheet, fold, staple.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card noprint">
+    <div class="setup">
+      <label>Pattern<div class="seg" id="pattern"></div></label>
+      <label>The theme word (what the book is about)<input class="in" id="theme" value="dog" autocomplete="off" placeholder="dog, pizza, bus, recess, Wilbur…"></label>
+      <label>Reader’s name (for the cover)<input class="in" id="name" placeholder="optional" autocomplete="off"></label>
+    </div>
+    <div class="acts"><button class="btn go" id="make">Make the book</button><button class="btn" id="readall">Read it to me</button><button class="btn" id="print">Print</button></div>
+    <p class="hint">Read it to the student first, touching each word on their device. Then read it together. Then let them tap the pages. Same book all week; the point is the repetition.</p>
+  </section>
+  <section class="card"><div class="book" id="book"></div></section>
+  <p class="foot">Pages follow the predictable-text pattern used in emergent readers: one frame, one changing word, a twist on the last page. Core symbols: OpenMoji, CC BY-SA 4.0. Theme pictures: ARASAAC, CC BY-NC-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;
+const PAT=[
+ {n:'I want',w:['i','want','it','more','not','that'],pages:[['i','want','it'],['i','want','more'],['i','want','that'],['i','not','want','it'],['i','want','it','more'],['you','want','it'],['we','want','it']],last:['i','get','it']},
+ {n:'I see',w:['i','see','it','big','little','here'],pages:[['i','see','it'],['i','see','big','it'],['i','see','little','it'],['i','see','it','here'],['you','see','it'],['i','not','see','it'],['where','is','it']],last:['here','it','is']},
+ {n:'Go and stop',w:['go','stop','it','fast','more','again'],pages:[['it','go'],['go','go','go'],['it','stop'],['go','again'],['it','go','more'],['stop','it'],['go','and','stop']],last:['all','done']},
+ {n:'I like',w:['i','like','it','not','good','you'],pages:[['i','like','it'],['it','is','good'],['i','not','like','it'],['you','like','it'],['we','like','it'],['i','like','it','more'],['do','you','like','it']],last:['i','like','it','a','lot']},
+ {n:'Feelings',w:['i','feel','happy','sad','mad','good'],pages:[['i','feel','happy'],['i','feel','sad'],['i','feel','mad'],['i','feel','good'],['you','feel','happy'],['i','feel','big'],['i','feel','little']],last:['i','feel','like','me']},
+ {n:'Help',w:['help','me','i','need','you','please'],pages:[['help','me'],['i','need','help'],['help','please'],['you','help','me'],['i','help','you'],['help','it'],['we','help']],last:['all','done','thanks']}];
+let pi=0;const cache=AAC.store.get('cwr-ara',{});
+const themePic=t=>{const k=t.toLowerCase();if(k in cache)return Promise.resolve(cache[k]);return AAC_SYM.search('en',k).then(l=>{const id=l.length?l[0].id:null;cache[k]=id;AAC.store.set('cwr-ara',cache);return id}).catch(()=>null)};
+const wordHtml=(id,theme)=>{if(id==='THEME')return `<div class="sym theme" data-theme><span>${esc(theme)}</span></div>`;const w=AAC.byId[id];if(!w)return `<div class="sym"><span>${esc(id)}</span></div>`;return `<div class="sym"><img src="${w.img}" alt=""><span>${esc(w.en)}</span></div>`};
+const text=(ids,theme)=>ids.map(id=>id==='THEME'?'<b>'+esc(theme)+'</b>':id==='i'?'I':esc(AAC.byId[id]?AAC.byId[id].en:id)).join(' ')+'.';
+const plain=(ids,theme)=>ids.map(id=>id==='THEME'?theme:(AAC.byId[id]?AAC.byId[id].en:id)).join(' ');
+const withTheme=ids=>{/* put the theme in place of 'it' when present, else append */const i=ids.findIndex(x=>x==='it');if(i>=0){const c=ids.slice();c[i]='THEME';return c}return [...ids,'THEME']};
+const make=()=>{const p=PAT[pi];const theme=$('theme').value.trim()||'it';const name=$('name').value.trim();
+  const pages=[...p.pages.map(withTheme),withTheme(p.last)];
+  $('book').innerHTML=`<div class="pg cover" data-say="${esc(p.n+' '+theme)}"><div class="n">Cover</div><div class="pics"><div class="sym theme" data-theme><span>${esc(theme)}</span></div></div><div class="txt">${esc(p.n)} <b>${esc(theme)}</b>${name?`<div style="font-size:18px;margin-top:10px;color:#5f666e">read by ${esc(name)}</div>`:''}</div></div>`+
+   pages.map((ids,i)=>`<div class="pg" data-say="${esc(plain(ids,theme))}"><div class="n">Page ${i+1}</div><div class="pics">${ids.map(id=>wordHtml(id,theme)).join('')}</div><div class="txt">${text(ids,theme)}</div></div>`).join('');
+  themePic(theme).then(id=>{if(!id)return;document.querySelectorAll('[data-theme]').forEach(el=>el.insertAdjacentHTML('afterbegin',`<img src="${AAC_SYM.url(id)}" alt="">`))})};
+$('pattern').innerHTML=PAT.map((p,i)=>`<button class="pill" data-p="${i}" aria-pressed="${i===0}">${p.n}</button>`).join('');
+$('pattern').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pi=+b.dataset.p;[...$('pattern').children].forEach(x=>x.setAttribute('aria-pressed',x===b));make()});
+$('make').addEventListener('click',make);$('theme').addEventListener('keydown',e=>{if(e.key==='Enter')make()});
+$('print').addEventListener('click',()=>print());
+$('book').addEventListener('click',e=>{const pg=e.target.closest('[data-say]');if(pg)AAC.speak(pg.dataset.say,'en')});
+$('readall').addEventListener('click',()=>{const pgs=[...document.querySelectorAll('[data-say]')];let n=0;const step=()=>{if(n>=pgs.length)return;pgs.forEach(p=>p.style.outline='');pgs[n].style.outline='4px solid #e8590c';AAC.speak(pgs[n].dataset.say,'en',()=>{n++;setTimeout(step,500)})};step()});
+AAC.deco($('deco'),[['book',8,18,70,-8],['../talker/symbols/want.svg',86,22,60,10],['../talker/symbols/more.svg',80,72,52,-12]]);
+make();
+}
+</script>
+</body>
+</html>

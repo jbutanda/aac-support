@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sight Words That Talk</title>
+<meta name="description" content="Core words as flashcards that speak when tapped, with or without the symbol, plus a printable set that matches the device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#5f3dc4;--maxw:1100px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctl .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.ctl .sp{margin-left:auto;font-size:14px;color:var(--soft)}
+.stage{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch}
+.big{background:#fff;color:#16181d;border:3px solid #d0c4f0;border-radius:24px;min-height:300px;display:grid;place-items:center;text-align:center;cursor:pointer;padding:20px}
+.big img{height:120px;margin-bottom:10px}
+.big .w{font-size:clamp(48px,9vw,110px);font-weight:700;letter-spacing:.02em}
+.big.nosym img{display:none}
+.side{display:grid;gap:8px;align-content:center}
+.side .btn{min-width:150px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:16px}
+.deck .k{aspect-ratio:1/.9;border-radius:12px}.deck .k img{width:48%}.deck .k .w{font-size:15px}
+.deck .k.known{outline:4px solid #2b8a3e;outline-offset:-4px}
+.print-cards{display:none}
+@page{margin:10mm}
+@media print{.noprint{display:none!important}.print-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
+ .pc{border:2px dashed #999;border-radius:12px;height:2.6in;display:grid;place-items:center;text-align:center;break-inside:avoid}.pc img{height:1in}.pc .w{font-size:40px;font-weight:700}.pc.nosym img{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Sight Words That Talk</h1><p class="sub">The first sight words are the core words already on the device. Tap the card to hear it. Hide the symbol when the word alone is the goal.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="ctl noprint">
+      <button class="pill" id="sym" aria-pressed="true">Show symbol</button>
+      <button class="pill" id="shuf">Shuffle</button>
+      <button class="pill" id="known">Hide the ones they know</button>
+      <button class="btn" id="print">Print cards</button>
+      <span class="sp" id="count"></span>
+    </div>
+    <div class="stage noprint">
+      <div class="big" id="big"></div>
+      <div class="side"><button class="btn go" id="hear">Hear it</button><button class="btn" id="gotit">They know it</button><button class="btn" id="next">Next</button><button class="btn" id="prev">Back</button></div>
+    </div>
+    <div class="deck noprint" id="deck"></div>
+    <div class="print-cards" id="pc"></div>
+    <p class="small noprint" style="margin-top:12px">Set: the 30 most-used core words in the order they usually come. Tap a small card to jump to it. “They know it” marks it green and keeps it out of the rotation; that list is your data.</p>
+  </section>
+  <p class="foot">Core words are high-frequency words, so they double as the first sight words. Symbols: OpenMoji, CC BY-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SET=['i','you','it','want','more','go','stop','like','not','help','my','me','this','that','is','do','see','look','get','make','good','bad','big','little','here','in','on','up','down','what'];
+let order=SET.slice(),i=0,showSym=true,known=new Set(AAC.store.get('swt-known',[]));
+const w=id=>AAC.byId[id];
+const draw=()=>{const live=order.filter(x=>!known.has(x));if(!live.length){$('big').innerHTML='<div class="w" style="font-size:40px">All known. Shuffle to start over.</div>';return}
+  if(i>=live.length)i=0;const x=w(live[i]);$('big').className='big'+(showSym?'':' nosym');$('big').innerHTML=`<div><img src="${x.img}" alt=""><div class="w">${x.en==='i'?'I':x.en}</div></div>`;$('big').dataset.id=x.id;
+  $('deck').innerHTML=order.map(id=>AAC.keyHtml(w(id),'en',`data-known="${known.has(id)}"`)).join('');$('deck').querySelectorAll('[data-known="true"]').forEach(k=>k.classList.add('known'));
+  $('count').textContent=`${known.size} of ${SET.length} known`;
+  $('pc').innerHTML=SET.map(id=>`<div class="pc${showSym?'':' nosym'}"><div><img src="${w(id).img}" alt=""><div class="w">${w(id).en==='i'?'I':w(id).en}</div></div></div>`).join('')};
+const say=()=>{const x=w($('big').dataset.id);if(x)AAC.speak(x.en,'en')};
+$('big').addEventListener('click',say);$('hear').addEventListener('click',say);
+$('next').addEventListener('click',()=>{i++;draw();say()});$('prev').addEventListener('click',()=>{i=Math.max(0,i-1);draw();say()});
+$('gotit').addEventListener('click',()=>{known.add($('big').dataset.id);AAC.store.set('swt-known',[...known]);draw()});
+$('known').addEventListener('click',()=>{if(confirm('Clear the known list and start over?')){known=new Set();AAC.store.set('swt-known',[]);draw()}});
+$('sym').addEventListener('click',()=>{showSym=!showSym;$('sym').setAttribute('aria-pressed',showSym);$('sym').textContent=showSym?'Show symbol':'Word only';draw()});
+$('shuf').addEventListener('click',()=>{order=order.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);i=0;draw()});
+$('deck').addEventListener('click',e=>{const k=e.target.closest('.k');if(!k)return;const live=order.filter(x=>!known.has(x));const j=live.indexOf(k.dataset.id);if(j>=0){i=j;draw();say()}else{AAC.speak(w(k.dataset.id).en,'en')}});
+$('print').addEventListener('click',()=>print());
+AAC.deco($('deco'),[['../talker/symbols/want.svg',8,18,66,-8],['../talker/symbols/more.svg',86,22,60,10],['star',80,72,50,-12]]);
+draw();
+}
+</script>
+</body>
+</html>
