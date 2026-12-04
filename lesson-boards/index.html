@@ -71,13 +71,16 @@
 <script src="boards.js"></script>
 <script src="data/ela-benchmark.js"></script>
 <script src="data/hss-studiesweekly.js"></script>
-<script>window.LESSON_BOARDS=[].concat(window.LB_ELA_BENCHMARK||[],window.LB_HSS_SW||[],window.LB_BASE||[]);</script>
+<script src="data/secondary.js"></script>
+<script>window.LESSON_BOARDS=[].concat(window.LB_ELA_BENCHMARK||[],window.LB_HSS_SW||[],window.LB_SECONDARY||[],window.LB_BASE||[]);</script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=AAC.esc;
 const GRADES=['K','1','2','3','4','5','6','7','8'];
 const SUBJ={ela:'Reading',hss:'History',sci:'Science',math:'Math'};
+const PROG={ba:'Benchmark Advance',sw:'Studies Weekly',col:'Collections',ng:'National Geographic',is:'Inspire Science',gm:'Glencoe Math'};
+const prog=b=>{const k=b.id.split('-')[0];return (PROG[k]||'')+' '+(b.u||b.wk)};
 /* The core base: 32 words from the Try an AAC Device board plus think, because and why (local OpenMoji builds). */
 const LOCAL={think:{en:'think',c:'verb',img:'symbols/think.svg'},because:{en:'because',c:'det',img:'symbols/because.svg'},why:{en:'why',c:'q',img:'symbols/why.svg'}};
 const CORE=['i','you','it','this','that','is','want','need','help','like','think','know','see','feel','do','make','go','stop','more','not','same','different','because','some','good','bad','big','little','what','where','who','why'];
@@ -100,7 +103,7 @@ const drawFilters=()=>{
   $('subjects').innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button class="pill" data-s="${k}" aria-pressed="${S.s===k}">${v}</button>`).join('')+`<button class="pill" data-s="" aria-pressed="${S.s===''}">All</button>`};
 
 const drawResults=()=>{const list=boards();
-  $('results').innerHTML=list.length?list.map(b=>`<button type="button" data-id="${b.id}" aria-pressed="${b.id===S.id}"><span class="g"><b>${b.gs?b.gs[0]+'–'+b.gs[b.gs.length-1]:'Grade '+b.g}</b> · ${SUBJ[b.s]}</span><span class="t">${esc(b.t)}</span>${b.u||b.wk?`<span class="g">${esc(b.u?'Benchmark Advance '+b.u:'Studies Weekly '+b.wk)}</span>`:''}<span class="p">${esc(b.p)}</span></button>`).join(''):'<p class="empty">Nothing matches. Try fewer filters, or build one in Core Board Maker.</p>';
+  $('results').innerHTML=list.length?list.map(b=>`<button type="button" data-id="${b.id}" aria-pressed="${b.id===S.id}"><span class="g"><b>${b.gs?b.gs[0]+'–'+b.gs[b.gs.length-1]:'Grade '+b.g}</b> · ${SUBJ[b.s]}</span><span class="t">${esc(b.t)}</span>${b.u||b.wk?`<span class="g">${esc(prog(b))}</span>`:''}<span class="p">${esc(b.p)}</span></button>`).join(''):'<p class="empty">Nothing matches. Try fewer filters, or build one in Core Board Maker.</p>';
   if(list.length&&!list.some(b=>b.id===S.id)){S.id=list[0].id;drawSheet()}};
 
 const key=(w,cls,img)=>`<div class="k ${cls}${img?'':' txt'}">${img?`<img src="${img}" alt="" loading="lazy">`:''}<span class="w">${esc(w)}</span></div>`;
@@ -112,7 +115,7 @@ const drawSheet=()=>{const b=LESSON_BOARDS.find(x=>x.id===S.id);const sh=$('shee
   const task=b.w.map((x,i)=>{const [w,term]=Array.isArray(x)?x:[x,x];return `<div class="k task txt" data-t="${term==null?'':esc(term)}" data-i="${i}"><span class="w">${esc(w)}</span></div>`}).join('');
   const meta=META.map(([w,img])=>key(w,'meta',img)).join('');
   const gl=b.gs?'Grades '+b.gs[0]+' to '+b.gs[b.gs.length-1]:'Grade '+b.g;
-  sh.innerHTML=`<div class="hd"><div><h2>${esc(b.t)}</h2><p class="prompt">Task: “${esc(b.p)}”</p></div><div class="tag">${gl} · ${SUBJ[b.s]}${b.u?' · Benchmark Advance '+esc(b.u):''}${b.wk?' · Studies Weekly '+esc(b.wk):''}</div></div>
+  sh.innerHTML=`<div class="hd"><div><h2>${esc(b.t)}</h2><p class="prompt">Task: “${esc(b.p)}”</p></div><div class="tag">${gl} · ${SUBJ[b.s]}${b.u||b.wk?' · '+esc(prog(b)):''}</div></div>
   <div class="sb">${core}<div class="lbl">Words for this lesson</div>${task}<div class="lbl">Thinking about my thinking</div>${meta}</div>
   <p class="model">Model first: “${esc(b.m)}” Then ask the real question and wait ten seconds.</p>
   <p class="cred">Symbols: OpenMoji, CC BY-SA 4.0 · ARASAAC, CC BY-NC-SA 4.0 · Rialto Unified School District</p>`;
