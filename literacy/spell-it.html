@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spell It</title>
+<meta name="description" content="Encoding: hear a word, pick the letters for its sounds from a talking alphabet. Scaffolds fade from boxes to nothing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#862e9c;--maxw:1000px}
+.lvls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lvls .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.target{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.target .pic{width:110px;height:110px;background:#fff;border-radius:16px;display:grid;place-items:center;border:2px solid #e4d5ea}
+.target .pic img{height:84px}
+.target .q{font-size:clamp(20px,3vw,26px);font-weight:700}
+.hear{font:inherit;font-size:16px;border:2px solid var(--band);border-radius:999px;background:#fff;color:var(--band);padding:8px 16px;cursor:pointer;font-weight:700}
+.boxes{display:flex;gap:10px;margin:10px 0 16px;flex-wrap:wrap}
+.bx{width:76px;height:88px;border:3px dashed #c8b6d4;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:48px;font-weight:700;color:#16181d}
+.bx.filled{border-style:solid;border-color:var(--band)}
+.bx.ok{border-color:#2b8a3e;background:#ebfbee}.bx.bad{border-color:#e03131;background:#fff5f5}
+.free{min-height:88px;border-radius:14px;background:#fff;border:3px solid #c8b6d4;padding:10px 18px;font-size:48px;font-weight:700;letter-spacing:.08em;color:#16181d;margin:10px 0 16px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.lt{font:inherit;border:2px solid #cfd8e6;border-radius:12px;background:#fff;color:#16181d;padding:10px 0;font-size:30px;font-weight:700;cursor:pointer}
+.lt.vowel{color:#c2255c}
+.fb{min-height:34px;font-size:19px;font-weight:700;margin:12px 0;color:#2b8a3e}.fb.bad{color:#b23a48}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{margin-left:auto;font-size:15px;color:var(--soft)}
+.how{font-size:14px;color:var(--soft);margin-top:12px}
+@media(max-width:720px){.abc{grid-template-columns:repeat(7,1fr)}.lt{font-size:24px;padding:8px 0}.bx{width:58px;height:70px;font-size:36px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Spell It</h1><p class="sub">Hear the word, pick the letters for its sounds. Every letter talks. The boxes tell the student how many sounds to listen for, until they don’t need them.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="lvls" id="lvls"><button class="pill" data-l="1" aria-pressed="true">Boxes and first letter given</button><button class="pill" data-l="2" aria-pressed="false">Boxes only</button><button class="pill" data-l="3" aria-pressed="false">No boxes</button></div>
+    <div class="target" id="target"></div>
+    <div id="entry"></div>
+    <div class="abc" id="abc"></div>
+    <div class="fb" id="fb"></div>
+    <div class="acts"><button class="btn" id="hearw">Hear the word</button><button class="btn" id="stretch">Stretch it</button><button class="btn" id="undo">Undo</button><button class="btn go" id="check">Check</button><button class="btn" id="next">Next word</button><span class="score" id="score"></span></div>
+    <p class="how">Encoding is decoding in reverse and the research treats it as its own skill: segment the word into sounds, then match a letter to each. Model it first by stretching the word and tapping the letters yourself. Accept a spelling that captures every sound even if it is not the dictionary spelling; that is phonetic spelling, and it is what you want at this stage.</p>
+  </section>
+  <p class="foot">Procedure from Light and McNaughton’s AAC literacy instruction (phoneme segmentation plus letter-sound knowledge, selection responses). Pictures: OpenMoji, CC BY-SA 4.0; ARASAAC, CC BY-NC-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
+<script src="words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;
+const V=new Set(['a','e','i','o','u']);let lvl=1,cur=null,typed=[],score=[0,0],checked=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];const say=(t,cb)=>AAC.speak(t,'en',cb);const sound=l=>LIT_SOUNDS[l]||l;
+const cache=AAC.store.get('lit-ara',{});
+const pic=w=>{if(w.p)return Promise.resolve(w.p);if(w.w in cache)return Promise.resolve(cache[w.w]);return AAC_SYM.search('en',w.w).then(l=>{const u=l.length?AAC_SYM.url(l[0].id):null;cache[w.w]=u;AAC.store.set('lit-ara',cache);return u}).catch(()=>null)};
+const draw=()=>{const w=cur;$('target').innerHTML=`<div class="pic" id="pic"></div><span class="q">Spell: <b>${lvl===3?'(listen)':esc(w.w)}</b></span><button class="hear" id="hq">Hear it</button>`;pic(w).then(u=>{if(u)$('pic').innerHTML=`<img src="${u}" alt="">`;else $('pic').textContent='?'});$('hq').onclick=()=>say(w.w);
+  if(lvl===3){$('entry').innerHTML=`<div class="free" id="free">${esc(typed.join(''))}&nbsp;</div>`}
+  else{$('entry').innerHTML=`<div class="boxes">${w.w.split('').map((ch,i)=>`<div class="bx${typed[i]?' filled':''}" data-i="${i}">${typed[i]||''}</div>`).join('')}</div>`}
+  $('abc').innerHTML='abcdefghijklmnopqrstuvwxyz'.split('').map(l=>`<button class="lt${V.has(l)?' vowel':''}" data-l="${l}">${l}</button>`).join('');
+  $('score').textContent=score[1]?`${score[0]} of ${score[1]} first try`:''};
+const newWord=()=>{cur=pick(LIT_WORDS);typed=lvl===1?[cur.w[0]]:[];checked=false;$('fb').textContent='';$('fb').className='fb';draw();say(cur.w)};
+$('abc').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=b.dataset.l;say(sound(l));if(checked)return;if(lvl!==3&&typed.length>=cur.w.length)return;typed.push(l);draw()});
+$('undo').onclick=()=>{if(checked)return;if(lvl===1&&typed.length<=1)return;typed.pop();draw()};
+$('hearw').onclick=()=>say(cur.w);
+$('stretch').onclick=()=>{let n=0;const step=()=>{if(n>=cur.s.length){say(cur.w);return}say(sound(cur.s[n]),()=>{n++;setTimeout(step,500)})};step()};
+$('check').onclick=()=>{if(checked)return;const got=typed.join('');if(!got)return;checked=true;score[1]++;const ok=got===cur.w;if(ok)score[0]++;
+  if(lvl!==3){document.querySelectorAll('.bx').forEach((bx,i)=>bx.classList.add(typed[i]===cur.w[i]?'ok':'bad'))}
+  const msg=ok?'Yes. '+cur.w.split('').join(' ')+' spells '+cur.w+'.':'Not yet. You wrote '+got.split('').join(' ')+'. The word '+cur.w+' is '+cur.w.split('').join(' ')+'.';
+  $('fb').textContent=msg;$('fb').className='fb'+(ok?'':' bad');say(msg);$('score').textContent=`${score[0]} of ${score[1]} first try`};
+$('next').onclick=newWord;
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lvl=+b.dataset.l;[...$('lvls').children].forEach(p=>p.setAttribute('aria-pressed',p===b));score=[0,0];newWord()});
+AAC.deco($('deco'),[['crayon',8,18,66,-8],['paper',86,22,60,10],['star',80,72,50,-12]]);
+newWord();
+}
+</script>
+</body>
+</html>

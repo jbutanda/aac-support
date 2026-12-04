@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read and Answer</title>
+<meta name="description" content="Short decodable stories with questions the student answers by choosing a picture: facts first, then inference.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--band:#2f9e44;--maxw:1000px}
+.pickrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.pickrow .pill[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.story{background:#fff;color:#16181d;border-radius:18px;padding:18px 22px;margin-bottom:14px}
+.story h2{margin:0 0 8px;font-size:22px;color:var(--band)}
+.sent{font-size:clamp(24px,3.6vw,36px);font-weight:700;line-height:1.5;cursor:pointer;border-radius:10px;padding:2px 8px;display:inline}
+.sent:hover,.sent.lit{background:#e6f7ea}
+.qs{display:grid;gap:14px}
+.qq{border:2px solid #d3e8d8;border-radius:16px;padding:12px 14px}
+.qq .kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--band)}
+.qq .q{font-size:20px;font-weight:700;margin:4px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.op{font:inherit;border:3px solid #cfd8e6;border-radius:16px;background:#fff;padding:10px 6px;display:grid;justify-items:center;gap:6px;cursor:pointer;font-size:19px;font-weight:700;color:#16181d;min-height:120px}
+.op img{height:64px}
+.op.yes{border-color:#2b8a3e;background:#ebfbee}.op.no{border-color:#e03131;background:#fff5f5}
+.fb{font-size:16px;font-weight:700;min-height:22px;margin-top:6px;color:#2b8a3e}.fb.bad{color:#b23a48}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.score{margin-left:auto;font-size:15px;color:var(--soft)}
+.how{font-size:14px;color:var(--soft);margin-top:12px}
+@media print{.noprint{display:none!important}.story{border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header class="band"><div class="deco" id="deco" aria-hidden="true"></div><div class="bandin">
+  <div class="top"><div><h1>Read and Answer</h1><p class="sub">Short stories built from sounds and sight words the student is learning. Tap a sentence to hear it. Answer by choosing a picture: facts first, then what the story does not say.</p></div></div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="pickrow noprint" id="pickrow"></div>
+    <div class="story" id="story"></div>
+    <div class="qs" id="qs"></div>
+    <div class="acts noprint"><button class="btn" id="readall">Read the story to me</button><button class="btn go" id="next">Next story</button><button class="btn" id="print">Print</button><span class="score" id="score"></span></div>
+    <p class="how">Start with the student reading silently, then tap the sentences if they want to hear them. Factual questions come from the words on the page; the inference question needs the student to put two sentences together or use what they know. Keep the first-try score; aim for 80 percent on facts before leaning on inference.</p>
+  </section>
+  <p class="foot">Comprehension is taught and checked by selection, which is how it is assessed for students who do not speak (Light and McNaughton; Erickson and Koppenhaver). Symbols: OpenMoji, CC BY-SA 4.0; ARASAAC, CC BY-NC-SA 4.0. Rialto Unified School District.</p>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/symbol-library.js"></script>
+<script src="words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);const esc=AAC.esc;const T=n=>'../talker/symbols/'+n+'.svg',S=n=>'../shared/symbols/'+n+'.svg';
+const PIC={happy:T('happy'),sad:T('sad'),mad:S('mad'),hot:T('hot'),cold:T('cold'),wet:S('water'),bed:S('bed'),sun:S('sun'),bus:S('bus'),dog:S('dog'),kid:S('kid'),milk:S('milk'),hand:S('hand'),flag:S('flag'),drum:S('drum'),map:S('map'),big:T('big'),little:T('little'),run:S('run'),sit:S('seat'),nap:S('bed'),tub:S('bath'),bell:S('bell'),leg:S('leg'),arm:S('arm'),bag:S('backpack'),car:S('car'),home:S('home'),school:S('school'),play:T('play'),eat:T('eat'),tired:S('tired'),sick:S('sick'),scared:S('scared'),friends:S('friends'),mom:null,cat:null,hat:null,pig:null,cup:null,pot:null,pen:null,fish:null,frog:null,log:null,rug:null,bug:null,web:null,net:null,mop:null,nest:null,hen:null,van:null,fan:null,jam:null,box:null,lamp:null,rain:null,ball:S('ball'),cake:S('cake'),pizza:S('pizza'),tree:S('tree'),fire:S('fire'),door:S('door')};
+const STORIES=[
+ {t:'The big dog',s:['The dog is big.','The dog can run.','The dog sat on the bed.','The dog had a nap.'],q:[['Fact','Who is big?','dog',['bus','cat']],['Fact','Where did the dog sit?','bed',['tub','car']],['Infer','How does the dog feel at the end?','tired',['mad','scared']]]},
+ {t:'Sam and the bus',s:['Sam ran to the bus.','The bus did not stop.','Sam sat on a log.','Sam was sad.'],q:[['Fact','What did Sam run to?','bus',['van','dog']],['Fact','Where did Sam sit?','log',['bed','rug']],['Infer','Why was Sam sad?','bus',['cake','sun']]]},
+ {t:'A hot day',s:['The sun is hot.','Kim got in the tub.','The tub is wet.','Kim is not hot now.'],q:[['Fact','What is hot?','sun',['bed','map']],['Fact','Where did Kim get in?','tub',['bus','van']],['Infer','How does Kim feel now?','happy',['mad','sick']]]},
+ {t:'The red hat',s:['Ben has a red hat.','The hat is in the bag.','Ben got the hat.','Ben put it on.'],q:[['Fact','What is red?','hat',['cup','dog']],['Fact','Where was the hat?','bag',['box','tub']],['Infer','What will Ben do next?','play',['nap','eat']]]},
+ {t:'The pig in the pen',s:['The pig is in the pen.','The pig is in the mud.','The pig is wet.','Mom is mad.'],q:[['Fact','Who is in the pen?','pig',['hen','cat']],['Fact','What is the pig in?','mud',['tub','bed']],['Infer','Why is Mom mad?','wet',['hat','bell']]]},
+ {t:'Milk for the cat',s:['The cat sat on the mat.','The cat had milk in a cup.','The cup fell.','The milk is on the rug.'],q:[['Fact','What did the cat have?','milk',['jam','fish']],['Fact','Where is the milk now?','rug',['cup','bed']],['Infer','How does the cat feel?','sad',['happy','hot']]]},
+ {t:'Tap the drum',s:['Jen has a drum.','Jen can tap the drum.','Tap, tap, tap!','Dad put his hands on his ears.'],q:[['Fact','What does Jen have?','drum',['bell','flag']],['Fact','What did Dad put on his ears?','hand',['hat','cup']],['Infer','How did the drum sound?','loud',['little','wet']]]},
+ {t:'The bug on the log',s:['A bug sat on a log.','A frog sat on the log.','The frog saw the bug.','The bug ran.'],q:[['Fact','Who sat on the log first?','bug',['frog','dog']],['Fact','Who saw the bug?','frog',['cat','kid']],['Infer','Why did the bug run?','scared',['happy','tired']]]},
+ {t:'Get the ball',s:['Max hit the ball.','The ball went up.','The ball is in the net.','Max ran to get it.'],q:[['Fact','What did Max hit?','ball',['bell','box']],['Fact','Where is the ball?','net',['bag','tub']],['Infer','How does Max feel?','happy',['sad','sick']]]},
+ {t:'Nap time',s:['Kit is in bed.','Kit has a lamp.','Kit shut the lamp off.','Kit had a nap.'],q:[['Fact','Who is in bed?','kid',['dog','pig']],['Fact','What did Kit shut off?','lamp',['fan','bell']],['Infer','Why did Kit shut the lamp off?','tired',['hot','mad']]]}
+];
+PIC.loud=S('loud');PIC.mud=null;
+let si=0,score=[0,0];const cache=AAC.store.get('lit-ara',{});
+const pic=k=>{if(PIC[k])return Promise.resolve(PIC[k]);if(k in cache)return Promise.resolve(cache[k]);return AAC_SYM.search('en',k).then(l=>{const u=l.length?AAC_SYM.url(l[0].id):null;cache[k]=u;AAC.store.set('lit-ara',cache);return u}).catch(()=>null)};
+const say=(t,cb)=>AAC.speak(t,'en',cb);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const draw=()=>{const st=STORIES[si];
+  $('pickrow').innerHTML='<span class="small">Story:</span>'+STORIES.map((s,i)=>`<button class="pill" data-s="${i}" aria-pressed="${i===si}">${i+1}</button>`).join('');
+  $('story').innerHTML=`<h2>${esc(st.t)}</h2>`+st.s.map((s,i)=>`<span class="sent" data-i="${i}">${esc(s)}</span> `).join('');
+  $('qs').innerHTML=st.q.map(([k,q,a,d],qi)=>{const opts=shuffle([a,...d]);return `<div class="qq" data-q="${qi}" data-a="${a}"><div class="kind">${k}</div><div class="q">${esc(q)} <button class="pill" data-say="${esc(q)}" style="min-height:32px;font-size:13px">hear</button></div><div class="opts">${opts.map(o=>`<button class="op" data-o="${o}"><span class="pic" data-k="${o}"></span>${esc(o)}</button>`).join('')}</div><div class="fb"></div></div>`}).join('');
+  document.querySelectorAll('.pic[data-k]').forEach(el=>pic(el.dataset.k).then(u=>{if(u&&el.isConnected)el.innerHTML=`<img src="${u}" alt="">`}));
+  $('score').textContent=score[1]?`${score[0]} of ${score[1]} first try`:''};
+$('story').addEventListener('click',e=>{const s=e.target.closest('.sent');if(!s)return;document.querySelectorAll('.sent').forEach(x=>x.classList.remove('lit'));s.classList.add('lit');say(s.textContent)});
+$('qs').addEventListener('click',e=>{const h=e.target.closest('[data-say]');if(h){say(h.dataset.say);return}
+  const op=e.target.closest('.op');if(!op)return;const qq=op.closest('.qq');const o=op.dataset.o;say(o);
+  if(op.dataset.armed!=='1'){[...op.parentElement.children].forEach(c=>c.dataset.armed='0');op.dataset.armed='1';return}
+  if(qq.dataset.done)return;qq.dataset.done='1';score[1]++;const ok=o===qq.dataset.a;if(ok)score[0]++;
+  [...op.parentElement.children].forEach(c=>{if(c.dataset.o===qq.dataset.a)c.classList.add('yes')});if(!ok)op.classList.add('no');
+  const fb=qq.querySelector('.fb');fb.textContent=ok?'Yes.':'Not that one. Look back at the story.';fb.className='fb'+(ok?'':' bad');setTimeout(()=>say(fb.textContent),500);$('score').textContent=`${score[0]} of ${score[1]} first try`});
+$('pickrow').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;si=+b.dataset.s;draw()});
+$('next').onclick=()=>{si=(si+1)%STORIES.length;draw()};
+$('readall').onclick=()=>{const ss=[...document.querySelectorAll('.sent')];let n=0;const step=()=>{if(n>=ss.length){ss.forEach(x=>x.classList.remove('lit'));return}ss.forEach(x=>x.classList.remove('lit'));ss[n].classList.add('lit');say(ss[n].textContent,()=>{n++;setTimeout(step,400)})};step()};
+$('print').onclick=()=>print();
+AAC.deco($('deco'),[['book',8,18,70,-8],['../talker/symbols/read.svg',86,22,60,10],['question',80,72,50,-12]]);
+draw();
+}
+</script>
+</body>
+</html>
