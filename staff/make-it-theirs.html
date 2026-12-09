@@ -77,6 +77,14 @@
     </div>
     <div class="row" style="margin-top:12px"><div><label for="ini">Student initials</label><input id="ini" maxlength="5" placeholder="J.R." autocomplete="off"></div><div><label for="start">Start date</label><input id="start" type="date"></div></div>
     <p class="hint">Initials only. Nothing you type here is saved or sent anywhere.</p>
+    <label>Due dates</label>
+    <div class="seg three" id="due" style="margin-bottom:6px">
+      <label><input type="radio" name="due" value="auto" checked><span>Count for me</span></label>
+      <label><input type="radio" name="due" value="pick"><span>I'll pick</span></label>
+      <label><input type="radio" name="due" value="blank"><span>Write in by hand</span></label>
+    </div>
+    <p class="hint" id="dueHint">Counts school days from the start date: 5 for the SLP, 10 for everyone else. Weekends are skipped, holidays are not.</p>
+    <div class="row" id="pickRow" hidden><div><label for="d1">SLP items due</label><input id="d1" type="date"></div><div><label for="d2">Everyone else due</label><input id="d2" type="date"></div></div>
     <div class="row"><div><label for="slp">Site SLP</label><input id="slp" autocomplete="off"></div><div><label for="teacher">Teacher</label><input id="teacher" autocomplete="off"></div></div>
   </fieldset>
   <fieldset><legend>“About me” messages</legend>
@@ -125,7 +133,10 @@ function plus(dateStr,days){const d=new Date(dateStr+'T12:00:00');if(isNaN(d))re
 const li=a=>`<ul class="r-list">${a.map(x=>`<li><span>${x}</span></li>`).join('')}</ul>`;
 function render(){
  const app=APPS[val('app')],lg=val('lang'),start=$('start').value;
- const w1=plus(start,5),w2=plus(start,10);
+ const due=val('due'),pk=d=>d?fmt(new Date(d+'T12:00:00')):'';
+ const w1=due==='blank'?'__________':due==='pick'?pk($('d1').value):plus(start,5),w2=due==='blank'?'__________':due==='pick'?pk($('d2').value):plus(start,10);
+ $('pickRow').hidden=due!=='pick';
+ $('dueHint').textContent=due==='pick'?'Pick a date for each. Leave one empty to show the end of that week instead.':due==='blank'?'The sheet prints a blank line next to each section for you to write the dates in.':'Counts school days from the start date: 5 for the SLP, 10 for everyone else. Weekends are skipped, holidays are not.';
  const picks=[...$('msgs').querySelectorAll('input:checked')].map(i=>MSGS.find(m=>m[0]===i.value));
  const provs=[...$('provs').querySelectorAll('input:checked')].map(i=>i.value);
  const msgHtml=picks.length?`<div class="msgs">${picks.map(m=>lg==='es'?`<div class="msg">${esc(m[3])}</div>`:lg==='both'?`<div class="msg">${esc(m[2])}<em>${esc(m[3])}</em></div>`:`<div class="msg">${esc(m[2])}</div>`).join('')}</div>`:'<p class="r-lead">No messages picked yet.</p>';
