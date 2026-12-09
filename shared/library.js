@@ -263,7 +263,11 @@ window.AAC_LIBRARY=[
 {id:'s-devinfo',type:'tool',staff:1,who:['slp','teacher'],t:['device'],lang:'en',ic:'phone',
  en:'AAC Device Information Sheet',es:'Hoja de información del dispositivo',
  den:'Serial, app settings, backup and contacts on one printed page.',des:'Número de serie, ajustes y respaldo en una página.',
- url:'../staff/device-info.html',k:'serial asset tag backup settings'}
+ url:'../staff/device-info.html',k:'serial asset tag backup settings'},
+{id:'s-theirs',type:'tool',staff:1,who:['slp','teacher','para'],t:['start','device'],lang:'en',ic:'star',
+ en:'Make It Theirs: First Two Weeks',es:'Hazlo suyo: las primeras dos semanas',
+ den:'A one-page checklist for the site SLP to hand out: About me messages, people and favorites, and who adds what in the first two weeks.',des:'Una lista de una página para personalizar un dispositivo nuevo en las primeras dos semanas.',
+ url:'../staff/make-it-theirs.html',k:'personalize customize new device first week about me self advocacy people photos avatar privacy favorites providers'}
 ];
 window.AAC_LIBRARY_SYM=sym;
 })();
