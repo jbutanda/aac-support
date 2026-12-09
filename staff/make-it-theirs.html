@@ -66,7 +66,7 @@
 
 <div class="wrap" role="main">
 <section class="entry" id="entry">
-  <p class="rule"><b>For the site SLP.</b> Fill this in at the first team check-in, print it, and give a copy to the teacher, the para and the family. Everything here can happen in the first two weeks. Words for each service come later, with you.</p>
+  <p class="rule"><b>For the site SLP.</b> Fill this in at the first team check-in, print it, and give a copy to the teacher, the para and the family. Everything here can happen in the first two weeks. After that, each person keeps adding words for their own setting.</p>
   <fieldset><legend>The student and the app</legend>
     <label>App</label>
     <div class="seg" id="app">
@@ -131,10 +131,10 @@ function render(){
  const msgHtml=picks.length?`<div class="msgs">${picks.map(m=>lg==='es'?`<div class="msg">${esc(m[3])}</div>`:lg==='both'?`<div class="msg">${esc(m[2])}<em>${esc(m[3])}</em></div>`:`<div class="msg">${esc(m[2])}</div>`).join('')}</div>`:'<p class="r-lead">No messages picked yet.</p>';
  const meta=[['Student',$('ini').value||'______'],['App',app.n],['Started',start?fmt(new Date(start+'T12:00:00')):'______'],['Site SLP',$('slp').value||'______'],['Teacher',$('teacher').value||'______']];
  $('sheet').innerHTML=`
- <div class="r-head"><img src="${LOGO}" alt=""><div><div class="org">RIALTO UNIFIED SCHOOL DISTRICT · AAC</div><h2>Make It Theirs: First Two Weeks</h2><div class="sub">A few quick additions so this device feels like the student's own. Deeper changes come later, with the SLP.</div></div></div>
+ <div class="r-head"><img src="${LOGO}" alt=""><div><div class="org">RIALTO UNIFIED SCHOOL DISTRICT · AAC</div><h2>Make It Theirs: First Two Weeks</h2><div class="sub">A few quick additions so this device feels like the student's own. After that, everyone keeps adding words for their own setting.</div></div></div>
  <div class="r-meta">${meta.map(m=>`<span><b>${m[0]}:</b> ${esc(m[1])}</span>`).join('')}</div>
  <div class="r-sec">Site SLP<span>by ${w1||'the end of week 1'}</span></div>
- ${li(['Set a voice that fits the student’s age and gender, in the language the family uses (or both).','Make sure <b>stop, help, break, bathroom, hurt</b> and <b>all done</b> are on the home page or one tap away.','Add the About me messages below, with the student and family. Put them in one folder called <b>About me</b>.','Give a copy of this sheet to the teacher, the para and the family. Back up the device.'])}
+ ${li(['Set a voice that fits the student’s age and gender, in the language the family uses (or both).','Use the app’s search to find <b>stop, help, break, bathroom, hurt</b> and <b>all done</b>. Add or unhide any that are missing, and make sure each is on the home page or one tap away.','Add the About me messages below, with the student and family. Put them in one folder called <b>About me</b>.','Give a copy of this sheet to the teacher, the para and the family. Back up the device.'])}
  <div class="r-sec">About me messages<span>the student’s own words, ready to say to anyone</span></div>
  ${msgHtml}
  <div class="cols">
@@ -148,7 +148,7 @@ function render(){
   ${li(['Family members and pets, by name.','3 to 5 favorites: foods, toys, shows, songs or games.','A few places you go together, like the park or a relative’s house.'])}</div>
   <div><div class="r-sec">Every provider<span>by ${w2||'the end of week 2'}</span></div>
   ${provs.length?`<div class="prov">${li(provs.map(p=>`<b>${esc(p)}:</b> name, photo, room`))}</div>`:''}
-  <p class="r-lead" style="margin-top:3pt">Add your name, your photo and a photo of your room or door. Words for your service come later, with the SLP.</p></div>
+  <p class="r-lead" style="margin-top:3pt">Add your name, your photo and a photo of your room or door. Words for your service come later, and you add those too.</p></div>
  </div>
  <div class="box"><h3>Privacy, every time</h3>
   <p><b>No photos of any student</b>, including the student who uses this device. Use an avatar or a symbol instead.</p>
