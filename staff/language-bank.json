@@ -6,7 +6,7 @@
       "profile",
       "total-comm"
     ],
-    "text": "[Student] communicates through a total communication approach, using a combination of [list all modes observed: e.g., natural speech, vocalizations, gestures, facial expression, body language, American Sign Language signs, and a speech-generating device (iPad with [app])]. All of [his/her/their] communication forms are recognized and responded to by [his/her/their] educational team as valid, meaningful, and intentional. The team presumes competence: [Student] is provided access to robust vocabulary and age-respectful language models regardless of current expressive output. No single modality is prioritized over others; the goal is for [Student] to have access to the full range of communication tools that allow [he/she/they] to express [himself/herself/themselves] most effectively in any context.",
+    "text": "[Student] communicates through a total communication approach, using a combination of [list all modes observed: e.g., natural speech, vocalizations, gestures, facial expression, body language, American Sign Language signs, and a speech-generating device (iPad with [app])]. All of [his/her/their] communication forms are recognized and responded to by [his/her/their] educational team as valid, meaningful, and intentional. The team presumes competence: [Student] is provided access to robust vocabulary and age-respectful language models regardless of current expressive output. No single modality is prioritized over others; the goal is for [Student] to have access to the full range of communication tools that allow [him/her/them] to express [himself/herself/themselves] most effectively in any context.",
     "note": "Replace the app placeholder with the student's actual system. Keep the presumption-of-competence sentence; it frames every goal that follows."
   },
   {
@@ -16,7 +16,7 @@
       "profile",
       "total-comm"
     ],
-    "text": "[Student] uses natural speech as part of [his/her/their] communication repertoire. [his/her/their] speech is [describe intelligibility and consistency: e.g., most intelligible to familiar communication partners in structured contexts and less consistent in novel or high-demand situations]. [Student]'s verbal output includes [describe: e.g., single words, word approximations, scripted phrases, and echolalic speech that is often communicative in context]. Natural speech is one of several communication tools available to [Student], and the educational team responds to and builds upon all communicative attempts regardless of modality."
+    "text": "[Student] uses natural speech as part of [his/her/their] communication repertoire. [His/Her/Their] speech is [describe intelligibility and consistency: e.g., most intelligible to familiar communication partners in structured contexts and less consistent in novel or high-demand situations]. [Student]'s verbal output includes [describe: e.g., single words, word approximations, scripted phrases, and echolalic speech that is often communicative in context]. Natural speech is one of several communication tools available to [Student], and the educational team responds to and builds upon all communicative attempts regardless of modality."
   },
   {
     "cat": "profile",
@@ -26,7 +26,7 @@
       "total-comm",
       "tier2"
     ],
-    "text": "[Student] has access to [device and app: e.g., an iPad with Proloquo2Go] as part of [his/her/their] total communication system. [he/she/they] uses the device [describe current level of use: e.g., across familiar routines with partner support, or independently to initiate communication in preferred contexts], selecting by [access method: e.g., direct touch]. Current operational skills include [describe: e.g., navigating to two folders, clearing the message bar, and locating core vocabulary on the home page]. The device supports [Student]'s language expression by providing a consistent, robust vocabulary that complements [his/her/their] other communication forms. Device use is not treated as a replacement for any other modality; it is one option within a flexible, multimodal system.",
+    "text": "[Student] has access to [device and app: e.g., an iPad with Proloquo2Go] as part of [his/her/their] total communication system. [Student] uses the device [describe current level of use: e.g., across familiar routines with partner support, or independently to initiate communication in preferred contexts], selecting by [access method: e.g., direct touch]. Current operational skills include [describe: e.g., navigating to two folders, clearing the message bar, and locating core vocabulary on the home page]. The device supports [Student]'s language expression by providing a consistent, robust vocabulary that complements [his/her/their] other communication forms. Device use is not treated as a replacement for any other modality; it is one option within a flexible, multimodal system.",
     "note": "Name the access method and at least two operational skills. Reviewers look for both when a device is on the IEP."
   },
   {
@@ -36,7 +36,7 @@
       "profile",
       "total-comm"
     ],
-    "text": "[Student] uses [American Sign Language signs / Signed English / key word signing / idiosyncratic gestures] as part of [his/her/their] expressive communication system. [he/she/they] demonstrates a functional sign vocabulary of approximately [number] signs used consistently across settings, including [examples: e.g., MORE, FINISHED, EAT, HELP, NO]. Signs are recognized and responded to by [familiar staff and family / all classroom staff]. The educational team supports [Student]'s continued use and expansion of signing as a valued part of [his/her/their] communication repertoire."
+    "text": "[Student] uses [American Sign Language signs / Signed English / key word signing / idiosyncratic gestures] as part of [his/her/their] expressive communication system. [Student] demonstrates a functional sign vocabulary of approximately [number] signs used consistently across settings, including [examples: e.g., MORE, FINISHED, EAT, HELP, NO]. Signs are recognized and responded to by [familiar staff and family / all classroom staff]. The educational team supports [Student]'s continued use and expansion of signing as a valued part of [his/her/their] communication repertoire."
   },
   {
     "cat": "profile",
@@ -45,7 +45,7 @@
       "profile",
       "total-comm"
     ],
-    "text": "[Student]'s communicative effectiveness varies with partner familiarity. [he/she/they] communicates most reliably and spontaneously with [familiar communication partners such as primary classroom staff and family members]. With less familiar partners, [Student] may require [describe: e.g., additional wait time, environmental cues, or partner-initiated communication opportunities] to communicate successfully. A core goal of [Student]'s communication program is to expand the range of partners and contexts in which [he/she/they] can communicate effectively using any available modality."
+    "text": "[Student]'s communicative effectiveness varies with partner familiarity. [Student] communicates most reliably and spontaneously with [familiar communication partners such as primary classroom staff and family members]. With less familiar partners, [Student] may require [describe: e.g., additional wait time, environmental cues, or partner-initiated communication opportunities] to communicate successfully. A core goal of [Student]'s communication program is to expand the range of partners and contexts in which [he/she/they] can communicate effectively using any available modality."
   },
   {
     "cat": "profile",
@@ -53,7 +53,7 @@
     "tags": [
       "profile"
     ],
-    "text": "[Student]'s receptive language skills are an important component of [his/her/their] overall communication profile. [he/she/they] demonstrates [describe: e.g., consistent response to [his/her/their] name, comprehension of routine directives with gestural cues, and emerging understanding of two-step instructions in familiar contexts]. [Student] benefits from [describe supports: e.g., slow rate of speech, visual supports paired with verbal directions, reduced linguistic complexity, and consistent vocabulary across environments]. Receptive and expressive communication are addressed together within [his/her/their] communication program."
+    "text": "[Student]'s receptive language skills are an important component of [his/her/their] overall communication profile. [Student] demonstrates [describe: e.g., consistent response to [his/her/their] name, comprehension of routine directives with gestural cues, and emerging understanding of two-step instructions in familiar contexts]. [Student] benefits from [describe supports: e.g., slow rate of speech, visual supports paired with verbal directions, reduced linguistic complexity, and consistent vocabulary across environments]. Receptive and expressive communication are addressed together within [his/her/their] communication program."
   },
   {
     "cat": "profile",
@@ -75,7 +75,7 @@
       "plaafp",
       "total-comm"
     ],
-    "text": "[Student] currently receives communication support through the RUSD AAC Program. [he/she/they] has access to a classroom AAC system ([app] on a shared classroom iPad and core vocabulary boards) throughout the school day as one component of [his/her/their] broader communication system. [Student] currently uses [describe all modes: e.g., vocalizations, reaching and pointing, and emerging use of the classroom device] to communicate wants, needs, and preferences. Staff provide aided language input by modeling vocabulary on the classroom device during routines and respond to all of [Student]'s communication attempts across modalities. Communication has been observed most consistently during [describe contexts]. Data from the classroom weekly data sheet show [summarize: e.g., an average of X spontaneous device selections per day over the past Y weeks].",
+    "text": "[Student] currently receives communication support through the RUSD AAC Program. [Student] has access to a classroom AAC system ([app] on a shared classroom iPad and core vocabulary boards) throughout the school day as one component of [his/her/their] broader communication system. [Student] currently uses [describe all modes: e.g., vocalizations, reaching and pointing, and emerging use of the classroom device] to communicate wants, needs, and preferences. Staff provide aided language input by modeling vocabulary on the classroom device during routines and respond to all of [Student]'s communication attempts across modalities. Communication has been observed most consistently during [describe contexts]. Data from the classroom weekly data sheet show [summarize: e.g., an average of X spontaneous device selections per day over the past Y weeks].",
     "note": "Pull the number from the classroom weekly data sheet. A present level with a number is much harder to dispute than a description.",
     "template": "{{S}} currently receives communication support through the RUSD AAC Program. {{He}} has access to a classroom AAC system ({{app}} on a shared classroom iPad and core vocabulary boards) throughout the school day as one component of {{his}} broader communication system. {{S}} currently uses {{modalities}} to communicate {{functions_observed}}. Staff provide aided language input by modeling vocabulary on the classroom device during routines and respond to all of {{S}}'s communication attempts across modalities. Communication has been observed most consistently during {{settings}} and with {{partners}}. {{strength_sentence}} Data from {{data_source}} show {{baseline_sentence}}. {{concern_sentence}}"
   },
@@ -87,7 +87,7 @@
       "plaafp",
       "total-comm"
     ],
-    "text": "[Student] currently communicates through a multimodal system that includes [list all modalities: e.g., natural speech, vocalizations, gestures, and an iPad with [app]]. [he/she/they] uses [his/her/their] communication system most effectively during [describe contexts] and with [familiar partners / all communication partners]. Observed communication functions include [list: e.g., requesting preferred items, protesting non-preferred activities, greeting familiar adults, and commenting during shared activities]. Baseline data collected [dates] show [e.g., X spontaneous and Y prompted messages per session, average utterance length of Z symbols]. The classroom team responds to all communicative acts regardless of modality. [Student]'s individualized communication plan supports vocabulary expansion, partner training, and increased communication across all settings and partners.",
+    "text": "[Student] currently communicates through a multimodal system that includes [list all modalities: e.g., natural speech, vocalizations, gestures, and an iPad with [app]]. [Student] uses [his/her/their] communication system most effectively during [describe contexts] and with [familiar partners / all communication partners]. Observed communication functions include [list: e.g., requesting preferred items, protesting non-preferred activities, greeting familiar adults, and commenting during shared activities]. Baseline data collected [dates] show [e.g., X spontaneous and Y prompted messages per session, average utterance length of Z symbols]. The classroom team responds to all communicative acts regardless of modality. [Student]'s individualized communication plan supports vocabulary expansion, partner training, and increased communication across all settings and partners.",
     "note": "Fill the baseline sentence with real counts. Every goal below assumes this starting point exists.",
     "template": "{{S}} currently communicates through a multimodal system that includes {{modalities}}. {{He}} uses {{his}} communication system most effectively during {{settings}} and with {{partners}}. Observed communication functions include {{functions_observed}}; functions that are emerging or not yet observed include {{functions_gap}}. {{strength_sentence}} Baseline data from {{data_source}} show {{baseline_sentence}}. {{concern_sentence}} The classroom team responds to all communicative acts regardless of modality. {{S}}'s individualized communication plan supports vocabulary expansion, partner training, and increased communication across all settings and partners. {{home_lang_sentence}}"
   },
@@ -125,7 +125,7 @@
       "tier2",
       "tier3"
     ],
-    "text": "[Student]'s communication profile directly affects [his/her/their] ability to access the academic curriculum, demonstrate knowledge, participate in classroom routines, and engage with peers and adults across the school day. Without a reliable means of expression, [Student] [describe observed impact: e.g., is unable to answer content questions, request a break, or participate in peer interaction]. When [Student]'s full communication system is recognized and supported, including [list modalities], [he/she/they] demonstrates increased engagement, reduced frustration, and greater participation. The educational team's consistent recognition of and response to all communication forms is essential to [Student]'s educational progress. Communication supports documented in this IEP are designed to ensure [Student] has the tools, partners, and environment needed to communicate effectively throughout the school day.",
+    "text": "[Student]'s communication profile directly affects [his/her/their] ability to access the academic curriculum, demonstrate knowledge, participate in classroom routines, and engage with peers and adults across the school day. Without a reliable means of expression, [Student] [describe observed impact: e.g., is unable to answer content questions, request a break, or participate in peer interaction]. When [Student]'s full communication system is recognized and supported, including [list modalities], [Student] demonstrates increased engagement, reduced frustration, and greater participation. The educational team's consistent recognition of and response to all communication forms is essential to [Student]'s educational progress. Communication supports documented in this IEP are designed to ensure [Student] has the tools, partners, and environment needed to communicate effectively throughout the school day.",
     "note": "Keep the 'without' sentence. The AT determination rests on what happens when the support is absent."
   },
   {
@@ -136,7 +136,7 @@
       "family",
       "total-comm"
     ],
-    "text": "[Parent/Guardian] report that [Student] communicates at home using [describe home communication: e.g., natural speech, gestures, and vocalizations], and that [he/she/they] is [describe: e.g., most communicative during mealtimes and preferred play activities]. The family's home language is [language], and [Student] is exposed to [languages] at home. The family [has/has not] been introduced to [Student]'s AAC system and [is/is not] currently using it at home. Family members have been invited to observe [Student]'s communication in the classroom and have received information about [his/her/their] total communication system in [language]. Family communication preferences, home language, and cultural considerations have been incorporated into [Student]'s communication program planning, including [describe: e.g., bilingual vocabulary on the device].",
+    "text": "[Parent/Guardian] report that [Student] communicates at home using [describe home communication: e.g., natural speech, gestures, and vocalizations], and that [Student] is [describe: e.g., most communicative during mealtimes and preferred play activities]. The family's home language is [language], and [Student] is exposed to [languages] at home. The family [has/has not] been introduced to [Student]'s AAC system and [is/is not] currently using it at home. Family members have been invited to observe [Student]'s communication in the classroom and have received information about [his/her/their] total communication system in [language]. Family communication preferences, home language, and cultural considerations have been incorporated into [Student]'s communication program planning, including [describe: e.g., bilingual vocabulary on the device].",
     "cite": "EC 56345(b)(2) (linguistically appropriate goals, objectives, programs and services)",
     "note": "Home language is a required consideration in California and is often missing from AAC sections. State it even when the home language is English."
   },
@@ -159,10 +159,10 @@
       "tier1",
       "tier2"
     ],
-    "text": "The IEP team considered whether [Student] requires assistive technology devices or services in order to receive a free appropriate public education (IDEA 34 CFR 300.324(a)(2)(v); EC 56341.1(b)(5)). The team determined that [Student] requires access to augmentative and alternative communication as part of [his/her/their] total communication system. [Student] will have access to [app] on a [classroom / district-managed] iPad throughout the school day, including [list settings: e.g., general education, specialized academic instruction, recess, lunch, and transportation]. This technology supports [Student]'s ability to express language across a broader range of contexts and partners and is intended to complement, not replace, [his/her/their] other communication modalities. Assistive technology services provided include staff training in aided language input and partner responsiveness, vocabulary customization, and device maintenance. The team also considered whether [Student] requires access to the device outside of school and determined [that home access is necessary for FAPE / that home access is not necessary at this time; this will be revisited at the next review].",
+    "text": "The IEP team considered whether [Student] requires assistive technology devices or services in order to receive a free appropriate public education (IDEA 34 CFR 300.324(a)(2)(v); EC 56341.1(b)(5)). The team determined that [Student] requires access to augmentative and alternative communication as part of [his/her/their] total communication system. [Student] will have access to [app] on a [classroom / district-managed] iPad throughout the school day, including [list settings: e.g., general education, specialized academic instruction, recess, lunch, and transportation]. This technology supports [Student]'s ability to express language across a broader range of contexts and partners and is intended to complement, not replace, [his/her/their] other communication modalities. Assistive technology services provided include one-time Parent/Staff/Student AAC training (60 minutes), vocabulary customization, and device maintenance (see Other Supports). The team also considered whether [Student] requires access to the device outside of school and determined [that home access is necessary for FAPE / that home access is not necessary at this time; this will be revisited at the next review].",
     "cite": "34 CFR 300.324(a)(2)(v); 34 CFR 300.105; EC 56341.1(b)(5) and (c); EC 56040.3(a)",
-    "note": "Use 'requires,' not 'benefits from.' EC 56341.1(c) directs the team to state that the student needs the device for FAPE. Always complete the home-access sentence; EC 56040.3 requires a case-by-case decision.",
-    "template": "The IEP team considered whether {{S}} requires assistive technology devices or services in order to receive a free appropriate public education (IDEA 34 CFR 300.324(a)(2)(v); EC 56341.1(b)(5)). The team determined that {{S}} requires access to augmentative and alternative communication as part of {{his}} total communication system. {{S}} will have access to {{app}} on a {{devicekind}} throughout the school day, including {{settings}}. This technology supports {{S}}'s ability to express language across a broader range of contexts and partners and is intended to complement, not replace, {{his}} other communication modalities. Assistive technology services provided include staff training in aided language input and partner responsiveness, vocabulary customization, and device maintenance (see Other Supports). The team also considered whether {{S}} requires access to the device outside of school and determined {{home_determination}}."
+    "note": "Use 'requires,' not 'benefits from.' EC 56341.1(c) directs the team to state that the student needs the device for FAPE. Always complete the home-access sentence; EC 56040.3 requires a case-by-case decision. Naming the training here is fine; Special Factors is where the team discusses what the student needs. Enter the training itself under Other Supports.",
+    "template": "The IEP team considered whether {{S}} requires assistive technology devices or services in order to receive a free appropriate public education (IDEA 34 CFR 300.324(a)(2)(v); EC 56341.1(b)(5)). The team determined that {{S}} requires access to augmentative and alternative communication as part of {{his}} total communication system. {{S}} will have access to {{app}} on a {{devicekind}} throughout the school day, including {{settings}}. This technology supports {{S}}'s ability to express language across a broader range of contexts and partners and is intended to complement, not replace, {{his}} other communication modalities. Assistive technology services provided include one-time Parent/Staff/Student AAC training (60 minutes), vocabulary customization, and device maintenance (see Other Supports). The team also considered whether {{S}} requires access to the device outside of school and determined {{home_determination}}."
   },
   {
     "cat": "at-factors",
@@ -241,9 +241,9 @@
       "at-factors",
       "family"
     ],
-    "text": "Access to AAC does not reduce or replace natural speech development. Systematic reviews spanning more than two decades, including Millar, Light, and Schlosser (2006), Schlosser and Wendt (2008), and more recent reviews such as Pope, Light, and Laubscher (2024), have found that AAC intervention does not hinder speech production; most studies report either no change or an increase in spoken words, and no study has reported a decrease. ASHA's evidence summaries reach the same conclusion. [Student]'s total communication approach is designed to build on all of [his/her/their] communication strengths, including natural speech, and all modalities are actively encouraged and responded to throughout the school day.",
-    "cite": "Millar, Light & Schlosser (2006), JSLHR; Schlosser & Wendt (2008), AJSLP; Pope, Light & Laubscher (2024), J Autism Dev Disord; ASHA Evidence Maps",
-    "note": "The three reviews are named so a family or advocate can look them up. Keep them; the claim without a source is weaker."
+    "text": "Access to AAC does not reduce or replace natural speech development. Systematic reviews, including Millar, Light, and Schlosser (2006) and Schlosser and Wendt (2008), have found that AAC intervention does not hinder speech production; most studies report either no change or an increase in spoken words, and no study has reported a decrease. ASHA's evidence summaries reach the same conclusion. [Student]'s total communication approach is designed to build on all of [his/her/their] communication strengths, including natural speech, and all modalities are actively encouraged and responded to throughout the school day.",
+    "cite": "Millar, Light & Schlosser (2006), JSLHR; Schlosser & Wendt (2008), AJSLP; ASHA Evidence Maps",
+    "note": "The two reviews are named so a family or advocate can look them up. Keep them; the claim without a source is weaker."
   },
   {
     "cat": "other-supports",
@@ -254,11 +254,28 @@
       "tier3",
       "other-supports"
     ],
-    "text": "In addition to the AAC device, the IEP team identifies the following assistive technology services as necessary for [Student] to benefit from the device: (1) training for classroom staff in aided language input, partner responsiveness, and device management, provided by [site SLP / District AAC Specialist] at the start of the year and as staff change; (2) training for [Student] in operational use of the device as part of direct or consultative SLP services; (3) family training in [language]; (4) vocabulary customization and programming by the SLP [frequency]; and (5) device maintenance, charging, and a replacement plan if the device is lost or damaged, coordinated by [site contact].",
+    "text": "In addition to the AAC device, the IEP team identifies the following assistive technology services as necessary for [Student] to benefit from the device: (1) one-time Parent/Staff/Student AAC training by qualified staff, 60 minutes, with family training offered in [language] (see the Parent/Staff/Student AAC Training entry); (2) vocabulary customization and programming by the SLP [frequency]; and (3) device maintenance, charging, and a replacement plan if the device is lost or damaged, coordinated by [site contact].",
     "cite": "34 CFR 300.6(a)-(f); 20 USC 1401(2)",
-    "note": "Enter on the FAPE page under Other Supports, not as a service line (there is no AAC service code) and not under accommodations. IDEA defines AT services separately from devices; a device with no documented services is the most common gap in AAC sections.",
-    "template": "Assistive technology services necessary for {{S}} to benefit from {{his}} AAC system: (1) training for classroom staff in aided language input, partner responsiveness, and device management, provided by the site SLP or District AAC Specialist at the start of the year and within two weeks of any staffing change; (2) training for {{S}} in operational use of the device within SLP services; (3) family training in {{home_lang}}, at least once during the IEP year{{family_home_clause}}; (4) vocabulary customization and programming by the SLP; and (5) device maintenance, charging, backup of the vocabulary file, and a replacement plan if the device is lost or damaged, coordinated by the site SLP.",
-    "short": "AAC staff and parent training in {{home_lang}}.\nSLP collaboration with staff about AAC implementation and data.\nAAC vocabulary customization, programming, and device maintenance by SLP."
+    "note": "Enter on the FAPE page under Other Supports, after accommodations and modifications, not as a service line (there is no AAC service code). Put the training on its own line using the Parent/Staff/Student AAC Training entry. IDEA defines AT services separately from devices; a device with no documented services is the most common gap in AAC sections.",
+    "template": "Assistive technology services necessary for {{S}} to benefit from {{his}} AAC system: (1) one-time Parent/Staff/Student AAC training by qualified staff, 60 minutes, with family training offered in {{home_lang}}; (2) vocabulary customization and programming by the SLP; and (3) device maintenance, charging, backup of the vocabulary file, and a replacement plan if the device is lost or damaged, coordinated by the site SLP.",
+    "short": "Parent/Staff/Student AAC training: one-time AAC training by qualified staff for parent, teacher, and student (family training in {{home_lang}}). Frequency: 1 time, 60 minutes.\nSLP collaboration with staff about AAC implementation and data.\nAAC vocabulary customization, programming, and device maintenance by SLP."
+  },
+  {
+    "cat": "other-supports",
+    "label": "Other Supports: Parent/Staff/Student AAC Training",
+    "tags": [
+      "tier1",
+      "tier2",
+      "tier3",
+      "other-supports",
+      "family",
+      "total-comm"
+    ],
+    "text": "Parent/Staff/Student AAC Training: One-time AAC training by qualified staff for [Student]'s parent(s), teacher, classroom staff, and [Student]. Frequency: 1 time. Duration: 60 minutes. Training covers [Student]'s total communication system, recognizing and responding to every communication form (speech, vocalization, gesture, sign, and device), modeling on the device during instruction and routines, wait time, and device charging and care. Family training is offered in [language], [in person / virtually].",
+    "template": "Parent/Staff/Student AAC Training: One-time AAC training by qualified staff for {{S}}'s parent(s), teacher, classroom staff, and {{S}}. Frequency: 1 time. Duration: 60 minutes. Training covers {{S}}'s total communication system, recognizing and responding to every communication form (speech, vocalization, gesture, sign, and device), modeling on the device during instruction and routines, wait time, and device charging and care. Family training is offered in {{home_lang}}.",
+    "short": "Parent/Staff/Student AAC training: one-time AAC training by qualified staff for parent, teacher, and student. Frequency: 1 time, 60 minutes.",
+    "cite": "34 CFR 300.6(e)-(f); 34 CFR 300.320(a)(4)",
+    "note": "Enter on the FAPE page under Other Supports, after accommodations and modifications. It can also be named in AT Special Factors, where the team discusses what the student needs. If classroom staff change during the year, the team can amend to add a session."
   },
   {
     "cat": "goals",
@@ -320,8 +337,22 @@
       "tier3",
       "total-comm"
     ],
-    "text": "Baseline: [Student] currently [describe: e.g., waves when prompted; does not initiate greetings]. Goal: Given natural social opportunities across the school day (e.g., arrival, departure, transitions, shared meals), [Student] will initiate or respond to a social communication exchange, including greetings, farewells, or brief social comments, using any recognized communication form in [4 out of 5] observed opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
-    "template": "Baseline: {{S}} currently {{bl_social}}. Goal: Given natural social opportunities across the school day (e.g., arrival, departure, transitions, shared meals), {{S}} will initiate or respond to a social communication exchange, including greetings, farewells, or brief social comments, using any recognized communication form in 4 out of 5 observed opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
+    "text": "Baseline: [Student] currently [describe: e.g., waves when prompted; does not initiate greetings]. Goal: Given natural social opportunities across the school day (e.g., arrival, departure, transitions), [Student] will initiate a greeting or farewell to a familiar adult or peer using any recognized communication form in [4 out of 5] observed opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "template": "Baseline: {{S}} currently {{bl_social}}. Goal: Given natural social opportunities across the school day (e.g., arrival, departure, transitions), {{S}} will initiate a greeting or farewell to a familiar adult or peer using any recognized communication form in 4 out of 5 observed opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods.",
+    "note": "One skill: starting the exchange. For answering someone else's greeting, use Responding to Greetings."
+  },
+  {
+    "cat": "goals",
+    "label": "Goal: Responding to Greetings (Any Modality)",
+    "tags": [
+      "goal",
+      "tier2",
+      "tier3",
+      "total-comm"
+    ],
+    "text": "Baseline: [Student] currently [describe: e.g., looks away or does not respond when greeted]. Goal: When a familiar adult or peer greets [Student] or says goodbye, [Student] will respond with a greeting or farewell using any recognized communication form within [10] seconds in [4 out of 5] observed opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "template": "Baseline: {{S}} currently {{bl_social}}. Goal: When a familiar adult or peer greets {{S}} or says goodbye, {{S}} will respond with a greeting or farewell using any recognized communication form within 10 seconds in 4 out of 5 observed opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods.",
+    "note": "One skill: answering a greeting. Often the first step before initiating."
   },
   {
     "cat": "goals",
@@ -343,9 +374,9 @@
       "tier2",
       "tier3"
     ],
-    "text": "Baseline: [Student] currently uses [number] core words on [his/her/their] device ([list]) primarily for [function]. Goal: Given aided language input and natural opportunities, [Student] will use [target number] core vocabulary words (e.g., GO, STOP, MORE, HELP, DIFFERENT, LIKE) for at least [3] different communication functions (requesting, commenting, protesting, directing others, asking) across [2] settings by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
-    "note": "Targets breadth of use, not vocabulary count. Strong choice for a student stuck at requesting.",
-    "template": "Baseline: {{S}} currently uses {{words}} words on {{his}} system, primarily for {{functions_observed}}. Goal: Given aided language input and natural opportunities, {{S}} will use {{words_target}} core vocabulary words (e.g., GO, STOP, MORE, HELP, DIFFERENT, LIKE) for at least 3 different communication functions across 2 settings by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
+    "text": "Baseline: [Student] currently uses [number] core words on [his/her/their] device ([list]), primarily for [function]. Goal: Given aided language input and natural opportunities, [Student] will use a core vocabulary word (e.g., GO, STOP, MORE, HELP, DIFFERENT, LIKE) for a function other than requesting (e.g., commenting, protesting, directing others, asking) in [4 out of 5] opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "note": "One skill: using core words beyond requesting. Count the function, not the number of words. Strong choice for a student stuck at requesting.",
+    "template": "Baseline: {{S}} currently uses {{words}} words on {{his}} system, primarily for {{functions_observed}}. Goal: Given aided language input and natural opportunities, {{S}} will use a core vocabulary word (e.g., GO, STOP, MORE, HELP, DIFFERENT, LIKE) for a function other than requesting (e.g., commenting, protesting, directing others, asking) in 4 out of 5 opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
   },
   {
     "cat": "goals",
@@ -356,8 +387,8 @@
       "tier3",
       "total-comm"
     ],
-    "text": "Baseline: [Student] currently communicates [describe] with [familiar partners only / in one setting]. Goal: Given communication opportunities with [familiar and less familiar] communication partners across [2 or more] settings, [Student] will use any available communication form to successfully convey a want, need, or comment in [3 out of 5] opportunities, as measured by SLP observation and staff report from at least [2] different partners by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
-    "template": "Baseline: {{S}} currently communicates most effectively with {{partners}} during {{settings}}. Goal: Given communication opportunities with familiar and less familiar communication partners across 2 or more settings, {{S}} will use any available communication form to successfully convey a want, need, or comment in 3 out of 5 opportunities, as measured by SLP observation and staff report from at least 2 different partners by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
+    "text": "Baseline: [Student] currently communicates [describe] with [familiar partners only / in one setting]. Goal: Given communication opportunities with [familiar and less familiar] communication partners across [2 or more] settings, [Student] will use any available communication form to successfully convey a want, need, or comment in [3 out of 5] opportunities with at least [2] different partners by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "template": "Baseline: {{S}} currently communicates most effectively with {{partners}} during {{settings}}. Goal: Given communication opportunities with familiar and less familiar communication partners across 2 or more settings, {{S}} will use any available communication form to successfully convey a want, need, or comment in 3 out of 5 opportunities with at least 2 different partners by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
   },
   {
     "cat": "goals",
@@ -380,9 +411,21 @@
       "tier2",
       "tier3"
     ],
-    "text": "Baseline: [Student] currently [describe: e.g., uses the device when it is placed in front of [he/she/they]; does not retrieve it or navigate beyond the home page]. Goal: Across the school day, [Student] will independently [target: e.g., retrieve or request [his/her/their] device during transitions, navigate to a target word within two folders, and clear the message bar] in [4 out of 5] observed opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
-    "note": "Pairs with the operational competence present-levels entry.",
-    "template": "Baseline: {{S}} currently {{bl_operational}}. Goal: Across the school day, {{S}} will independently retrieve or request {{his}} device during transitions, navigate to a target word within two folders, and clear the message bar in 4 out of 5 observed opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
+    "text": "Baseline: [Student] currently [describe: e.g., uses the device when it is placed in front of [him/her/them]; does not retrieve it during transitions]. Goal: Across the school day, [Student] will independently retrieve or request [his/her/their] device during transitions in [4 out of 5] observed opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "note": "One skill: getting to the device. Navigation is its own goal (Navigating to Vocabulary on the Device). Clearing the message bar is a teaching step, not a goal. Pairs with the operational competence present-levels entry.",
+    "template": "Baseline: {{S}} currently {{bl_operational}}. Goal: Across the school day, {{S}} will independently retrieve or request {{his}} device during transitions in 4 out of 5 observed opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods."
+  },
+  {
+    "cat": "goals",
+    "label": "Goal: Navigating to Vocabulary on the Device",
+    "tags": [
+      "goal",
+      "tier2",
+      "tier3"
+    ],
+    "text": "Baseline: [Student] currently [describe: e.g., uses words on the home page only; does not open folders]. Goal: Given a communication opportunity that calls for a word stored in a folder, [Student] will independently navigate to the target word within two folders of the home page in [4 out of 5] opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "template": "Baseline: {{S}} currently {{bl_operational}}. Goal: Given a communication opportunity that calls for a word stored in a folder, {{S}} will independently navigate to the target word within two folders of the home page in 4 out of 5 opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods.",
+    "note": "One skill: moving between pages to find a word."
   },
   {
     "cat": "goals",
@@ -398,6 +441,19 @@
   },
   {
     "cat": "goals",
+    "label": "Goal: Giving a Reason (Any Modality)",
+    "tags": [
+      "goal",
+      "tier2",
+      "tier3",
+      "total-comm"
+    ],
+    "text": "Baseline: When asked why, [Student] currently [describe: e.g., repeats the answer or does not respond]. Goal: When asked a comprehension question that calls for a reason (e.g., \"Why did ___?\") during [subject] instruction, with task vocabulary pre-loaded on [his/her/their] device and a wait time of at least [10] seconds, [Student] will give a relevant reason using any mode of communication in [4 out of 5] opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
+    "template": "Baseline: When asked why, {{S}} currently {{bl_academic}}. Goal: When asked a comprehension question that calls for a reason during instruction, with task vocabulary pre-loaded on {{his}} device and a wait time of at least 10 seconds, {{S}} will give a relevant reason using any mode of communication in 4 out of 5 opportunities by {{review_date}}, as measured by classroom staff data and SLP observation across 3 consecutive data collection periods.",
+    "note": "One skill: explaining why. Speech, device, sign, gesture, and pointing all count. Moves a student past answering what and who."
+  },
+  {
+    "cat": "goals",
     "label": "Goal: Literacy Access Through the Device (Older Students)",
     "tags": [
       "goal",
@@ -406,18 +462,6 @@
     ],
     "text": "Baseline: [Student] currently [describe: e.g., selects symbols only; does not use the keyboard page or word prediction]. Goal: Given a writing or spelling task and access to the keyboard page with word prediction on [his/her/their] device, [Student] will compose [target: e.g., a 3-word message / [his/her/their] first name and one content word] in [3 out of 4] opportunities by [annual review date], as measured by [classroom staff data and SLP observation] across [3] consecutive data collection periods.",
     "note": "For secondary students, literacy through the device is often the most important long-term skill."
-  },
-  {
-    "cat": "goals",
-    "label": "Goal: Staff Responsiveness to All Communication Forms",
-    "tags": [
-      "goal",
-      "tier1",
-      "tier2",
-      "total-comm"
-    ],
-    "text": "Following training in total communication and aided language input, classroom staff will respond to [Student]'s communication attempts across all modalities, including natural speech, vocalizations, gestures, signs, and device use, in [4 out of 5] observed opportunities, as documented by SLP observation using the Classroom AAC Implementation Observation Checklist across [2] observation periods by [date].",
-    "note": "Many SELPAs place staff goals under supports for school personnel rather than as student goals. Check your SEIS layout."
   },
   {
     "cat": "goals",
@@ -449,7 +493,7 @@
       "tier3",
       "total-comm"
     ],
-    "text": "At baseline, [Student] communicates using [list all observed modalities and their contexts: e.g., consistent use of vocalizations and reaching to request preferred items, emerging use of the classroom device in highly structured contexts, and 3-5 functional signs used with familiar partners]. Quantitative baseline: [e.g., X spontaneous and Y prompted messages per 30-minute session; Z different words used; functions observed: requesting, protesting]. [he/she/they] demonstrates the most robust communication during [describe] and with [familiar partners / all partners]. Baseline was established through [describe method: e.g., structured observation across three sessions, classroom staff interview, and family input] and reflects [Student]'s current communicative competence across all modes.",
+    "text": "At baseline, [Student] communicates using [list all observed modalities and their contexts: e.g., consistent use of vocalizations and reaching to request preferred items, emerging use of the classroom device in highly structured contexts, and 3-5 functional signs used with familiar partners]. Quantitative baseline: [e.g., X spontaneous and Y prompted messages per 30-minute session; Z different words used; functions observed: requesting, protesting]. [Student] demonstrates the most robust communication during [describe] and with [familiar partners / all partners]. Baseline was established through [describe method: e.g., structured observation across three sessions, classroom staff interview, and family input] and reflects [Student]'s current communicative competence across all modes.",
     "note": "The quantitative sentence is the one that matters. Descriptions alone do not establish a baseline."
   },
   {
@@ -471,7 +515,7 @@
       "progress",
       "total-comm"
     ],
-    "text": "[Student] is making [adequate/good] progress toward [his/her/their] communication goals. Since the previous reporting period, [he/she/they] has demonstrated [describe growth across modalities with numbers: e.g., an increase from 2 to 7 spontaneous device messages per session, expanded sign vocabulary from 4 to 9 signs, and more consistent communication attempts with less familiar partners]. Communication growth is being measured across all modalities as part of [Student]'s total communication approach. Continued implementation of current supports, including partner training and consistent access to [his/her/their] full communication system, is recommended."
+    "text": "[Student] is making [adequate/good] progress toward [his/her/their] communication goals. Since the previous reporting period, [Student] has demonstrated [describe growth across modalities with numbers: e.g., an increase from 2 to 7 spontaneous device messages per session, expanded sign vocabulary from 4 to 9 signs, and more consistent communication attempts with less familiar partners]. Communication growth is being measured across all modalities as part of [Student]'s total communication approach. Continued implementation of current supports, including partner training and consistent access to [his/her/their] full communication system, is recommended."
   },
   {
     "cat": "progress",
@@ -490,7 +534,7 @@
     "tags": [
       "progress"
     ],
-    "text": "[Student] has met [his/her/their] current communication goal as evidenced by data collected across [number] consecutive periods ([summarize numbers]). [he/she/they] now [describe the skill that has been mastered and the modality/ies used]. A revised goal targeting the next level of communicative competence, [describe new target: e.g., expanding to commenting and multi-element messages], has been developed and is included in the updated IEP."
+    "text": "[Student] has met [his/her/their] current communication goal as evidenced by data collected across [number] consecutive periods ([summarize numbers]). [Student] now [describe the skill that has been mastered and the modality/ies used]. A revised goal targeting the next level of communicative competence, [describe new target: e.g., expanding to commenting and multi-element messages], has been developed and is included in the updated IEP."
   },
   {
     "cat": "progress",
@@ -534,30 +578,6 @@
       "total-comm"
     ],
     "text": "Direct speech-language pathology services will be provided [individually / in a small group] [frequency and duration] in [setting] to support [Student]'s communication development within a total communication framework. Services will include: building communicative competence across all modalities, structured and naturalistic communication opportunities, instruction in expanding language functions and utterance complexity, operational training on [his/her/their] device, collaboration with classroom staff on generalization strategies, and ongoing dynamic assessment of [Student]'s full communication system."
-  },
-  {
-    "cat": "services",
-    "label": "Service: Staff Training (Total Communication and Partner Responsiveness)",
-    "tags": [
-      "services",
-      "tier1",
-      "tier2",
-      "total-comm"
-    ],
-    "text": "Staff training will be provided to classroom staff supporting [Student], including [teacher, paraeducators, and BSAs], as a support for school personnel. Training will include: recognizing and responding to all communication forms (speech, vocalization, gesture, sign, and device), strategies for aided language input and modeling across modalities, implementation of wait time and communication opportunities throughout the school day, device management and charging, and use of the classroom data collection tool. Training will be provided by the [site SLP and/or District AAC Specialist] at the start of the school year, within [two weeks] of any staffing change, and as needed.",
-    "cite": "34 CFR 300.320(a)(4) (supports for school personnel)",
-    "note": "Keep the staffing-change trigger. Turnover is the most common reason fidelity drops mid-year."
-  },
-  {
-    "cat": "services",
-    "label": "Service: Family Training (Total Communication)",
-    "tags": [
-      "services",
-      "family",
-      "total-comm"
-    ],
-    "text": "Family training will be offered to support [Student]'s communication across home and community environments. Training will include: an overview of [Student]'s total communication system, strategies for recognizing and responding to all communication forms, guidance on supporting communication during daily routines, and an orientation to the AAC device and app as one component of [his/her/their] communication tools. Training will be offered in [Spanish/English] as preferred by the family, [in person / virtually], at least [once] during the IEP year, and within [30 days] of any home-use authorization.",
-    "note": "Family training should follow the device home; the 30-day trigger makes that automatic."
   },
   {
     "cat": "other-supports",
@@ -636,13 +656,37 @@
     "short": "Access to AAC device maintained during behavior interventions and discipline; communication offered as first response to dysregulation."
   },
   {
+    "cat": "accommodations",
+    "label": "Accommodation: Task Vocabulary Pre-Loaded Before Instruction",
+    "tags": [
+      "accommodations",
+      "total-comm"
+    ],
+    "text": "Before each unit or lesson, staff will add the key vocabulary for the task (e.g., content words, answer choices, and reason words such as because) to [Student]'s AAC system [at least 1 school day] before instruction.",
+    "template": "Before each unit or lesson, staff will add the key vocabulary for the task (e.g., content words, answer choices, and reason words such as because) to {{S}}'s AAC system before instruction.",
+    "short": "Task vocabulary added to the AAC system before instruction.",
+    "note": "Name who sends the vocabulary and who adds it, usually the teacher to the SLP or a trained paraeducator."
+  },
+  {
+    "cat": "accommodations",
+    "label": "Accommodation: Any Communication Mode Accepted to Show Understanding",
+    "tags": [
+      "accommodations",
+      "total-comm"
+    ],
+    "text": "[Student] may answer questions and show understanding in any communication mode, including speech, AAC device, sign, gesture, pointing, or eye gaze. Responses in any mode will be accepted and credited the same as spoken or written responses in class work and classroom assessments.",
+    "template": "{{S}} may answer questions and show understanding in any communication mode, including speech, AAC device, sign, gesture, pointing, or eye gaze. Responses in any mode will be accepted and credited the same as spoken or written responses in class work and classroom assessments.",
+    "short": "Responses in any communication mode accepted to show understanding.",
+    "note": "Covers class work and classroom assessments. For state testing, use Testing and Assessment Access and check the current CAASPP accessibility guide."
+  },
+  {
     "cat": "transition",
     "label": "Transition: School-to-School Within RUSD (Communication Continuity)",
     "tags": [
       "transition",
       "total-comm"
     ],
-    "text": "[Student] will be transitioning to [receiving school site] for the [year] school year. An AAC Communication Transfer Summary has been completed by the sending SLP documenting [Student]'s full communication profile, including all modalities, vocabulary customization, IEP goals, access method, and partner training notes. This summary will be shared with the receiving site SLP prior to or at the matriculation meeting so that [Student]'s total communication supports continue without interruption. [Student]'s device and vocabulary file will travel with [he/she/they]; the receiving classroom team will be oriented to [Student]'s full communication system, not only the AAC device, prior to or during the first week of enrollment."
+    "text": "[Student] will be transitioning to [receiving school site] for the [year] school year. An AAC Communication Transfer Summary has been completed by the sending SLP documenting [Student]'s full communication profile, including all modalities, vocabulary customization, IEP goals, access method, and partner training notes. This summary will be shared with the receiving site SLP prior to or at the matriculation meeting so that [Student]'s total communication supports continue without interruption. [Student]'s device and vocabulary file will travel with [him/her/them]; the receiving classroom team will be oriented to [Student]'s full communication system, not only the AAC device, prior to or during the first week of enrollment."
   },
   {
     "cat": "transition",
